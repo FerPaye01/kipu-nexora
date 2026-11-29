@@ -90,7 +90,17 @@ S7 Resumen para la familia / respuesta diferida del padre (código de retorno)
 S8 Cierre: próximos pasos y derivación (Mi Carrera, SOVIO)
 Transversal: protocolo de riesgo (sección 7)
 ```
-Base conceptual: la taxonomía de Gati agrupa las dificultades en **falta de preparación, falta de información e información inconsistente**. Se usa como **guía conceptual** para decidir la ruta, **no como test validado ni diagnóstico**. No encontramos validación específica en Perú.
+Base conceptual: la taxonomía de Gati agrupa las dificultades en **falta de preparación, falta de información e información inconsistente**. Se usa como **guía conceptual** para decidir la ruta, **no como test validado ni diagnóstico**.
+
+**Qué respalda la evidencia y qué no** (Rossier et al., 2022, validación de la versión francesa del CDDQ, leída completa):
+- Muestra: 1.748 participantes de **Suiza (813) y Francia (935)**, de 13 a 29 años (media 18,05). La submuestra de estudiantes suizos tiene media de 15,8 años. Son **solo dos países europeos francófonos**.
+- El cuestionario tiene **34 ítems en escala de 9 puntos** y se aplicó a adolescentes desde los 13 años.
+- Por edad se compararon **adolescentes de 13 a 18 (n = 909) y adultos de 19 a 29**: la medición fue equivalente, con la excepción de un ítem. **No se analizó 16–17 por separado.**
+- La estructura de tres bloques no encajó bien al inicio y requirió ajustes; la fiabilidad del puntaje total fue alta (0,93), pero la de las subescalas fue menor (0,58 a 0,87).
+- Autoeficacia y autoestima predijeron las dificultades (explicaron 38 % de la varianza del puntaje total), lo que apoya incluir una pregunta de autoeficacia.
+- El artículo indica que el cuestionario se ha adaptado en **más de 60 países** (dato citado de otras fuentes, no verificado por nosotros).
+
+**Límites para nuestro caso:** no hay validación en Perú, ni para 16–17 por separado, y **no usaremos el cuestionario validado**: nuestras 3 o 4 preguntas de ruta son propias y **no validadas**. Por eso el flujo se describe como *inspirado en* esa taxonomía, y no afirmamos que midamos esas dificultades.
 
 ### 4.1 Hipótesis inicial y "días en la vida"
 La primera respuesta ("ingeniería civil") se guarda como **hipótesis**. Se contrasta con dos escenas concretas que requieren la misma habilidad (p. ej. matemática) pero tareas distintas, y el estudiante elige cuál le atrae. Es propuesta de diseño; la evidencia respalda que las aspiraciones se ven influidas por la exposición (medios) y que conviene combinar métodos narrativos con inventarios.
@@ -103,7 +113,7 @@ Dos capas separadas:
 1. **Qué preguntar (determinista):** una política sobre los campos del perfil decide la siguiente pregunta según lo que falta, las incertidumbres y las contradicciones. Es testeable.
 2. **Cómo decirlo (LLM):** reformula la pregunta en lenguaje claro según cómo escribe el estudiante, con restricciones (frases cortas, sin jerga, explica términos como *exonerar* o *pensión* la primera vez). Si el modelo falla, se usa el texto base.
 
-No se necesita un corpus de jerga peruana: un **glosario mínimo** (~30 términos de admisión y costos) y una instrucción de registro. La escala de respuesta cerrada es de **5 opciones con etiquetas**.
+No se necesita un corpus de jerga peruana: un **glosario mínimo** (~30 términos de admisión y costos) y una instrucción de registro. La escala de respuesta cerrada es de **5 opciones con etiquetas**. Es una decisión de interfaz: el propio CDDQ usa 9 puntos con adolescentes desde los 13 años, así que 9 puntos no son imposibles a los 16–17.
 
 Cuestionarios largos degradan la calidad de las respuestas (fatiga, respuestas al azar); por eso se prefieren preguntas cortas y adaptativas. La coherencia se exige **preguntando**, no penalizando.
 
@@ -141,7 +151,7 @@ Respuesta **graduada**, sin alarmar:
 - **Demanda laboral e ingresos:** el catálogo tampoco los tiene. **Decidido:** sin carga manual; queda como integración futura (sección 12). No se inventan cifras.
 - **Presupuesto:** rangos propuestos en 3.3 **(por confirmar)**.
 - **Probabilidad de ingreso a pública:** el catálogo no la cuantifica.
-- **Taxonomía de Gati:** guía conceptual, no validada para Perú.
+- **Taxonomía de Gati:** guía conceptual. Validada en Suiza y Francia (13 a 29 años), no en Perú ni para 16–17 por separado; nuestras preguntas de ruta no están validadas (ver sección 4).
 - **Datos oficiales:** los CSV están en `backend/data/` (ver su README).
 
 ## 9. Evaluación (honesta)
@@ -179,6 +189,7 @@ Pocas y **de flujo** (de punta a punta por la API, con un adaptador de IA falso 
 ## 13. Referencias
 Revisadas **solo en resumen o extracto**: verificar antes de citar en el pitch.
 - Gottfredson, L. *Circumscription and compromise*: https://www1.udel.edu/educ/gottfredson/reprints/2004CCCentry.htm
+- Rossier, J., Rochat, S., Sovet, L. & Bernaud, J.-L. (2022). *Validation of a French Version of the CDDQ*, Journal of Career Development 49(4), 906–921. DOI: 10.1177/08948453211009975 (leído completo).
 - Gati, I., Krausz, M. & Osipow, S. (1996). *A taxonomy of difficulties in career decision making*: https://cris.huji.ac.il/en/publications/a-taxonomy-of-difficulties-in-career-decision-making-2/
 - Villalobos & Hernández (2025). Instrumento diagnóstico, Chiclayo: https://saber.ucv.ve/ojs/index.php/rev_arete/article/view/32649/144814497572
 - Lent, Brown & Hackett (2000). *Contextual supports and barriers to career choice*, J. Counseling Psychology 47(1), 36–49.
