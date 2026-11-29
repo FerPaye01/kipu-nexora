@@ -40,7 +40,7 @@ El frontend no decide qué preguntar. Cada respuesta del backend trae la siguien
 
 | Campo | Tipo | Obligatorio | Regla |
 |---|---|---|---|
-| `session_id` | UUID v4 o `null` | No | `null` en el primer turno: el backend crea la sesión. Un UUID v4 desconocido también crea sesión (compatibilidad v0.1) |
+| `session_id` | UUID v4 o `null` | No | `null` en el primer turno: el backend crea la sesión. Un UUID v4 desconocido con `message` o `current_profile` también crea sesión (compatibilidad v0.1); con `respuesta`, error 404 |
 | `modo` | `solo` \| `familia_vivo` \| `familia_diferida` | No | Solo se lee en el primer turno. Por defecto, `solo` |
 | `respuesta` | `Respuesta` | No | Respuesta a la `pregunta` pendiente |
 | `message` | texto | No | 1–500 caracteres. Pasa por el filtro de privacidad. **No se guarda** |
@@ -159,7 +159,7 @@ Formato único:
 
 | HTTP | `codigo` | Cuándo |
 |---|---|---|
-| 404 | `sesion_no_encontrada` | `session_id` no existe o venció |
+| 404 | `sesion_no_encontrada` | Llega `respuesta` para una sesión que no existe o venció (por ejemplo, tras reiniciar el servidor) |
 | 404 | `codigo_no_encontrado` | Código de retorno inválido o vencido |
 | 409 | `pregunta_desfasada` | Se respondió una pregunta que no es la pendiente; `detalle` trae la pendiente |
 | 422 | `validacion` | Tipos, rangos o códigos inválidos; `detalle` lista los campos |
