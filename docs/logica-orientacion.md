@@ -107,6 +107,21 @@ No se necesita un corpus de jerga peruana: un **glosario mínimo** (~30 término
 
 Cuestionarios largos degradan la calidad de las respuestas (fatiga, respuestas al azar); por eso se prefieren preguntas cortas y adaptativas. La coherencia se exige **preguntando**, no penalizando.
 
+### 5.1 Banco de preguntas curado
+La IA **no inventa las preguntas de fondo**: una pregunta floja o sosa arruina el flujo. Existe un **banco curado** de preguntas, alimentado con estudios de psicología vocacional, y el LLM solo las reformula (capa 2). Cada pregunta tiene un identificador, el campo del perfil que alimenta y su tipo.
+
+Clasificación simple (v1; se refina en la etapa 2):
+| Tipo | Para qué sirve |
+|---|---|
+| **Notas y capacidad** | Contrastar lo declarado con las notas y la autoeficacia |
+| **Aspiraciones** | Conocer qué quiere y por qué (incluye la hipótesis inicial) |
+| **Aspiración bajo dificultad** | ¿Mantiene esa aspiración si hay riesgo, esfuerzo o costo? |
+| **Contraparte de la opción** | Mostrar lo que exige cada carrera, no solo lo que gusta |
+| **Contexto y preocupación** | Tiempo, costo, familia, lugar |
+| **Coherencia** | Repetir una idea parafraseada para detectar contradicciones |
+
+**Preguntas de contraparte:** poner a prueba la aspiración mostrando las exigencias reales de la opción. Con los datos que **ya tenemos** se pueden derivar: **duración** (`duracion_anios`), **costo** (`pension_*`), **competitividad y requisitos** (`requisitos`: examen muy competitivo, costo de instrumental, examen médico, prueba de aptitud) y **carga académica** (`cursos_relacionados`, p. ej. Matemática + Ciencia). Exigencia mental o física no está en el catálogo: queda como mejora futura (sección 12). Ejemplo: *"Esta carrera dura 7 años y su examen de ingreso es muy competitivo. ¿Sigue siendo tu favorita?"*
+
 ## 6. Mediación familiar
 - **Tres modos:** *solo*, *familia en vivo* (mismo dispositivo y momento) y *familia diferida* (el padre responde después, por separado, con el `codigo_retorno`).
 - El padre responde **los mismos dilemas**; el sistema muestra dónde coinciden y dónde chocan, y propone opciones en la **zona de acuerdo**.
@@ -122,12 +137,12 @@ Respuesta **graduada**, sin alarmar:
 4. El clasificador se equivocará en ambos sentidos: por eso responde con una **pregunta**, no una conclusión. El silencio no se interpreta como señal clínica.
 
 ## 8. Datos pendientes y límites conocidos
-- **Ubicación y sedes:** el catálogo no las tiene (afecta a P04 y P07). Hoy: límite conocido y aviso "verifica la sede". **(por confirmar)** si se amplía el catálogo con columna propia `ampliado_kipu`.
-- **Demanda laboral e ingresos:** el catálogo tampoco los tiene. Mi Carrera publica sueldos de la Planilla Electrónica y el MTPE abrió bases de datos para investigación. **(por confirmar)** incorporar a mano pocas carreras clave (con fuente, fecha y URL) marcadas `ampliado_kipu`. No se inventan cifras.
+- **Ubicación y sedes:** el catálogo no las tiene (afecta a P04 y P07). **Decidido:** límite conocido, con aviso "verifica la sede".
+- **Demanda laboral e ingresos:** el catálogo tampoco los tiene. **Decidido:** sin carga manual; queda como integración futura (sección 12). No se inventan cifras.
 - **Presupuesto:** rangos propuestos en 3.3 **(por confirmar)**.
 - **Probabilidad de ingreso a pública:** el catálogo no la cuantifica.
 - **Taxonomía de Gati:** guía conceptual, no validada para Perú.
-- Los CSV oficiales: confirmar con el sponsor que pueden publicarse en el repo.
+- **Datos oficiales:** los CSV están en `backend/data/` (ver su README).
 
 ## 9. Evaluación (honesta)
 No podemos hacer una evaluación independiente de eficacia en este plazo ni con menores. Sí:
@@ -143,14 +158,25 @@ Pocas y **de flujo** (de punta a punta por la API, con un adaptador de IA falso 
 4. Conflicto familiar: pesos distintos de estudiante y padre.
 5. Retorno con `codigo_retorno`: la sesión continúa.
 
-## 11. Decisiones abiertas
-- [ ] Rangos de presupuesto (3.3)
-- [ ] Ubicación: ¿límite conocido o ampliar catálogo?
-- [ ] Demanda laboral: ¿carga manual de pocas carreras?
-- [ ] Publicar los CSV en `backend/data/`
-- [ ] Voz: decisión del frontend; si se usa, transcripción en el navegador y enviar solo texto (el audio es dato personal)
+## 11. Decisiones
+**Tomadas (2026-11-29):**
+- [x] Ubicación: **límite conocido** en producto. No se amplía el catálogo por ahora.
+- [x] Sin carga manual de datos de ingresos o demanda: queda como **integración futura** (sección 12).
+- [x] Voz: **mejora futura** (sección 12).
+- [x] CSV oficiales publicados en `backend/data/`.
 
-## 12. Referencias
+**Abiertas:**
+- [ ] Rangos de presupuesto (3.3)
+
+## 12. Mejoras futuras (fuera del MVP)
+- **Ingresos y demanda laboral por integración**, no por carga manual: conectar una fuente abierta del MTPE (por ejemplo a través de un servidor MCP o un conector propio) y cruzarla con las carreras del catálogo. Hay que verificar licencia, formato y vigencia de los datos antes de integrarlos.
+- **Catálogo ampliable de forma dinámica**, con `origen_dato` para conservar la auditabilidad.
+- **Exigencias mentales y físicas por carrera** como capa editorial adicional, solo si hay fuente.
+- **Modo voz**: transcripción en el navegador y envío solo de texto (el audio es dato personal).
+- **Clasificación más fina** del banco de preguntas (etapa 2).
+- **Seguimiento a una semana** con el código de retorno.
+
+## 13. Referencias
 Revisadas **solo en resumen o extracto**: verificar antes de citar en el pitch.
 - Gottfredson, L. *Circumscription and compromise*: https://www1.udel.edu/educ/gottfredson/reprints/2004CCCentry.htm
 - Gati, I., Krausz, M. & Osipow, S. (1996). *A taxonomy of difficulties in career decision making*: https://cris.huji.ac.il/en/publications/a-taxonomy-of-difficulties-in-career-decision-making-2/

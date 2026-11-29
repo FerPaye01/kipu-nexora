@@ -1,0 +1,21 @@
+# Datos oficiales
+
+Fuente base del sistema. El catálogo se carga en memoria al iniciar; ni el modelo de IA ni el frontend los modifican.
+
+| Archivo | Contenido |
+|---|---|
+| `manantial-carreras.csv` | 40 carreras oficiales (26 universitarias y 14 técnicas) |
+| `manantial-perfiles.csv` | 10 perfiles ficticios `P01`–`P10` para demo y pruebas |
+
+## Columnas
+- **Carreras:** `id, nombre, tipo, area, duracion_anios, pension_mensual_min_soles_ref, pension_mensual_max_soles_ref, requisitos, cursos_relacionados, intereses_afines, salidas_laborales`
+- **Perfiles:** `id, edad, grado, ciudad, intereses, fortalezas, nota_<7 cursos MINEDU>, presupuesto_mensual_soles, preferencia, preocupacion`
+
+Los campos con varios valores (`intereses`, `cursos_relacionados`, `intereses_afines`, `salidas_laborales`, `requisitos`) se separan con `;`.
+
+## Notas para quien los lea
+- Ambos archivos están en **UTF-8 con BOM**. Leerlos con codificación `utf-8-sig` (con `utf-8` simple, la primera columna aparece como `﻿id`).
+- Los perfiles son **ficticios**; no hay datos reales de menores.
+- `pension_mensual_min_soles_ref = 0` indica disponibilidad en institución pública o beca; no garantiza el ingreso.
+- El catálogo **no incluye** ubicación, sedes, ingresos ni demanda laboral (ver `docs/logica-orientacion.md`, sección 8).
+- Si se agregan carreras, deben llevar `origen_dato`: `oficial_manantial` o `ampliado_kipu`.
