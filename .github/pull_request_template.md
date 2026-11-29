@@ -2,8 +2,8 @@
 <!-- Resumen corto -->
 
 ## Alcance
-- [ ] rest
-- [ ] web
+- [ ] backend
+- [ ] frontend
 - [ ] docs
 
 ## Cómo probarlo
@@ -11,5 +11,5 @@
 
 ## Checklist
 - [ ] No incluye datos personales reales ni secretos
-- [ ] Respeta las capas de `rest/` (domain no importa infraestructura)
+- [ ] Respeta las capas de `backend/` (domain no importa adapters)
 - [ ] Actualicé el README o un ADR si cambió una decisión
