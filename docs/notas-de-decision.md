@@ -1,39 +1,65 @@
 # Notas de decisión (para recordar rápido)
 
-Registro corto de lo acordado. El detalle está en `logica-orientacion.md`.
+Registro corto de lo acordado. El detalle está en `logica-orientacion.md`, `cruce-evidencia-diseno.md` y `adr/`.
 
 ## 1. Preguntas de confianza (autoeficacia) — INCLUIR
 
 - Qué es: una pregunta del tipo "¿qué tan capaz te sientes de decidir bien esto?".
 - Por qué: en los estudios de Gati/Rossier, la autoeficacia y la autoestima explican cerca del 38 % de las diferencias en dificultad para decidir. Es evidencia de que la confianza pesa, pero NO de que ese 38 % nos permita saber la carrera ideal de nadie.
-- Decisión: v1 lleva al menos una pregunta de confianza con 5 botones etiquetados, y su respuesta ajusta el tono y cuánta información se muestra por turno.
+- Decisión: v1 lleva al menos una pregunta de confianza con 5 botones etiquetados, al inicio y al final. Su respuesta ajusta el tono y cuánta información se muestra por turno.
 
 ## 2. Qué mide "eficacia" para nosotros
 
 No podemos probar que la carrera elegida sea la mejor. Sí podemos medir señales:
 - menos indecisión (certeza antes y después),
+- más confianza (antes y después),
 - más opciones consideradas (siempre ≥ 3 comparables),
 - conoce mejor cada carrera (pregunta de cierre),
 - completó el flujo y aceptó o descartó opciones con motivo.
 
-No se prometen resultados. Se reportan como señales de un piloto.
+Que el alumno dude menos al final es una medida aceptada: los metaanálisis de intervenciones de carrera encuentran efectos mayores en autoeficacia para decidir. Se reportan como señales de un piloto, sin prometer resultados.
 
-## 3. Evidencia: lo que respalda y lo que no
+## 3. "Validado" tiene dos sentidos
 
-- Gati/CDDQ: inspiración conceptual. "Más de 50 países en uso"; validación en 7, 13 y 16 países según el estudio. Sin validación en Perú.
-- Estudios peruanos y latinoamericanos encontrados (Lambayeque, EPEV, USAT, Brasil, Argentina): son instrumentos de preguntas, no flujos adaptativos. Ninguno valida nuestro ruteo ni nuestros escenarios.
-- Nuestros escenarios y rutas son construcción propia, no validados. Se dicen así en el pitch.
+- **Mide bien:** expertos revisaron las preguntas y las respuestas son coherentes. Lo tienen CASM-83, EPEV, el cuestionario de Lambayeque y el CDDQ.
+- **Funciona:** se comparó con un grupo que no lo recibió. Lo tienen intervenciones de información: Perú (MineduLAB), Chile y Rep. Dominicana; en Colombia no cambió la matrícula.
+- Nada de eso valida nuestro flujo. Cambiar la redacción o la escala rompe la validación del original.
 
-## 4. Registro anónimo de rutas (mejora medida, no promesa)
+## 4. Evidencia: lo que respalda y lo que no
+
+- Gati/CDDQ: inspiración conceptual. "Más de 50 países en uso" (Levin et al., 2020; Rossier dice más de 60, citando a otros). La estructura se validó en 7, 13 y 16 países. Sin Perú.
+- El 38 % es de Suiza y Francia. Dice que la confianza pesa en la dificultad; no adivina carreras ni dice qué pregunta es mejor.
+- Estudios peruanos y latinoamericanos encontrados: instrumentos de preguntas, no flujos adaptativos.
+- Nuestros escenarios y rutas son construcción propia, no validados.
+
+## 5. Qué copiamos de lo que ya existe
+
+- De Test Elige (Mi Carrera), SOVIO y CASM-83: cruzar gustos y capacidades con carreras (respaldo: Nye et al., 2012).
+- De los experimentos de información: mostrar costo e ingreso de cada opción.
+- De los metaanálisis, los 5 ingredientes: ejercicios escritos, retroalimentación individual, información laboral, modelado y apoyo. Y derivar a una persona, porque lo autoaplicado rinde menos.
+- Modelado no va en v1: no inventamos testimonios.
+
+## 6. Frase para el pitch
+
+"Construcción propia basada en instrumentos existentes, lista para validar con un piloto." Es *a validar*, no *validado*.
+
+## 7. Registro anónimo de rutas (mejora medida, no promesa)
 
 Objetivo: saber qué preguntas ayudan y cuáles hacen abandonar.
 - Se guarda: id aleatorio de sesión, ruta, pregunta mostrada, respuesta como código, si abandonó, feedback por botones.
 - No se guarda: texto libre, IP, nombres, colegio.
 - Se reporta solo en agregados (≥ 5 sesiones por celda).
+- "Se expresa más" no siempre es bueno: se miran varias señales juntas.
 - Con el tiempo se arma un corpus de qué preguntar, cómo y cuándo. El árbol "aprendido" es mejora futura.
 
-## 5. Ingresos y demanda laboral
+## 8. Ingresos y demanda laboral: ETL con MCP (ADR 0004)
 
-- v1: archivo `backend/data/ingresos_demanda.csv` cargado a mano, con columnas `fuente` y `fecha`.
-- Se prepara un script de extracción que formatee y estructure datos en ese mismo CSV, para reemplazar la carga manual sin tocar el backend.
-- Después: probar PNDA-MCP (datos abiertos del Perú) y, si sirve, un servicio propio.
+- Etapa 1 (ahora): CSV crudo cargado a mano en `backend/data/crudo/` → MCP curador (sin internet) limpia y valida → una persona aprueba → `backend/data/ingresos-demanda.csv`.
+- Etapa 2 (si da tiempo): MCP extractor descarga de la página oficial a `crudo/`. Probar PNDA-MCP para buscar datasets del MTPE.
+- El trabajo lo hace un script; el MCP es la puerta para que una IA lo use. Si el MCP falla, el script funciona solo.
+- La API nunca llama al MCP: solo lee el CSV aprobado.
+- Futuro profesional: servicio custodiado con versiones en lugar de CSV.
+
+## 9. Descartado
+
+- Actividad económica (CIIU) del MCP de SUNAT: no la necesitamos.

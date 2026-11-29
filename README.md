@@ -36,7 +36,9 @@ kipu-nexora/
 
 - [`backend/README.md`](backend/README.md): arquitectura, reglas de dominio y cómo correr.
 - [`frontend/README.md`](frontend/README.md): vistas y estructura.
+- [`docs/notas-de-decision.md`](docs/notas-de-decision.md): resumen corto de lo acordado (leer primero).
 - [`docs/logica-orientacion.md`](docs/logica-orientacion.md): diseño del flujo y de la lógica de orientación (borrador v0.1).
+- [`docs/cruce-evidencia-diseno.md`](docs/cruce-evidencia-diseno.md): qué evidencia respalda cada parte del diseño.
 - [`docs/api-contract.md`](docs/api-contract.md): contrato de API entre frontend y backend.
 - [`docs/adr/`](docs/adr/): decisiones de arquitectura.
 

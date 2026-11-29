@@ -96,11 +96,11 @@ Base conceptual: la taxonomía de Gati agrupa las dificultades en **falta de pre
 - Muestra: 1.748 participantes de **Suiza (813) y Francia (935)**, de 13 a 29 años (media 18,05). La submuestra de estudiantes suizos tiene media de 15,8 años. Son **solo dos países europeos francófonos**.
 - El cuestionario tiene **34 ítems en escala de 9 puntos** y se aplicó a adolescentes desde los 13 años.
 - Por edad se compararon **adolescentes de 13 a 18 (n = 909) y adultos de 19 a 29**: la medición fue equivalente, con la excepción de un ítem. **No se analizó 16–17 por separado.**
-- La estructura de tres bloques no encajó bien al inicio y requirió ajustes; la fiabilidad del puntaje total fue alta (0,93), pero la de las subescalas fue menor (0,58 a 0,87).
+- La estructura de tres bloques no encajó bien al inicio (CFI 0,858). Llegó a 0,916 cuando los autores permitieron 12 covarianzas entre errores de ítems muy parecidos y conectaron un ítem al puntaje total; no cambiaron preguntas, ajustaron el modelo. La fiabilidad del puntaje total fue alta (0,93), pero la de las subescalas fue menor (0,58 a 0,87).
 - Autoeficacia y autoestima predijeron las dificultades (explicaron 38 % de la varianza del puntaje total), lo que apoya incluir una pregunta de autoeficacia.
-- El artículo indica que el cuestionario se ha adaptado en **más de 60 países** (dato citado de otras fuentes, no verificado por nosotros).
+- El artículo dice que el cuestionario se ha adaptado en más de 60 países, citando a otros. Levin et al. (2020) hablan de **más de 50 países en uso**; la validación de la estructura se hizo en 7 países (Levin et al., 2020), 13 y 16 países (otros estudios del mismo grupo). No verificamos si Perú está entre ellos.
 
-**Límites para nuestro caso:** no hay validación en Perú, ni para 16–17 por separado, y **no usaremos el cuestionario validado**: nuestras 3 o 4 preguntas de ruta son propias y **no validadas**. Por eso el flujo se describe como *inspirado en* esa taxonomía, y no afirmamos que midamos esas dificultades.
+**Límites para nuestro caso:** no hay validación en Perú, ni para 16–17 por separado, y **no usaremos el cuestionario validado**: nuestras 3 o 4 preguntas de ruta son propias y **no validadas**. Por eso el flujo se describe como *inspirado en* esa taxonomía, y no afirmamos que midamos esas dificultades. El mapa de las 10 dificultades a nuestras rutas y el resto de la evidencia están en [`cruce-evidencia-diseno.md`](cruce-evidencia-diseno.md).
 
 ### 4.1 Hipótesis inicial y "días en la vida"
 La primera respuesta ("ingeniería civil") se guarda como **hipótesis**. Se contrasta con dos escenas concretas que requieren la misma habilidad (p. ej. matemática) pero tareas distintas, y el estudiante elige cuál le atrae. Es propuesta de diseño; la evidencia respalda que las aspiraciones se ven influidas por la exposición (medios) y que conviene combinar métodos narrativos con inventarios.

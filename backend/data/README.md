@@ -6,6 +6,8 @@ Fuente base del sistema. El catálogo se carga en memoria al iniciar; ni el mode
 |---|---|
 | `manantial-carreras.csv` | 40 carreras oficiales (26 universitarias y 14 técnicas) |
 | `manantial-perfiles.csv` | 10 perfiles ficticios `P01`–`P10` para demo y pruebas |
+| `ingresos-demanda.csv` | Pendiente. Lo genera el ETL tras aprobación humana ([ADR 0004](../../docs/adr/0004-etl-datos-laborales-mcp.md)) |
+| `crudo/` | Entradas manuales del ETL. La API no lee esta carpeta |
 
 ## Columnas
 - **Carreras:** `id, nombre, tipo, area, duracion_anios, pension_mensual_min_soles_ref, pension_mensual_max_soles_ref, requisitos, cursos_relacionados, intereses_afines, salidas_laborales`
@@ -17,5 +19,5 @@ Los campos con varios valores (`intereses`, `cursos_relacionados`, `intereses_af
 - Ambos archivos están en **UTF-8 con BOM**. Leerlos con codificación `utf-8-sig` (con `utf-8` simple, la primera columna aparece como `﻿id`).
 - Los perfiles son **ficticios**; no hay datos reales de menores.
 - `pension_mensual_min_soles_ref = 0` indica disponibilidad en institución pública o beca; no garantiza el ingreso.
-- El catálogo **no incluye** ubicación, sedes, ingresos ni demanda laboral (ver `docs/logica-orientacion.md`, sección 8).
-- Si se agregan carreras, deben llevar `origen_dato`: `oficial_manantial` o `ampliado_kipu`.
+- El catálogo **no incluye** ubicación, sedes, ingresos ni demanda laboral (ver `docs/logica-orientacion.md`, sección 8). Ingresos y demanda irán en `ingresos-demanda.csv`.
+- Si se agregan carreras, deben llevar `origen_dato`: `oficial_manantial` o `ampliado_kipu`. Los datos laborales usan `oficial_mtpe` o `ampliado_kipu`.
