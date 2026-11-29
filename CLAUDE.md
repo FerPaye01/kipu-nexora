@@ -6,8 +6,8 @@
 - `docs/notas-de-decision.md`: resumen corto de lo acordado.
 - `docs/logica-orientacion.md`: flujo (estados S0–S8), banco de preguntas, protocolo de riesgo.
 - `docs/cruce-evidencia-diseno.md`: qué evidencia respalda cada parte.
-- `docs/adr/`: 0001 monorepo y hexagonal · 0002 proveedor de IA · 0003 LLM acotado · 0004 ETL con MCP.
-- `docs/api-contract.md`: contrato congelado entre frontend y backend.
+- `docs/adr/`: 0001 monorepo y hexagonal · 0002 proveedor de IA · 0003 LLM acotado · 0004 ETL con MCP · 0005 sin LangGraph en v1.
+- `docs/api-contract.md`: contrato frontend ↔ backend (v0.2, compatible con v0.1). La fuente de verdad son los modelos Pydantic y `/openapi.json`.
 
 ## Reglas que no se rompen
 - **Zero-PII:** sesiones anónimas. No guardar texto libre, nombres, DNI, teléfono, correo, colegio ni IP.

@@ -1,39 +1,243 @@
-# Contrato de API (congelado)
+# Contrato de API v0.2 (propuesta, compatible con v0.1)
 
-Base: `/api/v1`. Frontend ↔ Backend.
+Base: `/api/v1`. JSON en UTF-8. Frontend ↔ Backend.
 
-## `GET /api/v1/profiles`
-Devuelve los 10 perfiles ficticios (`P01`–`P10`) para el selector rápido de demo.
+- **Fuente de verdad:** los modelos Pydantic del backend. FastAPI publica el contrato en `/openapi.json` y la documentación interactiva en `/docs`.
+- **Frontend:** genera sus tipos TypeScript desde `/openapi.json` (por ejemplo, con `openapi-typescript` o `@hey-api/openapi-ts`). No se escriben a mano.
+- **Este documento:** explica reglas y trae ejemplos. Si algo no coincide con `/openapi.json`, manda `/openapi.json` y se corrige este documento.
+
+## Cambios frente a v0.1
+
+Nada se quita: lo que funcionaba con v0.1 sigue funcionando.
+
+- Request: se agregan `modo` y `respuesta`. `message` y `current_profile` pasan a ser opcionales.
+- Response: se agregan `session_id`, `estado`, `pregunta`, `aviso` y `codigo_retorno`. Cada recomendación agrega `estado_economico`.
+- `quick_replies` se mantiene por compatibilidad; el frontend nuevo usa `pregunta.opciones`.
+- Endpoints nuevos: `GET /health` y `POST /orientation/resume`.
+
+## Idea central: el backend define el formulario
+
+El frontend no decide qué preguntar. Cada respuesta del backend trae la siguiente `pregunta` como datos (tipo, texto y opciones con código), y el frontend la dibuja con un componente genérico según su `tipo`. Así:
+
+- la lógica queda en el backend (ADR 0003);
+- cambiar el banco de preguntas no obliga a tocar el frontend;
+- las respuestas viajan como códigos, que es lo que guarda el registro anónimo (Zero-PII).
+
+`texto` y `agent_message` pueden venir reformulados por la IA. `opciones` y sus códigos **nunca** los cambia la IA.
+
+## Endpoints
+
+| Método | Ruta | Uso |
+|---|---|---|
+| `GET` | `/api/v1/health` | Estado del servicio y versión del catálogo |
+| `GET` | `/api/v1/profiles` | Los 10 perfiles ficticios `P01`–`P10` para la demo |
+| `POST` | `/api/v1/orientation/turn` | Un turno del flujo |
+| `POST` | `/api/v1/orientation/resume` | Retomar una sesión con código de retorno |
 
 ## `POST /api/v1/orientation/turn`
 
 ### Request
+
+| Campo | Tipo | Obligatorio | Regla |
+|---|---|---|---|
+| `session_id` | UUID v4 o `null` | No | `null` en el primer turno: el backend crea la sesión. Un UUID v4 desconocido también crea sesión (compatibilidad v0.1) |
+| `modo` | `solo` \| `familia_vivo` \| `familia_diferida` | No | Solo se lee en el primer turno. Por defecto, `solo` |
+| `respuesta` | `Respuesta` | No | Respuesta a la `pregunta` pendiente |
+| `message` | texto | No | 1–500 caracteres. Pasa por el filtro de privacidad. **No se guarda** |
+| `current_profile` | `Perfil` | No | Solo para la demo (`P01`–`P10`): salta directo a la recomendación |
+
+Después del primer turno, cada turno debe traer `respuesta`, `message` o `current_profile`.
+
+#### `Respuesta`
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `pregunta_id` | texto | Debe ser la pregunta pendiente de esa sesión; si no, error 409 |
+| `codigos` | lista de textos | Cada código existe en `pregunta.opciones`; cantidad entre `min_selecciones` y `max_selecciones` |
+| `valor` | objeto o `null` | Solo para `notas_cursos` |
+| `career_id` | texto o `null` | Solo para `feedback`; debe existir en el catálogo |
+
+#### `Perfil` (igual que v0.1, con reglas)
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `edad` | entero | 13–19 |
+| `grado` | texto | `4.° de secundaria` o `5.° de secundaria` |
+| `intereses` | lista de textos | Máximo 10; cada uno ≤ 40 caracteres |
+| `fortalezas` | lista de textos | Máximo 10; cada uno ≤ 40 caracteres |
+| `notas` | objeto curso → nota | Solo cursos oficiales; nota `AD`, `A`, `B` o `C` |
+| `presupuesto_mensual_soles` | entero | 0–10 000 |
+| `preferencia` | texto | ≤ 120 caracteres |
+| `preocupacion` | texto | ≤ 120 caracteres |
+
+Cursos oficiales (los 7 del catálogo): Matemática, Comunicación, Ciencia y Tecnología, Ciencias Sociales, Inglés, Arte y Cultura, Educación para el Trabajo.
+
+### Response
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `session_id` | UUID v4 | Siempre presente |
+| `status` | `questioning` \| `ready` | Igual que v0.1 |
+| `estado` | `S0` … `S8` | Estados de `logica-orientacion.md` |
+| `profile_completeness` | entero | 0–100 |
+| `updated_profile` | `Perfil` | Lo que el backend sabe hasta ahora |
+| `agent_message` | texto | Lo que dice Nexi en este turno |
+| `pregunta` | `Pregunta` o `null` | La siguiente pregunta |
+| `quick_replies` | lista de textos | Etiquetas de `pregunta.opciones` (compatibilidad) |
+| `recommendations` | lista de `Recomendacion` | Vacía mientras `status = questioning` |
+| `family_comparison_note` | texto o `null` | Igual que v0.1 |
+| `aviso` | `Aviso` o `null` | Protocolo de riesgo |
+| `codigo_retorno` | texto o `null` | Cuando la sesión se puede retomar |
+
+**Invariantes** (el backend las verifica antes de responder):
+
+- `status = questioning` ⇒ `pregunta` no es `null` y `recommendations` está vacía.
+- `status = ready` ⇒ `recommendations` trae **al menos 3** carreras del catálogo, cada una con `origen_dato`, `por_que_encaja_estudiante` y `estado_economico`.
+- Si llega un `aviso` de riesgo, la orientación se pausa y `pregunta` ofrece seguir o "No quiero hablar de esto".
+
+#### `Pregunta`
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `id` | texto | Estable, por ejemplo `S2_dificultad` |
+| `tipo` | ver "Tipos de pregunta" | |
+| `texto` | texto | Lo que se muestra |
+| `ayuda` | texto o `null` | Pista corta, por ejemplo "Puedes elegir hasta 2" |
+| `opciones` | lista de `Opcion` | `codigo`, `etiqueta` y `descripcion` opcional |
+| `min_selecciones` | entero | ≥ 0 |
+| `max_selecciones` | entero | ≥ `min_selecciones` |
+| `permite_saltar` | booleano | Si se puede omitir (se envía `codigos: []`) |
+| `permite_texto` | booleano | Si además acepta `message` |
+
+#### Tipos de pregunta
+
+| `tipo` | Se ve como | Qué envía el frontend |
+|---|---|---|
+| `opcion_unica` | Botones; se elige 1 | `codigos: ["x"]` |
+| `opcion_multiple` | Botones; se elige entre el mínimo y el máximo | `codigos: ["x", "y"]` |
+| `escala_5` | 5 botones etiquetados en fila | `codigos: ["1"]` … `["5"]` |
+| `rango_presupuesto` | Botones de rangos | `codigos: ["700_1200"]` |
+| `notas_cursos` | Los 7 cursos con AD, A, B, C o "No sé" | `valor: {"Matemática": "AD", ...}` |
+| `dilema` | Dos tarjetas: A o B | `codigos: ["a"]`, `["b"]` o `["igual"]` |
+| `texto_corto` | Caja de texto opcional | `message` |
+| `feedback` | Tarjetas con motivos | `codigos: ["muy_caro"]` y `career_id` |
+
+Códigos de `rango_presupuesto` (por confirmar; decisión abierta en `logica-orientacion.md` §11): `hasta_700`, `700_1200`, `1200_1800`, `mas_1800`, `no_se`.
+
+#### `Recomendacion`
+
+Igual que v0.1, más:
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `estado_economico` | `privada_alcanzable` \| `publica_o_beca` \| `sin_ruta_publica` | Calculado con el presupuesto |
+
+#### `Aviso`
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `tipo` | `riesgo` | |
+| `texto` | texto | Mensaje de cuidado, sin diagnóstico |
+| `lineas` | lista de `{nombre, descripcion}` | Línea 113 (opción 5, salud mental) y Línea 100 (violencia familiar). Verificar la ruta de marcado antes de la demo |
+
+## `POST /api/v1/orientation/resume`
+
+Request: `{ "codigo_retorno": "K7M2QX" }`
+
+- Formato: 6 caracteres de `A–Z` y `2–9`, sin `I`, `O`, `0` ni `1`.
+- Responde igual que `turn`: el estado actual y la pregunta pendiente.
+- Vence a los 7 días. Necesita persistencia (Supabase); en memoria se pierde al reiniciar.
+- Límite de intentos por minuto en memoria, sin guardar la IP.
+
+## Errores
+
+Formato único:
+
+```json
+{ "error": { "codigo": "pregunta_desfasada", "mensaje": "Texto para mostrar", "detalle": {} } }
+```
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 404 | `sesion_no_encontrada` | `session_id` no existe o venció |
+| 404 | `codigo_no_encontrado` | Código de retorno inválido o vencido |
+| 409 | `pregunta_desfasada` | Se respondió una pregunta que no es la pendiente; `detalle` trae la pendiente |
+| 422 | `validacion` | Tipos, rangos o códigos inválidos; `detalle` lista los campos |
+| 429 | `demasiadas_solicitudes` | Límite por sesión, configurable (protege la cuota gratuita de IA) |
+
+Si la IA falla o tarda, el turno sigue con el texto base: **nunca** es un error para el frontend.
+
+## Validaciones por capa
+
+| Capa | Qué valida | Dónde |
+|---|---|---|
+| 1. Frontend | Solo experiencia: no dejar enviar sin elegir lo mínimo. No es seguridad | Componentes |
+| 2. Esquema | Tipos, rangos, listas cerradas y largo de texto → 422 | Pydantic (FastAPI) |
+| 3. Sesión | La sesión existe; la respuesta es de la pregunta pendiente; los códigos son válidos para esa pregunta → 404 / 409 / 422 | Capa de aplicación |
+| 4. Dominio | ≥ 3 opciones; carreras solo del catálogo; `origen_dato`; estado económico | Dominio |
+| 5. Salida de la IA | JSON con esquema; tags del vocabulario controlado; si falla → texto base | Adaptador de IA |
+| 6. Privacidad | Se ocultan DNI, teléfonos y correos en `message` antes de la IA; `message` no se guarda | Filtro de privacidad |
+
+## Ejemplos
+
+### Turno con pregunta (`questioning`)
+
+Request:
+
 ```json
 {
-  "session_id": "anon-uuid-v4",
-  "message": "Me gusta programar y los videojuegos, presupuesto máximo 800 soles.",
-  "current_profile": {
-    "edad": 16,
-    "grado": "5.° de secundaria",
-    "intereses": ["programar", "videojuegos"],
-    "fortalezas": [],
-    "notas": { "Matemática": "AD" },
-    "presupuesto_mensual_soles": 800,
-    "preferencia": "carrera corta",
-    "preocupacion": "costo alto"
-  }
+  "session_id": "6f1c2a9e-3b7d-4c51-9a0e-2d8f4b6c1e73",
+  "respuesta": { "pregunta_id": "S1_confianza", "codigos": ["2"], "valor": null, "career_id": null }
 }
 ```
 
-### Response
-`status`: `"questioning"` | `"ready"`.
+Response:
 
 ```json
 {
+  "session_id": "6f1c2a9e-3b7d-4c51-9a0e-2d8f4b6c1e73",
+  "status": "questioning",
+  "estado": "S2",
+  "profile_completeness": 20,
+  "updated_profile": { "...": "..." },
+  "agent_message": "Gracias por contarme. Vamos a ver qué es lo que más te complica.",
+  "pregunta": {
+    "id": "S2_dificultad",
+    "tipo": "opcion_multiple",
+    "texto": "¿Qué es lo que más te complica ahora?",
+    "ayuda": "Puedes elegir hasta 2.",
+    "opciones": [
+      { "codigo": "no_se_que_me_gusta", "etiqueta": "No sé qué me gusta", "descripcion": null },
+      { "codigo": "no_conozco_carreras", "etiqueta": "No conozco bien las carreras", "descripcion": null },
+      { "codigo": "familia_otra_cosa", "etiqueta": "Mi familia quiere otra cosa", "descripcion": null },
+      { "codigo": "dinero", "etiqueta": "No sé si me alcanza el dinero", "descripcion": null }
+    ],
+    "min_selecciones": 1,
+    "max_selecciones": 2,
+    "permite_saltar": true,
+    "permite_texto": false
+  },
+  "quick_replies": ["No sé qué me gusta", "No conozco bien las carreras", "Mi familia quiere otra cosa", "No sé si me alcanza el dinero"],
+  "recommendations": [],
+  "family_comparison_note": null,
+  "aviso": null,
+  "codigo_retorno": null
+}
+```
+
+### Turno con recomendaciones (`ready`)
+
+Igual que v0.1, con los campos nuevos (se muestra 1 de las ≥ 3 recomendaciones):
+
+```json
+{
+  "session_id": "6f1c2a9e-3b7d-4c51-9a0e-2d8f4b6c1e73",
   "status": "ready",
+  "estado": "S5",
   "profile_completeness": 100,
   "updated_profile": { "...": "..." },
   "agent_message": "Con tu facilidad para la lógica y tu meta de empezar rápido cuidando el presupuesto de S/ 800, estas 3 opciones oficiales encajan contigo:",
+  "pregunta": null,
   "quick_replies": [],
   "recommendations": [
     {
@@ -45,7 +249,8 @@ Devuelve los 10 perfiles ficticios (`P01`–`P10`) para el selector rápido de d
       "pension_min_soles": 0,
       "pension_max_soles": 900,
       "origen_dato": "oficial_manantial",
-      "viabilidad_economica": "Viable en institución pública o beca (S/ 0) y rango privado base cercano a S/ 800.",
+      "estado_economico": "publica_o_beca",
+      "viabilidad_economica": "Viable en institución pública o beca (S/ 0); el rango privado llega a S/ 900, por encima de tu presupuesto de S/ 800.",
       "afinidades_detectadas": ["programar", "crear aplicaciones", "Matemática (AD)"],
       "por_que_encaja_estudiante": "Convierte tu interés por los videojuegos y la lógica en desarrollo real de software en 3 años.",
       "resumen_familia": {
@@ -56,8 +261,10 @@ Devuelve los 10 perfiles ficticios (`P01`–`P10`) para el selector rápido de d
       }
     }
   ],
-  "family_comparison_note": "Comparativa para revisar en familia: incluye opciones técnicas de 3 años y alternativas universitarias públicas."
+  "family_comparison_note": "Comparativa para revisar en familia: incluye opciones técnicas de 3 años y alternativas universitarias públicas.",
+  "aviso": null,
+  "codigo_retorno": null
 }
 ```
 
-Cuando `status` es `"ready"`, `recommendations` trae **al menos 3** opciones comparables.
+En S5 la pregunta de retroalimentación (`feedback`) puede llegar junto con las recomendaciones; en ese caso `pregunta` no es `null`.

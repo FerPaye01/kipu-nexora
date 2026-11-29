@@ -60,6 +60,13 @@ Objetivo: saber qué preguntas ayudan y cuáles hacen abandonar.
 - La API nunca llama al MCP: solo lee el CSV aprobado.
 - Futuro profesional: servicio custodiado con versiones en lugar de CSV.
 
-## 9. Descartado
+## 9. Contratos y uso de la IA (contrato v0.2 y ADR 0005, propuestas)
+
+- Contratos: modelos Pydantic → FastAPI publica `/openapi.json` → el frontend genera sus tipos. Una sola fuente de verdad.
+- El backend define el formulario: cada respuesta trae la siguiente pregunta (tipo, opciones con código) y el frontend la dibuja.
+- Validaciones en 6 capas; la del frontend es solo experiencia, no seguridad.
+- Sin LangGraph en v1: máquina de estados propia y llamadas directas al modelo con salida estructurada (Pydantic). LangGraph queda para un futuro chat libre con herramientas.
+
+## 10. Descartado
 
 - Actividad económica (CIIU) del MCP de SUNAT: no la necesitamos.

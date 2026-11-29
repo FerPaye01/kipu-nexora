@@ -16,7 +16,7 @@ Qué tomamos de cada estudio, en qué parte del flujo entra y qué tan fuerte es
 
 | # | Qué hace NEXORA | De dónde sale | Evidencia | Dónde entra |
 |---|---|---|---|---|
-| 1 | Cruzar gustos y capacidades con carreras | Lo que hacen Test Elige (Mi Carrera), SOVIO y CASM-83 | Metaanálisis de 60 estudios (sobre todo EE. UU.): el ajuste interés–carrera se relaciona con rendimiento y permanencia más que el interés solo (Nye et al., 2012) | S4 captura, S5 recomendación |
+| 1 | Cruzar gustos y capacidades con carreras | Lo que hacen Test Elige (Mi Carrera), SOVIO y CASM-83 | Metaanálisis de 60 estudios (sobre todo EE. UU.): el ajuste interés–carrera se relaciona con rendimiento y permanencia más que el interés solo (Nye et al., 2012) | S3 captura, S5 recomendación |
 | 2 | Mostrar costo e ingreso de cada opción | Experimentos de información | Perú: deserción −1,8 pp a dos años y los alumnos subestimaban los retornos en 20–30 % (MineduLAB). Chile: los alumnos de menores ingresos bajaron 4,6 % su demanda por carreras de bajo retorno y permanecieron más. Rep. Dominicana: +0,20 a 0,35 años de estudio en cuatro años | S5 tarjetas, vector dinero |
 | 3 | No basta informar si hay barreras: estados económicos y becas | Colombia (Bonilla et al.) | La charla no cambió matrícula ni puntajes; sí movió a algunos hacia universidades selectivas | Vector dinero (3 estados) |
 | 4 | Respetar lo que no es dinero | Chile (Hastings et al.) | El efecto de la información se limita por preferencias no monetarias | Pesos por persona (dilemas) |
