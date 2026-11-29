@@ -1,6 +1,6 @@
 # ADR 0005 — Sin LangGraph en v1: estados propios y salida estructurada
 
-- **Estado:** propuesta
+- **Estado:** aceptada (29-11-2026)
 - **Fecha:** 2026-11-29
 - **Responsable:** Oscar Paye (backend)
 

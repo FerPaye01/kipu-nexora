@@ -1,0 +1,599 @@
+# Banco de preguntas v1 de NEXORA
+#
+# Lo carga el backend al arrancar y lo valida (docs/plan-backend.md, §6.3).
+# Reglas:
+# - La IA puede reformular `texto`; nunca cambia `opciones` ni `codigo`.
+# - En `swipe` y en `etiquetas`, los códigos son etiquetas del catálogo
+#   (`intereses_afines` en minúsculas, sin tildes y con guion bajo).
+# - Los marcadores {así} los llena el dominio con datos del catálogo, nunca la IA.
+# - `tipo_banco` sigue la clasificación de docs/logica-orientacion.md §5.1.
+# - Todos los códigos van entre comillas: YAML leería 700_1200 como un número.
+
+version: "1.0"
+
+preguntas:
+
+  # ------------------------------------------------------------------
+  # S0 · Entrada
+  # ------------------------------------------------------------------
+  - id: S0_aviso
+    estado: S0
+    tipo: opcion_unica
+    tipo_banco: contexto
+    alimenta: consentimiento
+    texto: "Antes de empezar: no te pediremos tu nombre ni datos personales. Guardamos tus respuestas sin saber quién eres, solo para mejorar las preguntas. Puedes salir cuando quieras."
+    opciones:
+      - codigo: "entendido"
+        etiqueta: "Entendido, empecemos"
+
+  - id: S0_modo
+    estado: S0
+    tipo: opcion_unica
+    tipo_banco: contexto
+    alimenta: modo
+    texto: "¿Cómo quieres usar Nexora hoy?"
+    opciones:
+      - codigo: "solo"
+        etiqueta: "Solo yo"
+        efectos: {modo: solo}
+      - codigo: "familia_vivo"
+        etiqueta: "Con mi familia, ahora"
+        efectos: {modo: familia_vivo}
+      - codigo: "familia_diferida"
+        etiqueta: "Yo ahora y mi familia después"
+        efectos: {modo: familia_diferida}
+
+  # ------------------------------------------------------------------
+  # S1 · Descripción breve y medición inicial
+  # ------------------------------------------------------------------
+  - id: S1_descripcion
+    estado: S1
+    tipo: texto_corto
+    tipo_banco: aspiraciones
+    alimenta: gustos_e_hipotesis
+    texto: "Cuéntame en una o dos frases qué te gusta hacer o si ya tienes una carrera en mente. No pongas tu nombre."
+    ayuda: "Si prefieres, puedes saltarla."
+    min_selecciones: 0
+    max_selecciones: 0
+    permite_saltar: true
+    permite_texto: true
+    efectos_si_salta: {banderas: [sin_descripcion]}
+
+  - id: S1_certeza
+    estado: S1
+    tipo: escala_5
+    tipo_banco: contexto
+    alimenta: medicion.certeza_pre
+    fuente: "Señal de eficacia (notas-de-decision §2)"
+    texto: "Hoy, ¿qué tan claro tienes qué estudiar?"
+    opciones:
+      - {codigo: "1", etiqueta: "Nada claro"}
+      - {codigo: "2", etiqueta: "Poco claro"}
+      - {codigo: "3", etiqueta: "Más o menos"}
+      - {codigo: "4", etiqueta: "Bastante claro"}
+      - {codigo: "5", etiqueta: "Muy claro"}
+
+  - id: S1_confianza
+    estado: S1
+    tipo: escala_5
+    tipo_banco: notas_capacidad
+    alimenta: medicion.confianza_pre
+    fuente: "Autoeficacia para decidir (cruce §1, fila 12)"
+    texto: "¿Qué tan capaz te sientes de elegir bien tu carrera?"
+    opciones:
+      - {codigo: "1", etiqueta: "Nada capaz"}
+      - {codigo: "2", etiqueta: "Poco capaz"}
+      - {codigo: "3", etiqueta: "Más o menos"}
+      - {codigo: "4", etiqueta: "Bastante capaz"}
+      - {codigo: "5", etiqueta: "Muy capaz"}
+
+  # ------------------------------------------------------------------
+  # S2 · Clasificación de la dificultad → ruta
+  # ------------------------------------------------------------------
+  - id: S2_dificultad
+    estado: S2
+    tipo: opcion_multiple
+    tipo_banco: contexto
+    alimenta: dificultades
+    fuente: "Gati: 10 dificultades (cruce §2)"
+    texto: "¿Qué es lo que más te complica ahora?"
+    ayuda: "Puedes elegir hasta 2."
+    min_selecciones: 1
+    max_selecciones: 2
+    permite_saltar: true
+    efectos_si_salta: {ruta: exploracion}
+    opciones:
+      - codigo: "no_se_que_me_gusta"
+        etiqueta: "No sé qué me gusta"
+        efectos: {ruta: exploracion, banderas: [gusto_incierto]}
+      - codigo: "no_conozco_carreras"
+        etiqueta: "No conozco bien las carreras"
+        efectos: {ruta: informacion}
+      - codigo: "no_se_por_donde_empezar"
+        etiqueta: "No sé por dónde empezar"
+        efectos: {ruta: exploracion}
+      - codigo: "me_gustan_varias"
+        etiqueta: "Me gustan varias y no me decido"
+        efectos: {ruta: directa, banderas: [conflicto_interno]}
+      - codigo: "familia_otra_cosa"
+        etiqueta: "Mi familia quiere otra cosa"
+        efectos: {ruta: conflicto, banderas: [conflicto_familiar], insertar: [R_presion]}
+      - codigo: "dinero"
+        etiqueta: "No sé si me alcanza el dinero"
+        efectos: {banderas: [dinero]}
+      - codigo: "miedo_equivocarme"
+        etiqueta: "Me da miedo equivocarme"
+        efectos: {ruta: exploracion, banderas: [miedo]}
+      - codigo: "ya_tengo_idea"
+        etiqueta: "Ya tengo una idea"
+        efectos: {ruta: directa}
+      - codigo: "ahora_no"
+        etiqueta: "Ahora no quiero pensar en esto"
+        efectos: {ruta: corta}
+
+  # ------------------------------------------------------------------
+  # S3 · Captura adaptativa (el plan depende de la ruta; ver `rutas`)
+  # ------------------------------------------------------------------
+  - id: S3_hipotesis
+    estado: S3
+    tipo: texto_corto
+    tipo_banco: aspiraciones
+    alimenta: hipotesis
+    texto: "¿Qué carrera tienes en mente?"
+    ayuda: "Escríbela como la conoces."
+    min_selecciones: 0
+    max_selecciones: 0
+    permite_saltar: true
+    permite_texto: true
+
+  - id: S3_contraparte
+    estado: S3
+    tipo: opcion_unica
+    tipo_banco: contraparte
+    alimenta: hipotesis.confirmacion
+    fuente: "Preguntas de contraparte (logica §5.1)"
+    marcadores: [carrera_nombre, duracion_anios, exigencia, costo]
+    texto: "{carrera_nombre} dura {duracion_anios} años y {exigencia}. Además, {costo}. ¿Sigue siendo una de tus favoritas?"
+    opciones:
+      - codigo: "si_sigue"
+        etiqueta: "Sí, sigue siendo de mis favoritas"
+        efectos: {hipotesis: confirmada}
+      - codigo: "me_hace_dudar"
+        etiqueta: "Me hace dudar"
+        efectos: {hipotesis: dudosa}
+      - codigo: "ya_no"
+        etiqueta: "Ya no tanto"
+        efectos: {hipotesis: descartada}
+
+  - id: S3_dia_ideal
+    estado: S3
+    tipo: opcion_multiple
+    tipo_banco: aspiraciones
+    alimenta: gustos
+    fuente: "Días en la vida (logica §4.1)"
+    texto: "Imagina un día de trabajo que disfrutarías. ¿Dónde te ves?"
+    ayuda: "Elige hasta 2."
+    min_selecciones: 1
+    max_selecciones: 2
+    permite_saltar: true
+    opciones:
+      - codigo: "frente_computadora"
+        etiqueta: "Frente a una computadora, creando o analizando"
+        efectos: {etiquetas: [tecnologia, programar, crear_aplicaciones, datos, analizar]}
+      - codigo: "con_personas"
+        etiqueta: "Con personas: ayudando, enseñando o escuchando"
+        efectos: {etiquetas: [ayudar_a_personas, ensenar, escuchar, atender_personas, comunidad]}
+      - codigo: "hospital"
+        etiqueta: "En un hospital o centro de salud"
+        efectos: {etiquetas: [salud, ayudar_a_personas]}
+      - codigo: "laboratorio"
+        etiqueta: "En un laboratorio, investigando"
+        efectos: {etiquetas: [investigar, analizar, salud]}
+      - codigo: "aire_libre"
+        etiqueta: "Al aire libre, en el campo o en una obra"
+        efectos: {etiquetas: [trabajo_de_campo, naturaleza, medio_ambiente, construccion]}
+      - codigo: "taller"
+        etiqueta: "En un taller, armando o reparando"
+        efectos: {etiquetas: [armar_cosas, maquinas, reparar_equipos, circuitos, autos, robotica, instalaciones]}
+      - codigo: "creando"
+        etiqueta: "Creando: diseñando, dibujando o contando historias"
+        efectos: {etiquetas: [creatividad, diseno, dibujar, contar_historias, medios, redes_sociales]}
+      - codigo: "cocina"
+        etiqueta: "En una cocina, inventando platos"
+        efectos: {etiquetas: [cocinar, alimentacion, creatividad, emprender]}
+      - codigo: "liderando"
+        etiqueta: "Liderando un negocio o un equipo"
+        efectos: {etiquetas: [negocios, liderar, emprender, organizar, mejorar_procesos]}
+      - codigo: "numeros"
+        etiqueta: "Con números, cuentas o documentos en orden"
+        efectos: {etiquetas: [numeros, orden, organizar]}
+      - codigo: "viajando"
+        etiqueta: "Viajando o atendiendo a gente de otros lugares"
+        efectos: {etiquetas: [viajar, idiomas, atender_personas]}
+      - codigo: "debatiendo"
+        etiqueta: "Defendiendo ideas o argumentando"
+        efectos: {etiquetas: [debatir, justicia, leer, sociedad]}
+
+  - id: S3_areas
+    estado: S3
+    tipo: opcion_multiple
+    tipo_banco: aspiraciones
+    alimenta: areas
+    texto: "¿Qué áreas te llaman más la atención?"
+    ayuda: "Elige hasta 2."
+    min_selecciones: 1
+    max_selecciones: 2
+    permite_saltar: true
+    opciones:
+      - {codigo: "tecnologia", etiqueta: "Tecnología", efectos: {areas: ["Tecnología"]}}
+      - {codigo: "negocios", etiqueta: "Negocios", efectos: {areas: ["Negocios"]}}
+      - {codigo: "ingenieria", etiqueta: "Ingeniería", efectos: {areas: ["Ingeniería"]}}
+      - {codigo: "salud", etiqueta: "Salud", efectos: {areas: ["Salud"]}}
+      - {codigo: "sociales_comunicacion", etiqueta: "Sociales y comunicación", efectos: {areas: ["Sociales y comunicación"]}}
+      - {codigo: "arte_diseno", etiqueta: "Arte y diseño", efectos: {areas: ["Arte y diseño"]}}
+      - {codigo: "industria", etiqueta: "Industria", efectos: {areas: ["Industria"]}}
+      - {codigo: "servicios", etiqueta: "Servicios", efectos: {areas: ["Servicios"]}}
+
+  - id: S3_gustos_swipe
+    estado: S3
+    tipo: swipe
+    tipo_banco: aspiraciones
+    alimenta: gustos
+    fuente: "19 etiquetas que cubren las 40 carreras del catálogo"
+    texto: "Desliza las tarjetas: ¿qué te gustaría hacer?"
+    ayuda: "A la derecha lo que te guste. No hay respuestas malas."
+    min_selecciones: 0
+    max_selecciones: 19
+    permite_saltar: true
+    opciones:
+      - {codigo: "tecnologia", etiqueta: "Tecnología", descripcion: "Computadoras, internet y aparatos"}
+      - {codigo: "programar", etiqueta: "Programar", descripcion: "Crear apps, juegos o páginas web"}
+      - {codigo: "datos", etiqueta: "Trabajar con datos", descripcion: "Encontrar patrones en información"}
+      - {codigo: "investigar", etiqueta: "Investigar", descripcion: "Descubrir cómo y por qué pasan las cosas"}
+      - {codigo: "salud", etiqueta: "Cuidar la salud", descripcion: "Prevenir y curar enfermedades"}
+      - {codigo: "ayudar_a_personas", etiqueta: "Ayudar a personas", descripcion: "Acompañar, cuidar o apoyar a otros"}
+      - {codigo: "negocios", etiqueta: "Negocios", descripcion: "Vender, comprar y hacer crecer empresas"}
+      - {codigo: "organizar", etiqueta: "Organizar", descripcion: "Planificar y poner orden en proyectos"}
+      - {codigo: "numeros", etiqueta: "Números", descripcion: "Cuentas, cálculos y presupuestos"}
+      - {codigo: "creatividad", etiqueta: "Creatividad", descripcion: "Inventar ideas nuevas"}
+      - {codigo: "diseno", etiqueta: "Diseñar", descripcion: "Espacios, ropa, logos o pantallas"}
+      - {codigo: "armar_cosas", etiqueta: "Armar cosas", descripcion: "Montar, ensamblar y probar"}
+      - {codigo: "maquinas", etiqueta: "Máquinas", descripcion: "Motores, equipos y cómo funcionan"}
+      - {codigo: "trabajo_manual_de_precision", etiqueta: "Trabajo manual de precisión", descripcion: "Tareas finas con las manos"}
+      - {codigo: "idiomas", etiqueta: "Idiomas", descripcion: "Hablar con gente de otros países"}
+      - {codigo: "debatir", etiqueta: "Debatir", descripcion: "Argumentar y defender ideas"}
+      - {codigo: "naturaleza", etiqueta: "Naturaleza", descripcion: "Plantas, animales y ambiente"}
+      - {codigo: "construccion", etiqueta: "Construcción", descripcion: "Casas, puentes y obras"}
+      - {codigo: "contar_historias", etiqueta: "Contar historias", descripcion: "Escribir, grabar o comunicar"}
+
+  - id: S3_notas
+    estado: S3
+    tipo: notas_cursos
+    tipo_banco: notas_capacidad
+    alimenta: notas
+    texto: "¿Qué nota sacas normalmente en estos cursos?"
+    ayuda: "Si no te acuerdas, elige «No sé»."
+    min_selecciones: 0
+    max_selecciones: 0
+    permite_saltar: true
+    opciones:
+      - {codigo: "matematica", etiqueta: "Matemática"}
+      - {codigo: "comunicacion", etiqueta: "Comunicación"}
+      - {codigo: "ciencia_y_tecnologia", etiqueta: "Ciencia y Tecnología"}
+      - {codigo: "ciencias_sociales", etiqueta: "Ciencias Sociales"}
+      - {codigo: "ingles", etiqueta: "Inglés"}
+      - {codigo: "arte_y_cultura", etiqueta: "Arte y Cultura"}
+      - {codigo: "educacion_para_el_trabajo", etiqueta: "Educación para el Trabajo"}
+
+  - id: S3_coherencia_notas
+    estado: S3
+    tipo: opcion_unica
+    tipo_banco: coherencia
+    alimenta: coherencia
+    fuente: "La coherencia se pregunta, no se penaliza (logica §5)"
+    marcadores: [carrera_nombre, curso, nota]
+    texto: "Te interesa {carrera_nombre}, que usa bastante {curso}, y me dijiste que en {curso} sueles sacar {nota}. ¿Qué crees que pasa?"
+    opciones:
+      - {codigo: "me_gusta_pero_cuesta", etiqueta: "Me gusta, pero me cuesta"}
+      - {codigo: "no_le_dedico_tiempo", etiqueta: "No le dedico mucho tiempo"}
+      - {codigo: "es_el_curso", etiqueta: "Es por el profe o la forma del curso"}
+      - codigo: "en_realidad_no"
+        etiqueta: "En realidad no me gusta tanto"
+        efectos: {hipotesis: dudosa}
+
+  - id: S3_ambicion
+    estado: S3
+    tipo: opcion_unica
+    tipo_banco: aspiraciones
+    alimenta: ambicion
+    texto: "Al terminar el colegio, ¿qué prefieres?"
+    opciones:
+      - codigo: "trabajar_pronto"
+        etiqueta: "Empezar a trabajar pronto (unos 3 años de estudio)"
+        efectos: {ambicion: trabajar_pronto}
+      - codigo: "formarme_mas"
+        etiqueta: "Formarme más tiempo (5 años o más)"
+        efectos: {ambicion: formarme_mas}
+      - codigo: "no_se"
+        etiqueta: "Todavía no sé"
+        efectos: {ambicion: no_se}
+
+  - id: S3_presupuesto
+    estado: S3
+    tipo: rango_presupuesto
+    tipo_banco: contexto
+    alimenta: presupuesto
+    fuente: "Rangos decididos el 29-11 (logica §3.3): se usa el límite bajo"
+    texto: "¿Cuánto crees que tu familia podría pagar al mes por tus estudios?"
+    ayuda: "Es un estimado tuyo; luego puedes confirmarlo con tu familia."
+    opciones:
+      - codigo: "hasta_700"
+        etiqueta: "Menos de S/ 700, o solo pública o con beca"
+        efectos: {presupuesto_soles: 0}
+      - codigo: "700_1200"
+        etiqueta: "Entre S/ 700 y S/ 1,200 al mes"
+        efectos: {presupuesto_soles: 700}
+      - codigo: "1200_1800"
+        etiqueta: "Entre S/ 1,200 y S/ 1,800 al mes"
+        efectos: {presupuesto_soles: 1200}
+      - codigo: "mas_1800"
+        etiqueta: "Más de S/ 1,800 al mes"
+        efectos: {presupuesto_soles: 1800}
+      - codigo: "no_se"
+        etiqueta: "No sé"
+        efectos: {presupuesto_soles: 0, banderas: [presupuesto_desconocido]}
+
+  - id: S3_preocupacion
+    estado: S3
+    tipo: opcion_multiple
+    tipo_banco: contexto
+    alimenta: preocupaciones
+    fuente: "Tipos de preocupación de los 10 perfiles (logica §3.5)"
+    texto: "¿Qué es lo que más te preocupa al elegir?"
+    ayuda: "Elige hasta 2."
+    min_selecciones: 1
+    max_selecciones: 2
+    permite_saltar: true
+    opciones:
+      - {codigo: "tiempo", etiqueta: "Demorar mucho en empezar a trabajar"}
+      - {codigo: "costo", etiqueta: "Que sea muy cara"}
+      - {codigo: "aguante", etiqueta: "No aguantar una carrera larga o difícil"}
+      - {codigo: "familia", etiqueta: "Lo que diga mi familia", efectos: {banderas: [conflicto_familiar]}}
+      - {codigo: "equivocarme", etiqueta: "Equivocarme de carrera"}
+      - {codigo: "notas", etiqueta: "Mis notas"}
+      - {codigo: "ciudad", etiqueta: "Tener que mudarme de ciudad", efectos: {banderas: [aviso_sede]}}
+      - {codigo: "nada", etiqueta: "Nada en especial"}
+
+  # ------------------------------------------------------------------
+  # S4 · Dilemas de pesos (comparación por pares; logica §3.6)
+  # ------------------------------------------------------------------
+  - id: S4_gusto_vs_facilidad
+    estado: S4
+    tipo: dilema
+    tipo_banco: aspiracion_dificultad
+    alimenta: pesos
+    criterios: {a: gusto, b: capacidad}
+    texto: "¿Qué prefieres?"
+    opciones:
+      - {codigo: "a", etiqueta: "Algo que me encanta, aunque me cueste"}
+      - {codigo: "b", etiqueta: "Algo que me gusta y se me da fácil"}
+      - {codigo: "igual", etiqueta: "Me da igual"}
+
+  - id: S4_gusto_vs_viabilidad
+    estado: S4
+    tipo: dilema
+    tipo_banco: aspiracion_dificultad
+    alimenta: pesos
+    criterios: {a: gusto, b: viabilidad}
+    texto: "¿Y entre estas dos?"
+    opciones:
+      - {codigo: "a", etiqueta: "Algo que me encanta, aunque cueste más o dure más"}
+      - {codigo: "b", etiqueta: "Algo que me gusta y que puedo pagar o terminar antes"}
+      - {codigo: "igual", etiqueta: "Me da igual"}
+
+  - id: S4_facilidad_vs_viabilidad
+    estado: S4
+    tipo: dilema
+    tipo_banco: aspiracion_dificultad
+    alimenta: pesos
+    criterios: {a: capacidad, b: viabilidad}
+    texto: "Última: ¿qué prefieres?"
+    opciones:
+      - {codigo: "a", etiqueta: "Algo que se me da fácil, aunque cueste más o dure más"}
+      - {codigo: "b", etiqueta: "Algo más barato o más corto, aunque me exija más"}
+      - {codigo: "igual", etiqueta: "Me da igual"}
+
+  # ------------------------------------------------------------------
+  # S6 · Retroalimentación (llega junto con las recomendaciones de S5)
+  # ------------------------------------------------------------------
+  - id: S6_feedback
+    estado: S6
+    tipo: feedback
+    tipo_banco: contraparte
+    alimenta: restricciones
+    texto: "¿Qué te parecen estas opciones? Toca una tarjeta y dime qué piensas, o sigue cuando quieras."
+    opciones:
+      - {codigo: "me_interesa", etiqueta: "Me interesa", efectos: {accion: fijar}}
+      - {codigo: "muy_cara", etiqueta: "Muy cara", efectos: {accion: excluir_sin_opcion_publica}}
+      - {codigo: "muy_larga", etiqueta: "Muy larga", efectos: {accion: excluir_igual_o_mas_largas}}
+      - {codigo: "muy_dificil", etiqueta: "Se ve muy difícil", efectos: {accion: excluir}}
+      - {codigo: "no_me_veo", etiqueta: "No me veo ahí", efectos: {accion: excluir}}
+      - {codigo: "mis_papas_no", etiqueta: "Mi familia no la aceptaría", efectos: {accion: marcar_familia}}
+      - {codigo: "quiero_mas_info", etiqueta: "Quiero saber más", efectos: {accion: mas_info}}
+      - {codigo: "continuar", etiqueta: "Listo, sigamos", efectos: {accion: continuar}, requiere_carrera: false}
+
+  # ------------------------------------------------------------------
+  # S7 · Medición final y familia
+  # ------------------------------------------------------------------
+  - id: S7_certeza_post
+    estado: S7
+    tipo: escala_5
+    tipo_banco: contexto
+    alimenta: medicion.certeza_post
+    texto: "Y ahora, ¿qué tan claro tienes qué estudiar?"
+    opciones:
+      - {codigo: "1", etiqueta: "Nada claro"}
+      - {codigo: "2", etiqueta: "Poco claro"}
+      - {codigo: "3", etiqueta: "Más o menos"}
+      - {codigo: "4", etiqueta: "Bastante claro"}
+      - {codigo: "5", etiqueta: "Muy claro"}
+
+  - id: S7_confianza_post
+    estado: S7
+    tipo: escala_5
+    tipo_banco: notas_capacidad
+    alimenta: medicion.confianza_post
+    texto: "¿Y qué tan capaz te sientes ahora de elegir bien?"
+    opciones:
+      - {codigo: "1", etiqueta: "Nada capaz"}
+      - {codigo: "2", etiqueta: "Poco capaz"}
+      - {codigo: "3", etiqueta: "Más o menos"}
+      - {codigo: "4", etiqueta: "Bastante capaz"}
+      - {codigo: "5", etiqueta: "Muy capaz"}
+
+  - id: S7_conoces_mejor
+    estado: S7
+    tipo: escala_5
+    tipo_banco: contexto
+    alimenta: medicion.conoces_mejor
+    texto: "¿Conoces mejor tus opciones que al empezar?"
+    opciones:
+      - {codigo: "1", etiqueta: "Nada mejor"}
+      - {codigo: "2", etiqueta: "Un poco mejor"}
+      - {codigo: "3", etiqueta: "Algo mejor"}
+      - {codigo: "4", etiqueta: "Bastante mejor"}
+      - {codigo: "5", etiqueta: "Mucho mejor"}
+
+  - id: S7_compartir
+    estado: S7
+    tipo: opcion_unica
+    tipo_banco: contexto
+    alimenta: familia
+    texto: "¿Quieres ver esto con tu familia?"
+    opciones:
+      - {codigo: "ahora", etiqueta: "Sí, ahora mismo", efectos: {familia: ahora}}
+      - {codigo: "despues", etiqueta: "Sí, después (te doy un código)", efectos: {familia: despues}}
+      - {codigo: "no", etiqueta: "No por ahora", efectos: {familia: "no"}}
+
+  - id: S7_familia_gusto_vs_facilidad
+    estado: S7
+    tipo: dilema
+    tipo_banco: aspiracion_dificultad
+    alimenta: pesos_familia
+    criterios: {a: gusto, b: capacidad}
+    texto: "Pregunta para la familia: para su hijo o hija, ¿qué prefieren?"
+    opciones:
+      - {codigo: "a", etiqueta: "Algo que le encante, aunque le cueste"}
+      - {codigo: "b", etiqueta: "Algo que le guste y se le dé fácil"}
+      - {codigo: "igual", etiqueta: "Nos da igual"}
+
+  - id: S7_familia_gusto_vs_viabilidad
+    estado: S7
+    tipo: dilema
+    tipo_banco: aspiracion_dificultad
+    alimenta: pesos_familia
+    criterios: {a: gusto, b: viabilidad}
+    texto: "Para la familia: ¿y entre estas dos?"
+    opciones:
+      - {codigo: "a", etiqueta: "Algo que le encante, aunque cueste más o dure más"}
+      - {codigo: "b", etiqueta: "Algo que le guste y que podamos pagar o que termine antes"}
+      - {codigo: "igual", etiqueta: "Nos da igual"}
+
+  - id: S7_familia_facilidad_vs_viabilidad
+    estado: S7
+    tipo: dilema
+    tipo_banco: aspiracion_dificultad
+    alimenta: pesos_familia
+    criterios: {a: capacidad, b: viabilidad}
+    texto: "Para la familia, la última: ¿qué prefieren?"
+    opciones:
+      - {codigo: "a", etiqueta: "Algo que se le dé fácil, aunque cueste más o dure más"}
+      - {codigo: "b", etiqueta: "Algo más barato o más corto, aunque le exija más"}
+      - {codigo: "igual", etiqueta: "Nos da igual"}
+
+  # ------------------------------------------------------------------
+  # S8 · Cierre y derivación a una persona
+  # ------------------------------------------------------------------
+  - id: S8_siguiente_paso
+    estado: S8
+    tipo: opcion_unica
+    tipo_banco: contexto
+    alimenta: cierre
+    fuente: "Derivar a una persona (Whiston et al., 2017; cruce §1, fila 10)"
+    texto: "¿Qué te gustaría hacer ahora?"
+    opciones:
+      - {codigo: "guardar_codigo", etiqueta: "Guardar un código para volver después", efectos: {cierre: guardar_codigo}}
+      - {codigo: "mi_carrera", etiqueta: "Ver más información en Mi Carrera (MTPE)", efectos: {cierre: mi_carrera}}
+      - {codigo: "sovio", etiqueta: "Pedir orientación gratuita en SOVIO (MTPE)", efectos: {cierre: sovio}}
+      - {codigo: "tutor", etiqueta: "Conversarlo con mi tutor o psicólogo del colegio", efectos: {cierre: tutor}}
+      - {codigo: "terminar", etiqueta: "Terminar por hoy", efectos: {cierre: terminar}}
+
+  # ------------------------------------------------------------------
+  # R · Protocolo de riesgo (logica §7). Mantienen el estado de la pregunta pausada.
+  # ------------------------------------------------------------------
+  - id: R_presion
+    estado: R
+    tipo: opcion_unica
+    tipo_banco: contexto
+    alimenta: riesgo
+    fuente: "Protocolo de riesgo, nivel 1"
+    texto: "Cuando hablan de tu carrera en casa, ¿cómo se siente?"
+    opciones:
+      - {codigo: "tranquilo", etiqueta: "Tranquilo, solo opinamos distinto", efectos: {riesgo: ninguno}}
+      - {codigo: "tenso", etiqueta: "Tenso, discutimos", efectos: {riesgo: ninguno, banderas: [conflicto_familiar]}}
+      - {codigo: "me_gritan", etiqueta: "Me gritan o me castigan", efectos: {riesgo: explicito}}
+      - {codigo: "prefiero_no_decir", etiqueta: "Prefiero no decir", efectos: {riesgo: ninguno}}
+
+  - id: R_continuar
+    estado: R
+    tipo: opcion_unica
+    tipo_banco: contexto
+    alimenta: riesgo
+    fuente: "Protocolo de riesgo, nivel 2"
+    texto: "Lo que cuentas es importante y no tienes que pasarlo solo o sola. ¿Qué quieres hacer ahora?"
+    opciones:
+      - {codigo: "seguir", etiqueta: "Seguir con la orientación", efectos: {riesgo_accion: seguir}}
+      - {codigo: "no_hablar", etiqueta: "No quiero hablar de esto", efectos: {riesgo_accion: seguir}}
+      - {codigo: "pausar", etiqueta: "Prefiero parar por ahora", efectos: {riesgo_accion: pausar}}
+
+# ----------------------------------------------------------------------
+# Rutas: qué se pregunta en S3 según la ruta, y reglas de inserción.
+# Las condiciones y acciones son una lista cerrada que implementa flujo.py.
+# Cada regla se evalúa después de cada respuesta y se aplica una sola vez por sesión.
+# ----------------------------------------------------------------------
+rutas:
+  inicio: [S0_aviso, S0_modo, S1_descripcion, S1_certeza, S1_confianza, S2_dificultad]
+  prioridad: [corta, conflicto, exploracion, informacion, directa]
+  por_defecto: directa
+  planes:
+    exploracion: [S3_dia_ideal, S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion]
+    informacion: [S3_areas, S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion]
+    conflicto: [S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion]
+    directa: [S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion]
+    corta: [S3_gustos_swipe, S3_presupuesto]
+  reglas:
+    - {condicion: bandera_dinero, accion: mover_al_inicio, pregunta: S3_presupuesto}
+    - {condicion: directa_sin_hipotesis, accion: insertar_al_inicio, pregunta: S3_hipotesis}
+    - {condicion: hay_hipotesis, accion: insertar_al_inicio, pregunta: S3_contraparte}
+    - {condicion: contradiccion_notas, accion: insertar_despues_de, ancla: S3_notas, pregunta: S3_coherencia_notas}
+  dilemas: [S4_gusto_vs_facilidad, S4_gusto_vs_viabilidad, S4_facilidad_vs_viabilidad]
+  rutas_sin_dilemas: [corta]
+  feedback: S6_feedback
+  medicion_final: [S7_certeza_post, S7_confianza_post, S7_conoces_mejor]
+  compartir: S7_compartir
+  dilemas_familia: [S7_familia_gusto_vs_facilidad, S7_familia_gusto_vs_viabilidad, S7_familia_facilidad_vs_viabilidad]
+  cierre: S8_siguiente_paso
+
+# ----------------------------------------------------------------------
+# Textos fijos que el dominio inserta en las respuestas.
+# ----------------------------------------------------------------------
+avisos:
+  riesgo:
+    texto: "Gracias por contarlo. Si te sientes en peligro o muy mal, puedes llamar gratis:"
+    lineas:
+      - {nombre: "Línea 113, opción 5", descripcion: "Salud mental (MINSA). Gratuita, las 24 horas."}
+      - {nombre: "Línea 100", descripcion: "Violencia familiar (MIMP). Gratuita."}
+    verificar: "Confirmar la ruta de marcado de la Línea 113 antes de la demo."
+  sede: "El catálogo no tiene sedes ni ciudades: verifica que esta carrera exista cerca de ti."
+  primer_paso: "Todavía sé poco de tus gustos, así que toma estas opciones como un primer paso para explorar, no como una respuesta final."
+  codigo_retorno: "Guarda este código para volver o para que tu familia responda después: {codigo}. Vence en {dias} días."

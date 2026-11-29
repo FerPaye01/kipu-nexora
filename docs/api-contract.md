@@ -1,4 +1,6 @@
-# Contrato de API v0.2 (propuesta, compatible con v0.1)
+# Contrato de API v0.2 (compatible con v0.1)
+
+> **Estado:** aceptado por backend el 29-11-2026; pendiente de revisión del frontend (sobre todo el tipo `swipe`).
 
 Base: `/api/v1`. JSON en UTF-8. Frontend ↔ Backend.
 
@@ -13,7 +15,8 @@ Nada se quita: lo que funcionaba con v0.1 sigue funcionando.
 - Request: se agregan `modo` y `respuesta`. `message` y `current_profile` pasan a ser opcionales.
 - Response: se agregan `session_id`, `estado`, `pregunta`, `aviso` y `codigo_retorno`. Cada recomendación agrega `estado_economico`.
 - `quick_replies` se mantiene por compatibilidad; el frontend nuevo usa `pregunta.opciones`.
-- Endpoints nuevos: `GET /health` y `POST /orientation/resume`.
+- Endpoints nuevos: `GET /health` y `POST /orientation/resume`. Se documenta la forma de `GET /profiles`.
+- 9 tipos de pregunta, incluido `swipe` para las tarjetas de gustos.
 
 ## Idea central: el backend define el formulario
 
@@ -34,6 +37,29 @@ El frontend no decide qué preguntar. Cada respuesta del backend trae la siguien
 | `POST` | `/api/v1/orientation/turn` | Un turno del flujo |
 | `POST` | `/api/v1/orientation/resume` | Retomar una sesión con código de retorno |
 
+## `GET /api/v1/profiles`
+
+Lista de los 10 perfiles ficticios oficiales, tal como vienen en `manantial-perfiles.csv`:
+
+```json
+[
+  {
+    "id": "P01",
+    "edad": 16,
+    "grado": "5.° de secundaria",
+    "ciudad": "Lima",
+    "intereses": ["tecnología", "programar", "videojuegos"],
+    "fortalezas": ["lógica", "paciencia"],
+    "notas": { "Matemática": "AD", "Comunicación": "A", "Ciencia y Tecnología": "A", "Ciencias Sociales": "B", "Inglés": "A", "Arte y Cultura": "B", "Educación para el Trabajo": "B" },
+    "presupuesto_mensual_soles": 800,
+    "preferencia": "carrera corta para trabajar pronto",
+    "preocupacion": "que la universidad sea muy cara"
+  }
+]
+```
+
+Para usar uno en la demo, el frontend lo envía como `current_profile` (sin `id` ni `ciudad`).
+
 ## `POST /api/v1/orientation/turn`
 
 ### Request
@@ -41,7 +67,7 @@ El frontend no decide qué preguntar. Cada respuesta del backend trae la siguien
 | Campo | Tipo | Obligatorio | Regla |
 |---|---|---|---|
 | `session_id` | UUID v4 o `null` | No | `null` en el primer turno: el backend crea la sesión. Un UUID v4 desconocido con `message` o `current_profile` también crea sesión (compatibilidad v0.1); con `respuesta`, error 404 |
-| `modo` | `solo` \| `familia_vivo` \| `familia_diferida` | No | Solo se lee en el primer turno. Por defecto, `solo` |
+| `modo` | `solo` \| `familia_vivo` \| `familia_diferida` | No | Solo se lee en el primer turno. Si llega, se salta la pregunta `S0_modo`; si no, se pregunta |
 | `respuesta` | `Respuesta` | No | Respuesta a la `pregunta` pendiente |
 | `message` | texto | No | 1–500 caracteres. Pasa por el filtro de privacidad. **No se guarda** |
 | `current_profile` | `Perfil` | No | Solo para la demo (`P01`–`P10`): salta directo a la recomendación |
@@ -54,7 +80,7 @@ Después del primer turno, cada turno debe traer `respuesta`, `message` o `curre
 |---|---|---|
 | `pregunta_id` | texto | Debe ser la pregunta pendiente de esa sesión; si no, error 409 |
 | `codigos` | lista de textos | Cada código existe en `pregunta.opciones`; cantidad entre `min_selecciones` y `max_selecciones` |
-| `valor` | objeto o `null` | Solo para `notas_cursos` |
+| `valor` | objeto o `null` | Solo para `notas_cursos`: código de curso → `AD`, `A`, `B`, `C` o `no_se` |
 | `career_id` | texto o `null` | Solo para `feedback`; debe existir en el catálogo |
 
 #### `Perfil` (igual que v0.1, con reglas)
@@ -70,7 +96,7 @@ Después del primer turno, cada turno debe traer `respuesta`, `message` o `curre
 | `preferencia` | texto | ≤ 120 caracteres |
 | `preocupacion` | texto | ≤ 120 caracteres |
 
-Cursos oficiales (los 7 del catálogo): Matemática, Comunicación, Ciencia y Tecnología, Ciencias Sociales, Inglés, Arte y Cultura, Educación para el Trabajo.
+Cursos oficiales (los 7 del catálogo): Matemática, Comunicación, Ciencia y Tecnología, Ciencias Sociales, Inglés, Arte y Cultura, Educación para el Trabajo. En `Perfil.notas` se usan esos nombres (como en v0.1); en `respuesta.valor`, sus códigos: `matematica`, `comunicacion`, `ciencia_y_tecnologia`, `ciencias_sociales`, `ingles`, `arte_y_cultura`, `educacion_para_el_trabajo`.
 
 ### Response
 
@@ -78,7 +104,7 @@ Cursos oficiales (los 7 del catálogo): Matemática, Comunicación, Ciencia y Te
 |---|---|---|
 | `session_id` | UUID v4 | Siempre presente |
 | `status` | `questioning` \| `ready` | Igual que v0.1 |
-| `estado` | `S0` … `S8` | Estados de `logica-orientacion.md` |
+| `estado` | `S0` … `S8` | Estados de `logica-orientacion.md`. Las preguntas del protocolo de riesgo (`R_…`) mantienen el último estado mostrado |
 | `profile_completeness` | entero | 0–100 |
 | `updated_profile` | `Perfil` | Lo que el backend sabe hasta ahora |
 | `agent_message` | texto | Lo que dice Nexi en este turno |
@@ -99,7 +125,7 @@ Cursos oficiales (los 7 del catálogo): Matemática, Comunicación, Ciencia y Te
 
 | Campo | Tipo | Regla |
 |---|---|---|
-| `id` | texto | Estable, por ejemplo `S2_dificultad` |
+| `id` | texto | Estable: `S0_…` a `S8_…`, o `R_…` en el protocolo de riesgo. Ejemplo: `S2_dificultad` |
 | `tipo` | ver "Tipos de pregunta" | |
 | `texto` | texto | Lo que se muestra |
 | `ayuda` | texto o `null` | Pista corta, por ejemplo "Puedes elegir hasta 2" |
@@ -117,12 +143,13 @@ Cursos oficiales (los 7 del catálogo): Matemática, Comunicación, Ciencia y Te
 | `opcion_multiple` | Botones; se elige entre el mínimo y el máximo | `codigos: ["x", "y"]` |
 | `escala_5` | 5 botones etiquetados en fila | `codigos: ["1"]` … `["5"]` |
 | `rango_presupuesto` | Botones de rangos | `codigos: ["700_1200"]` |
-| `notas_cursos` | Los 7 cursos con AD, A, B, C o "No sé" | `valor: {"Matemática": "AD", ...}` |
+| `notas_cursos` | Los 7 cursos con AD, A, B, C o "No sé" | `valor: {"matematica": "AD", ...}` |
 | `dilema` | Dos tarjetas: A o B | `codigos: ["a"]`, `["b"]` o `["igual"]` |
 | `texto_corto` | Caja de texto opcional | `message` |
-| `feedback` | Tarjetas con motivos | `codigos: ["muy_caro"]` y `career_id` |
+| `feedback` | Tarjetas con motivos | `codigos: ["muy_cara"]` y `career_id` (salvo en "Listo, sigamos") |
+| `swipe` | Tarjetas de una en una: me gusta o paso | `codigos: ["programar", "diseno"]` (las que le gustaron; puede ser `[]`) |
 
-Códigos de `rango_presupuesto` (por confirmar; decisión abierta en `logica-orientacion.md` §11): `hasta_700`, `700_1200`, `1200_1800`, `mas_1800`, `no_se`.
+Códigos de `rango_presupuesto` (decididos el 29-11; ver `logica-orientacion.md` §3.3): `hasta_700`, `700_1200`, `1200_1800`, `mas_1800`, `no_se`. El backend usa el límite bajo de cada rango.
 
 #### `Recomendacion`
 

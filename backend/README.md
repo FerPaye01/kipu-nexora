@@ -2,53 +2,45 @@
 
 Orientador de IA que ayuda a jóvenes de 4.º y 5.º de secundaria a elegir qué estudiar. Expone la API REST que consume `frontend/`.
 
+> **Para construirlo:** sigue [`docs/plan-backend.md`](../docs/plan-backend.md) por fases. Ahí están la estructura de carpetas, los módulos, las pruebas y los criterios de "listo".
+
 ## Stack
 
 | Pieza | Tecnología |
 |---|---|
-| Lenguaje / framework | Python + FastAPI |
-| Proveedor de IA | **Configurable: Gemini u OpenRouter** (ver [ADR 0002](../docs/adr/0002-proveedor-de-ia.md)) |
-| Catálogo | CSV validado, cargado en memoria |
-| Sesiones | En memoria, anónimas (puerto listo para Postgres si hiciera falta) |
+| Lenguaje y framework | Python 3.12 + FastAPI + Pydantic v2 |
+| IA | Configurable: reglas (sin IA externa), Gemini u OpenRouter ([ADR 0002](../docs/adr/0002-proveedor-de-ia.md)). Solo extrae y reformula ([ADR 0003](../docs/adr/0003-orientacion-por-estados-llm-acotado.md)). Sin LangGraph ([ADR 0005](../docs/adr/0005-sin-langgraph-en-v1.md)) |
+| Catálogo y preguntas | CSV oficiales y `data/banco-preguntas.yaml`, cargados en memoria y validados al arrancar |
+| Sesiones | Anónimas, en memoria; Supabase opcional |
 
 Regla del proyecto: **costo cero**. Solo herramientas gratuitas o con crédito educativo.
 
 ## Arquitectura: hexagonal pragmática
 
-```
-backend/
-├── data/                      # manantial-carreras.csv, carreras-ampliadas.csv, manantial-perfiles.csv
-├── src/
-│   ├── domain/                # Núcleo puro, sin dependencias externas
-│   │   ├── models.py          # Career, StudentProfile, Recommendation, FamilyBrief
-│   │   ├── services.py        # Scoring híbrido, reglas de presupuesto y diversidad
-│   │   └── ports.py           # CareerCatalogPort, OrienterAgentPort, PrivacyGuardPort
-│   ├── application/           # Casos de uso
-│   │   ├── evaluate_turn.py   # Sanitizar -> actualizar perfil -> preguntar o recomendar
-│   │   └── load_preset_profile.py
-│   └── adapters/
-│       ├── inbound/           # api_fastapi.py (/turn, /profiles, /careers, /health)
-│       └── outbound/          # csv_catalog, llm (gemini/openrouter), regex_privacy, memory_session
-├── tests/                     # test_10_profiles.py sobre P01..P10
-├── LICENSE
-└── .env.example
-```
+- `src/domain`: reglas puras (motor, flujo, riesgo, privacidad). No importa FastAPI, SDKs de IA ni acceso a archivos.
+- `src/application`: casos de uso (turno, retomar, perfiles). Depende solo del dominio.
+- `src/adapters`: HTTP de entrada; catálogo, banco, sesiones, eventos e IA de salida.
+- Solo hay puerto donde hay una dependencia real que puede cambiar: catálogo, IA, sesiones y registro de eventos.
 
-### Reglas
-- `domain` no importa nada externo (ni FastAPI, ni SDKs de IA, ni acceso a archivos).
-- `application` depende solo de `domain`.
-- `adapters` dependen de `application`/`domain`, nunca al revés.
-- Solo hay puerto donde hay dependencia real que puede cambiar: proveedor de IA, catálogo y privacidad.
+Árbol completo en [`plan-backend.md` §3](../docs/plan-backend.md#3-estructura-de-carpetas).
 
 ## Reglas de dominio que no se negocian
-- **Orienta, no decide:** siempre devuelve **al menos 3 opciones comparables**, mezclando técnica (3 años) y universitaria (5+) cuando haya restricción de tiempo o presupuesto.
-- **Viabilidad económica:** una opción es viable si `pension_min <= presupuesto_mensual_soles`. Si `pension_min == 0` y `pension_max > presupuesto`, se explica que encaja vía institución pública o beca.
-- **Cero alucinaciones:** costos, requisitos y duración salen del catálogo, nunca del modelo de IA. El modelo solo redacta la explicación.
-- **Privacidad:** prohibido pedir o guardar datos reales de menores. Las sesiones son anónimas y los datos se enmascaran antes de llegar al modelo.
-- **Auditabilidad:** cada carrera lleva `origen_dato`: `oficial_manantial` o `ampliado_kipu`.
+
+- **Orienta, no decide:** siempre **al menos 3 opciones comparables**, cada una con su porqué. Mezcla técnica y universitaria cuando hay restricción de tiempo o dinero.
+- **Dinero en 3 estados:** privada alcanzable, pública o beca, y sin ruta pública, con la regla de [`logica-orientacion.md` §3.3](../docs/logica-orientacion.md).
+- **Cero alucinaciones:** costos, requisitos y duración salen del catálogo. La IA no toca opciones, recomendaciones ni porqués.
+- **Privacidad:** sesiones anónimas. El texto libre se enmascara antes de la IA y no se guarda.
+- **Auditabilidad:** cada dato lleva `origen_dato`.
 
 ## Contrato de API
-Congelado en [`docs/api-contract.md`](../docs/api-contract.md): `GET /api/v1/profiles` y `POST /api/v1/orientation/turn`.
+
+v0.2 en [`docs/api-contract.md`](../docs/api-contract.md): `GET /health`, `GET /profiles`, `POST /orientation/turn` y `POST /orientation/resume`. La fuente de verdad son los modelos Pydantic y `/openapi.json`.
 
 ## Cómo correr
-Pendiente: se completa cuando exista el primer código (`pip install`, `uvicorn`, `pytest`). Copia `.env.example` a `.env` y completa la clave del proveedor elegido.
+
+Cuando exista el código (Fase 0 del plan):
+
+- Windows: `scripts\iniciar-backend.bat`
+- Mac o Linux: `scripts/iniciar-backend.sh`
+
+Luego abre http://localhost:8000/docs. Pruebas: `scripts\probar-backend.bat`.

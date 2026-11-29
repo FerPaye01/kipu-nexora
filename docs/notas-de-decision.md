@@ -60,13 +60,23 @@ Objetivo: saber qué preguntas ayudan y cuáles hacen abandonar.
 - La API nunca llama al MCP: solo lee el CSV aprobado.
 - Futuro profesional: servicio custodiado con versiones en lugar de CSV.
 
-## 9. Contratos y uso de la IA (contrato v0.2 y ADR 0005, propuestas)
+## 9. Contratos y uso de la IA (contrato v0.2 y ADR 0005, aceptados el 29-11)
 
 - Contratos: modelos Pydantic → FastAPI publica `/openapi.json` → el frontend genera sus tipos. Una sola fuente de verdad.
 - El backend define el formulario: cada respuesta trae la siguiente pregunta (tipo, opciones con código) y el frontend la dibuja.
 - Validaciones en 6 capas; la del frontend es solo experiencia, no seguridad.
 - Sin LangGraph en v1: máquina de estados propia y llamadas directas al modelo con salida estructurada (Pydantic). LangGraph queda para un futuro chat libre con herramientas.
 
-## 10. Descartado
+## 10. Motor v1 (aceptado el 29-11; revisar a detalle después)
+
+- Puntaje = peso_gusto × gusto + peso_capacidad × capacidad + peso_viabilidad × viabilidad (dinero y tiempo). Detalle en `logica-orientacion.md` §3.
+- Pesos: el gusto parte con 2 puntos (1 si dijo "No sé qué me gusta"), capacidad y viabilidad con 1; cada dilema suma 2 al elegido o 1 a cada uno si "Me da igual".
+- Dinero: si el mínimo es mayor que 0 y entra en el presupuesto, es "privada alcanzable, desde S/ mínimo".
+- Presupuesto: se usa el límite bajo de cada rango; "No sé" cuenta como 0.
+- Pesos fijos en v1. **Pesos dinámicos = etapa 2**: los gustos de un adolescente todavía cambian y muchos los descubren estudiando.
+- Banco de preguntas v1: `backend/data/banco-preguntas.yaml` (30 preguntas).
+- Plan para construir el backend con Claude Code: `docs/plan-backend.md`.
+
+## 11. Descartado
 
 - Actividad económica (CIIU) del MCP de SUNAT: no la necesitamos.

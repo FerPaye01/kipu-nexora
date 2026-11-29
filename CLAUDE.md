@@ -3,7 +3,9 @@
 **NEXORA AI** (Kipu Labs, HACK[CIS] UNI 2026, track Educación): orientador vocacional para estudiantes peruanos de 4.º y 5.º de secundaria (15–17 años) y sus familias. "Orienta, no decide": siempre ≥ 3 opciones comparables, cada una con su porqué.
 
 ## Leer primero
+- `docs/plan-backend.md`: **para construir el backend**, por fases y con criterios de "listo".
 - `docs/notas-de-decision.md`: resumen corto de lo acordado.
+- `backend/data/banco-preguntas.yaml`: banco de preguntas v1 y planes de ruta.
 - `docs/logica-orientacion.md`: flujo (estados S0–S8), banco de preguntas, protocolo de riesgo.
 - `docs/cruce-evidencia-diseno.md`: qué evidencia respalda cada parte.
 - `docs/adr/`: 0001 monorepo y hexagonal · 0002 proveedor de IA · 0003 LLM acotado · 0004 ETL con MCP · 0005 sin LangGraph en v1.
