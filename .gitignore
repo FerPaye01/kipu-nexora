@@ -4,7 +4,12 @@ dist/
 build/
 .venv/
 __pycache__/
+.pytest_cache/
+.ruff_cache/
 target/
+
+# Backend: registro local de eventos (EVENTOS_PATH)
+var/
 
 # Entorno y secretos
 .env

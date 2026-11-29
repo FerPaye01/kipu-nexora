@@ -1,0 +1,9 @@
+# Dependencias de ejecución del backend (docs/plan-backend.md, sección 2).
+# Python 3.12. Versiones fijas para que todos instalen lo mismo.
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+pyyaml==6.0.4
+httpx==0.29.0
+google-genai==3.6.1

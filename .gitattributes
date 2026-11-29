@@ -1,0 +1,4 @@
+# Los .bat necesitan fin de línea CRLF para que cmd.exe los lea bien;
+# los .sh necesitan LF para correr en Mac y Linux.
+*.bat text eol=crlf
+*.sh text eol=lf
