@@ -1,18 +1,41 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { LandingPage } from '@/features/landing/LandingPage'
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage'
-import { isOnboardingHash, stepHash } from '@/features/onboarding/routes'
+import { isOnboardingHash, stepHash, type InicioOrientacion } from '@/features/onboarding/routes'
 import { clearState } from '@/features/onboarding/storage'
+import { gatewayProduccion } from '@/features/orientation/gateway/produccion'
+import { SinSesion } from '@/features/orientation/ui/SinSesion'
 import { navigate, useHash } from '@/shared/navigation/hash'
 
 // El catálogo del Design System solo existe en desarrollo (#catalogo); no entra en el build de producción.
 const CatalogPage = import.meta.env.DEV ? lazy(() => import('@/shared/catalog/CatalogPage')) : null
+// Fixtures y recorrido simulado de la orientación: solo desarrollo; no es un servicio real.
+const DevOrientationPage = import.meta.env.DEV ? lazy(() => import('@/features/orientation/dev/DevOrientationPage')) : null
+const OrientationPage = lazy(() => import('@/features/orientation/OrientationPage'))
 
-/** Rutas por hash: `#/onboarding/...` son vistas; los hashes sin `/` son anclas de la Landing. */
+const ORIENTACION_HASH = '#/orientacion'
+const gateway = gatewayProduccion()
+
+/** Rutas por hash: `#/onboarding/...` y `#/orientacion` son vistas; los hashes sin `/` son anclas de la Landing. */
 export default function App() {
   const hash = useHash()
+  // Handoff del onboarding: el `modo` vive solo en memoria; una recarga lo pierde a propósito.
+  const [inicio, setInicio] = useState<InicioOrientacion | null>(null)
+  const empezarDeNuevo = () => { clearState(); navigate(stepHash('bienvenida')) }
+
   if (CatalogPage && hash === '#catalogo') return <Suspense fallback={null}><CatalogPage /></Suspense>
-  if (isOnboardingHash(hash)) return <OnboardingPage />
+  if (DevOrientationPage && hash === '#/dev/orientacion') return <Suspense fallback={null}><DevOrientationPage /></Suspense>
+  if (hash === ORIENTACION_HASH) {
+    if (!gateway || !inicio) return <SinSesion onEmpezar={empezarDeNuevo} />
+    return (
+      <Suspense fallback={null}>
+        <OrientationPage gateway={gateway} modo={inicio.modo} onSalir={() => { setInicio(null); navigate('#inicio') }} />
+      </Suspense>
+    )
+  }
+  // Sin gateway de producción (hasta 04.4) no se pasa `onComplete`: el CTA final sigue deshabilitado.
+  const onComplete = gateway ? (nuevo: InicioOrientacion) => { setInicio(nuevo); navigate(ORIENTACION_HASH) } : undefined
+  if (isOnboardingHash(hash)) return <OnboardingPage onComplete={onComplete} />
   // El CTA de la Landing reinicia la experiencia: borra el avance previo.
-  return <LandingPage onStart={() => { clearState(); navigate(stepHash('bienvenida')) }} />
+  return <LandingPage onStart={empezarDeNuevo} />
 }

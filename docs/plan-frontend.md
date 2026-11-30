@@ -42,6 +42,10 @@ Añadir composición de aplicación, landing, onboarding y perfil al implementar
 | 08 | Integración FastAPI, OpenAPI, sesiones y perfiles demo | Tipos generados y recorrido integrado demo verificado |
 | 09 | QA y despliegue | Validación global, accesibilidad y demo desplegada verificadas |
 
+Fase 04 detallada en `docs/features/orientation.md`, con las subfases 04.1–04.7. Se puede avanzar sin backend en 04.2 (diseño, renderizadores y fixtures), 04.3 (reducer y gateway) y 04.6 (miniretos en local). En cambio, 04.4 y 04.7 dependen de OpenAPI y del backend.
+
+NEXI Challenges (`docs/features/challenges.md`) es una **propuesta**: tres miniretos opcionales y locales en `features/juegos`, sin efecto en las recomendaciones ni integración hasta que haya un acuerdo contractual.
+
 FODA, juegos y becas sujetos a datos y soporte confirmado del backend. Su carpeta o fase no acredita disponibilidad. Aunque la integración completa se cierre en 08, acordar el contrato y obtener OpenAPI antes de implementar funcionalidades dependientes.
 
 ## Verificación y pendientes

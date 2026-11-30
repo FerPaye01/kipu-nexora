@@ -2,7 +2,7 @@
 
 ## Estado actual
 - Fecha: 29/11/2026, hora de Lima.
-- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Fase 03 (Onboarding) completada en 03.4. Siguiente: fase 04, Experiencia vocacional.
+- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Fase 03 (Onboarding) completada en 03.4. Fase 04 en curso: especificación 04.1, interfaz 04.2 y estado de orientación 04.3 (controlador en memoria y recorrido simulado de desarrollo).
 - Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
 - Catálogo temporal del Design System en `frontend/`; sin Landing Page ni solicitudes al backend.
 
@@ -224,6 +224,65 @@ Fase 02 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni 
 
 Fase 03 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni merge.
 
+## Especificación 04.1 · 29/11/2026
+- Estado verificado: rama correcta, árbol limpio y `cf6061b` publicado.
+- `orientation.md`:
+  - Elementos aprobados frente a propuestos y transición desde el onboarding (`InicioOrientacion` → primer turno con `session_id: null` y `modo`).
+  - `S0_aviso` como pregunta genérica.
+  - Arquitectura por capas: modelos de vista, adaptador, gateway y reducer.
+  - Los 9 renderizadores, swipe accesible (gesto, botones, teclado y lista) y dilemas.
+  - Carga, errores 404, 409, 422 y 429 con reintentos, aviso de riesgo y recomendaciones básicas.
+  - Fixtures solo de desarrollo, carga diferida, 15 criterios y subfases 04.1–04.7.
+- `challenges.md`: propuesta de tres miniretos locales (lógica, espacial y emprendimiento), con reflexión cerrada, `ResultadoReto` sin puntajes, `LocalChallengesAdapter` sin red y ninguna afirmación psicométrica.
+- Decisiones registradas:
+  - La sesión de orientación vive solo en memoria: no hay un endpoint de estado y se minimizan los datos.
+  - Los modelos de vista internos permiten avanzar sin escribir a mano los tipos del contrato.
+  - Se mantiene el enrutado por hash, a reevaluar en la fase 06.
+- Sin código, dependencias, cambios de contrato, commit, push ni merge.
+
+## Interfaz de experiencia vocacional 04.2 · 29/11/2026
+- `features/orientation`:
+  - `model/vista.ts`: modelos de vista internos, no tipos del contrato. `completitud` es `null` si no hay dato y nunca se calcula.
+  - `questions/`: los 9 renderizadores con `QuestionFrame` (foco en el `h2`, ayuda, «Saltar», texto opcional y pista de validación) y `validacion.ts` (mínimo, máximo, siete notas y mensaje de 1 a 500 caracteres).
+  - `ui/`: `OrientationShell` (NEXI por etapa, `StageProgress` y `ConversationLog` con `role=log`) y `resumen.ts`.
+- **Swipe** (chunk diferido): arrastre con Motion (sin arrastre si hay movimiento reducido), botones, ← y → en la tarjeta, deshacer, anuncios `aria-live`, modo lista y envío vacío permitido.
+- **Fixtures:** `fixtures/preguntas.fixture.ts`, copias literales del banco de preguntas y del ejemplo del contrato, marcados `__fixture`. Solo `opcion_multiple` lleva completitud (20, la del ejemplo). `feedback` usa la única carrera del contrato (C27).
+- **Vista `#/dev/orientacion`:** solo en desarrollo y diferida, con el aviso «Datos de ejemplo». Sin controlador, red ni recomendaciones. El build de producción no contiene la feature ni los fixtures (comprobado buscando sus textos en `dist`).
+- **Diferencias con la especificación:**
+  - `RiskNotice` y `RecommendationCards` pasan a 04.5 para no inventar datos.
+  - El área interactiva no es fija en móvil, porque el swipe y las notas no cabrían.
+  - `notas_cursos` usa un `fieldset` por curso en lugar de una tabla.
+  - `requiereCarrera` en `feedback` es un campo del modelo de vista; falta confirmar cómo lo expone OpenAPI.
+- El onboarding y sus guardas no cambian, y el CTA final sigue deshabilitado.
+- `npm test` 66/66 (18 nuevas: los 9 renderizadores, límites, saltar, swipe con botones, teclado, deshacer y lista, tipo desconocido, progreso, registro y axe en ambos temas). Lint, typecheck, build, `git diff --check` y los 52 pares de contraste, correctos. JS de producción sin cambios: 492,46 kB / 160,76 kB gzip.
+- No se revisó en navegador real; el gesto de arrastre no se probó en jsdom.
+- Sin dependencias, backend, commit, push ni merge.
+
+### Validación manual de 04.2
+- El usuario confirmó su conformidad visual con la interfaz 04.2 en la solicitud de 04.3. Es una evidencia manual, independiente de las 66 pruebas automatizadas de ese bloque. No se detallaron dispositivos, temas, navegador, gesto de arrastre, lector de pantalla ni movimiento reducido real, así que no se atribuyen esas comprobaciones.
+
+## Estado de orientación 04.3 · 30/11/2026
+- **`model/estado.ts`:** reducer puro con fases `inactivo`, `iniciando`, `pregunta`, `enviando`, `listo` y `error`, y un id de petición que descarta respuestas obsoletas. También bloquea `RESPONDER` mientras hay un envío en curso y conserva el `pendiente` para reintentar.
+- **Tratamiento de errores:**
+  - 409: muestra la pregunta pendiente y retira la burbuja no aceptada.
+  - 422: vuelve a la misma pregunta (conserva la selección) con el mensaje del backend.
+  - 404: ofrece «Empezar de nuevo».
+  - 429 y fallos de red: «Reintentar».
+- **`model/useOrientacion.ts`:**
+  - Bloqueo síncrono contra el doble clic y validación previa (`respuestaValida`: pregunta vigente, códigos, límites, notas y mensaje).
+  - `AbortController` con aviso de espera a los 10 s y límite a los 30 s, configurables.
+  - Una cancelación propia no cuenta como error.
+  - `reintentar` reenvía el mismo cuerpo sin duplicar el mensaje; `reiniciar` crea otra sesión con el mismo `modo`; `limpiar` vuelve al estado inicial.
+- **Gateway:** `gateway/OrientationGateway.ts` define la interfaz y `ErrorOrientacion`. `gateway/produccion.ts` devuelve `null` hasta 04.4, así que no hay orientación ni fixtures en producción y el CTA del onboarding sigue deshabilitado.
+- **Handoff:** `App` guarda `InicioOrientacion` en memoria y monta `OrientationPage` (diferida) solo con gateway e inicio. Sin ellos, `#/orientacion` muestra `SinSesion`, sin fingir una recuperación.
+- **Recorrido simulado:** `fixtures/fixtureGateway.ts` sigue un guion fijo de 8 preguntas (sin `feedback`, que necesita recomendaciones reales). Ignora el contenido de las respuestas: no es un motor vocacional. Termina en un turno `ready` sin recomendaciones, marcado como fixture, y permite programar fallos 404, 409, 422, 429 y de red.
+- **Vista `#/dev/orientacion`:** solo en desarrollo; ofrece «Catálogo por tipo» y «Recorrido simulado», con aviso visible.
+- **«Salir»:** pide confirmación y limpia la sesión de memoria.
+- No se persisten respuestas: nada va a `sessionStorage` ni a `localStorage`.
+- `npm test` 85/85 (19 nuevas: reducer, guion y errores del fixture, transiciones, red con reintento, 404, 409, 422, 429, tiempo agotado, doble envío, respuesta tardía, limpieza, salida y `#/orientacion` sin sesión). Lint, typecheck, build, `git diff --check` y los 52 pares de contraste, correctos.
+- **Build:** `index` 495,77 kB (162,09 kB gzip), `OrientationPage` 22,90 kB y `SwipeDeck` 5,49 kB, ambos diferidos. Una búsqueda en `dist` confirma que no hay textos de fixtures ni del recorrido simulado.
+- Sin HTTP, dependencias, backend, commit, push ni merge. No se revisó en navegador real.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - Falta exportar `docs/openapi.json` para generar tipos. No bloquea el esqueleto, sí la integración tipada.
@@ -236,6 +295,7 @@ Fase 03 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni 
   - Optimización posterior del bundle (CSS de HeroUI ~490 kB; el aviso de chunk JS se resolvió en 02.1).
 - Heredados de fase 02: conectar el CTA «Empezar a explorar» al onboarding (fase 03) y completar el registro de origen de las ilustraciones de NEXI (herramienta y términos).
 - Fase 03: acordar con backend la repetición de `S0_aviso` (ver `docs/features/onboarding.md` §11).
+- Fase 04: aprobar el generador de tipos OpenAPI (dependencia de desarrollo), verificar la ruta de marcado de las Líneas 113 y 100 y llegar a un acuerdo contractual para NEXI Challenges (propuesta).
 
 ## Siguiente tarea
-Fase 04 — Experiencia vocacional, previa autorización: NEXI, preguntas dinámicas según `pregunta.tipo`, swipe y actividades, consumiendo `InicioOrientacion` para habilitar «Comenzar orientación». Siguen pendientes OpenAPI (`docs/openapi.json`), la revisión frontend del contrato v0.2 (sobre todo `swipe`), el consenso de NEXI y la coordinación de `S0_aviso`. Sin commit, push ni merge.
+04.4 (depende del backend): exportar `docs/openapi.json`, aprobar el generador de tipos, implementar el adaptador contrato → vista y `HttpGateway`, y habilitar «Comenzar orientación». Sin bloqueo: 04.6 (miniretos en local), previa autorización. Siguen pendientes OpenAPI (`docs/openapi.json`), la revisión frontend del contrato v0.2 (sobre todo `swipe`), el consenso de NEXI y la coordinación de `S0_aviso`. Sin commit, push ni merge.
