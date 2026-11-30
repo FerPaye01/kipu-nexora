@@ -2,7 +2,7 @@
 
 ## Estado actual
 - Fecha: 29/11/2026, hora de Lima.
-- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Fase 03 (Onboarding) completada en 03.4. Fase 04 en curso: especificación 04.1, interfaz 04.2 y estado de orientación 04.3 (controlador en memoria y recorrido simulado de desarrollo).
+- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Fase 03 (Onboarding) completada en 03.4. Fase 04 en curso: 04.1, 04.2, 04.3 y 04.6 completadas (NEXI Challenges cerrada como implementación local validada); quedan 04.4, 04.5 y 04.7.
 - Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
 - Catálogo temporal del Design System en `frontend/`; sin Landing Page ni solicitudes al backend.
 
@@ -283,6 +283,90 @@ Fase 03 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni 
 - **Build:** `index` 495,77 kB (162,09 kB gzip), `OrientationPage` 22,90 kB y `SwipeDeck` 5,49 kB, ambos diferidos. Una búsqueda en `dist` confirma que no hay textos de fixtures ni del recorrido simulado.
 - Sin HTTP, dependencias, backend, commit, push ni merge. No se revisó en navegador real.
 
+### Validación manual de 04.3
+- El usuario confirmó la validación manual de 04.3 con 7 de 7 comprobaciones conformes, en la solicitud de 04.6.1. Es una evidencia manual, independiente de las 85 pruebas automatizadas. No se registró el detalle de cada comprobación, así que no se atribuyen verificaciones específicas más allá de esa conformidad.
+
+## NEXI Challenges 04.6.1 · 30/11/2026
+- `features/juegos`:
+  - `tipos.ts` y `catalogo.ts`: «Conecta la solución», «Diseña tu espacio» y «Tu primer emprendimiento», con tipo de tarea, instrucciones, duración orientativa, icono Lucide, tono con tokens, espacio para ilustración y estado `pendiente` sin `cargar`.
+  - `flujo.ts`: selección, inicio, jugando (con pasos), reflexión y resumen.
+  - `adaptador.ts`: adaptador local sin red.
+  - `ChallengesHub.tsx` y `ui/`: `RetoCard`, `RetoArte`, `ChallengeFrame` y `Reflexion`.
+- **Los tres retos están pendientes** (04.6.2–04.6.4): se puede ver su detalle, pero «Empezar» está deshabilitado con el motivo y el reducer no permite iniciarlos. No se simula ningún juego.
+- **Resultados tipados** (`ResultadoReto`): `completado` o `abandonado`, pasos y reflexión cerrada, sin aciertos, tiempos ni puntajes. Viven solo en memoria y no se persisten.
+- **Devolución de NEXI:** neutral; repite lo que el estudiante declaró, sin interpretar ni sugerir carreras.
+- **Carga diferida:** cada reto (`React.lazy` por `cargar`) y `#/dev/retos`, que existe solo en desarrollo; el build de producción no contiene textos de retos.
+- **Accesibilidad y movimiento:** foco en el `h2` de cada fase, botones con nombre accesible, tarjetas con contraste AA y transiciones Motion que se anulan con movimiento reducido.
+- El conteo de pasos vive en el reducer, no en una ref, por la regla de refs del compilador de React.
+- `challenges.md` actualizada con los nombres e ids nuevos, la arquitectura y las subfases 04.6.1–04.6.5.
+- `npm test` 95/95 (10 nuevas: catálogo, flujo, devolución, selector, axe en ambos temas, inicio, finalización y reflexión con un reto que solo existe en la prueba, abandono y ruta de desarrollo). Lint, typecheck, build, `git diff --check` y los 52 pares de contraste, correctos. JS de producción sin cambios: `index` 495,77 kB.
+- Sin juegos, HTTP, persistencia, puntajes, integración con recomendaciones, dependencias, backend, commit, push ni merge. No se revisó en navegador real.
+
+## NEXI Challenges 04.6.2 · «Conecta la solución» · 30/11/2026
+- **`retos/conecta/grafo.ts`** (lógica pura y tipada): nodos `inicio`, `meta`, `normal` y `bloqueado`; aristas desde un mapa con ajustes; validación de conexiones; deshacer; nodos disponibles; victoria; solucionador de caminos; y vecino por dirección para el teclado.
+- **Tableros:** tres («Primer circuito», «Rodeo» y «Atajos»), todos resolubles. Tienen 7, 2 y 2 caminos alternativos respectivamente, y todos incluyen obstáculos.
+- **`LogicaConecta.tsx`** (tablero SVG):
+  - Selección por ratón, táctil y teclado con foco itinerante (flechas, Enter o Espacio, Retroceso).
+  - Tramos luminosos con Motion, vibración y anillo en los rechazos, nodos disponibles con anillo discontinuo, iconos y leyenda.
+  - Anuncios `aria-live` y NEXI con mensajes neutrales.
+  - Deshacer, reiniciar, siguiente tablero y terminar.
+  - Ambos temas mediante variables de color y movimiento reducido sin animación.
+- **Catálogo:** solo este reto pasa a `disponible`, con carga diferida. Los otros dos siguen pendientes. La reflexión y el resumen usan el flujo existente.
+- Sin cronómetro, penalizaciones, rankings, puntajes ni inferencias de aptitud, y sin persistencia ni HTTP.
+- `npm test` 109/109 (14 nuevas, más las pruebas de 04.6.1 ajustadas a un reto disponible): resolubilidad, conexiones inválidas, obstáculos, deshacer y reinicio, teclado, victoria en los tres tableros, axe en ambos temas, y finalización con reflexión y abandono dentro del flujo. Lint, typecheck, build, `git diff --check` y los 52 pares de contraste, correctos. El build de producción sigue sin retos (`index` 495,77 kB).
+- No se revisó en navegador real; el tacto y el aspecto del brillo quedan para la revisión manual.
+
+### Validación manual de 04.6.1 y 04.6.2
+- El usuario confirmó una validación manual conjunta de 04.6.1 y 04.6.2 con 9 de 9 comprobaciones conformes, en la solicitud de 04.6.3. Es una evidencia manual, independiente de las 109 pruebas automatizadas. No se registró el detalle de cada comprobación, así que no se atribuyen verificaciones específicas más allá de esa conformidad.
+
+## NEXI Challenges 04.6.3 · «Diseña tu espacio» · 30/11/2026
+- **`retos/espacio/habitacion.ts`** (lógica pura y tipada):
+  - Dimensiones con rotación, celdas, validación de límites, entrada despejada y superposición (indicando el mueble en conflicto).
+  - Colocar o mover, rotar 90°, retirar, completar y contar soluciones.
+- **Habitaciones:** dos («Tu cuarto» y «Sala de estudio compartida»), cada una con cinco muebles de distintas dimensiones y varias distribuciones válidas.
+- **`EspacialDisena.tsx` y `MuebleSvg.tsx`:**
+  - Habitación SVG con muros, puerta y entrada rayada, muebles ilustrados en SVG original y previsualización con ✓ o ✗.
+  - Arrastre con ratón o táctil, selección de lista más celda y teclado completo (flechas, R, Enter, Suprimir, Escape), con botones equivalentes y anuncios `aria-live`.
+  - NEXI con mensajes neutrales, Motion con movimiento reducido y ambos temas mediante variables.
+- **Catálogo:** «Diseña tu espacio» pasa a `disponible`, con carga diferida. «Conecta la solución» no cambia y «Tu primer emprendimiento» sigue pendiente.
+- Sin puntajes, cronómetro, inferencias de aptitud, HTTP ni persistencia.
+- `npm test` 123/123 (14 nuevas, más las pruebas de catálogo ajustadas): soluciones múltiples, límites, colisiones, entrada, rotación, retiro y completado, colocación por toque con previsualización, teclado completo, arrastre y toque, reinicio y avance, axe en ambos temas, y reflexión y abandono dentro del flujo. Lint, typecheck, build, `git diff --check` y los 52 pares de contraste, correctos. El build de producción sigue sin retos (`index` 495,77 kB).
+- No se revisó en navegador real. El arrastre táctil y el tamaño de las celdas en móvil (unos 44 px a 320 px de ancho) quedan para la revisión manual.
+
+### Validación manual de 04.6.3
+- El usuario confirmó la validación manual de 04.6.3 con 11 de 11 comprobaciones conformes, en la solicitud de 04.6.4. Es una evidencia manual, independiente de las 123 pruebas automatizadas. No se registró el detalle de cada comprobación, así que no se atribuyen verificaciones específicas más allá de esa conformidad.
+
+## NEXI Challenges 04.6.4 · «Tu primer emprendimiento» · 30/11/2026
+- **`retos/emprende/negocio.ts`** (lógica pura y tipada, en soles enteros ficticios): lectura y validación de cantidades (enteros, negativos, máximo de 99 y presupuesto), inversión, presupuesto disponible, máximo comprable, simulación determinista (ventas, ingresos, saldo, diferencia, sobrantes y demanda no atendida) y relato neutral.
+- **Escenarios:** dos («Kiosco de la feria escolar» y «Puesto de manualidades») con S/ 100. En ambos la demanda total supera el presupuesto, y admiten estrategias distintas.
+- **`EmprendePrimer.tsx` y `ProductoSvg.tsx`:**
+  - Tienda visual con toldo y productos SVG originales, botones + y − y campo numérico con validación asociada.
+  - Medidor de presupuesto animado, resultado con resumen y tabla accesible, y barras Motion.
+  - Ambos temas, teclado y movimiento reducido.
+- **Catálogo:** el tercer reto pasa a `disponible`, así que los tres son jugables. Las pruebas de estado pendiente usan ahora una variante del catálogo que solo existe en la prueba.
+- Sin dinero real, cronómetro, puntajes, inferencias de aptitud, HTTP ni persistencia.
+- `npm test` 137/137 (14 nuevas, más las pruebas de catálogo ajustadas): cálculos, determinismo, límites, lectura de cantidades, máximo comprable, estrategias distintas, relato sin calificativos, botones + y −, presupuesto, errores de entrada, tienda con inventario y ventas, otra estrategia, reinicio y escenario siguiente, axe en ambos temas, y reflexión y abandono dentro del flujo. Lint, typecheck, build, `git diff --check` y los 52 pares de contraste, correctos. El build de producción sigue sin retos (`index` 495,77 kB).
+- No se revisó en navegador real.
+
+### Validación manual de 04.6.4
+- El usuario confirmó la validación manual de 04.6.4 con 11 de 11 comprobaciones conformes, en la solicitud de 04.6.5. Es una evidencia manual, independiente de las 137 pruebas automatizadas. No se registró el detalle de cada comprobación, así que no se atribuyen verificaciones específicas más allá de esa conformidad.
+
+## NEXI Challenges 04.6.5 · Validación integral · 30/11/2026
+- **Revisión de `features/juegos`:**
+  - Los tres retos comparten el marco «Salir del reto», el aviso «Sin tiempo ni puntaje», NEXI con mensajes neutrales, «Terminar…» y la reflexión común.
+  - La búsqueda en el código no encontró `fetch`, `XMLHttpRequest`, `localStorage`, `sessionStorage` ni `indexedDB`. «Puntaje» solo aparece en textos de «sin puntaje».
+- **Defecto comprobado y corregido:** pérdida de foco al cambiar de vista. Una sonda en jsdom confirmó que el foco caía en `body` en cuatro casos: «Siguiente tablero», «Colocar aquí», «Abrir la tienda» y «Probar otra estrategia». La corrección mínima lleva el foco al inicio del nuevo tablero, a la habitación (también tras «Retirar», «Cancelar» y «Siguiente habitación») o al encabezado del resultado o de la tienda. No hubo otros cambios ni refactorizaciones.
+- **`Integral.test.tsx`** (8 pruebas):
+  - Los siete escenarios (tres tableros, dos habitaciones y dos negocios).
+  - Por cada reto: reflexión de opciones cerradas sin preselección ni texto; resultado con solo cuatro claves, que separa pasos de intereses; resumen neutral sin cifras ni términos de aptitud; reentrada limpia; abandono sin reflexión; y ninguna llamada a `fetch` ni a `Storage.setItem`.
+  - Estado descartado al desmontar.
+  - Tres regresiones de foco.
+- **Carga diferida:** cada reto se descarga al elegirlo. La ruta `#/dev/retos` es solo de desarrollo; el build de producción no contiene textos de retos (comprobado en `dist`) y la exclusión se mantiene hasta acordar la integración.
+- **Movimiento reducido:** las pruebas se ejecutan con movimiento reducido simulado. La documentación del adaptador local y de la integración pendiente está en `challenges.md` §7, sin contratos inventados.
+- `npm test` 145/145. Lint, typecheck, build, `git diff --check` y los 52 pares de contraste, correctos. `index` 495,77 kB, sin cambios.
+- **Cierre:** 04.6 queda cerrada como implementación local validada. Pendientes: el selector bajo las recomendaciones (tras 04.5), ilustraciones originales, revisión de textos con el equipo e integración con backend, que requiere un acuerdo contractual.
+- No se revisó en navegador real en este bloque. Sin dependencias, commit, push ni merge.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - Falta exportar `docs/openapi.json` para generar tipos. No bloquea el esqueleto, sí la integración tipada.
@@ -298,4 +382,4 @@ Fase 03 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni 
 - Fase 04: aprobar el generador de tipos OpenAPI (dependencia de desarrollo), verificar la ruta de marcado de las Líneas 113 y 100 y llegar a un acuerdo contractual para NEXI Challenges (propuesta).
 
 ## Siguiente tarea
-04.4 (depende del backend): exportar `docs/openapi.json`, aprobar el generador de tipos, implementar el adaptador contrato → vista y `HttpGateway`, y habilitar «Comenzar orientación». Sin bloqueo: 04.6 (miniretos en local), previa autorización. Siguen pendientes OpenAPI (`docs/openapi.json`), la revisión frontend del contrato v0.2 (sobre todo `swipe`), el consenso de NEXI y la coordinación de `S0_aviso`. Sin commit, push ni merge.
+04.4 (depende del backend): exportar `docs/openapi.json`, aprobar el generador de tipos, implementar el adaptador contrato → vista y `HttpGateway`, y habilitar «Comenzar orientación». Sin bloqueo del backend: revisión manual de 04.6.5 y, previa autorización, ilustraciones originales de los retos. NEXI Challenges en la orientación espera a 04.5. Siguen pendientes OpenAPI (`docs/openapi.json`), la revisión frontend del contrato v0.2 (sobre todo `swipe`), el consenso de NEXI y la coordinación de `S0_aviso`. Sin commit, push ni merge.

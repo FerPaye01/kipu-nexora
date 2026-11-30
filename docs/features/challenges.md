@@ -1,5 +1,7 @@
 # Especificación · NEXI Challenges (propuesta, fase 04.6)
 
+> **Estado: 04.6 cerrada como implementación local validada (04.6.5).** Los tres retos funcionan en local, en `#/dev/retos`, y quedan **fuera del build de producción** hasta acordar la integración. Siguen pendientes la integración en la orientación (depende de 04.5) y cualquier integración con backend (requiere acuerdo contractual).
+
 > **Estado:** **propuesta pendiente de backend.** Los miniretos no forman parte del contrato v0.2 ni del flujo S0–S8. Se pueden construir y ejecutar en local, pero **no influyen** en la orientación ni en las recomendaciones mientras no exista un acuerdo contractual. Relacionado con `features/orientation.md`.
 
 ## 1. Propósito y límites
@@ -20,9 +22,9 @@
 
 | Reto | Idea | Interacción accesible | Fin |
 |---|---|---|---|
-| **Lógica** · «Secuencias» | De 4 a 6 patrones (formas y números) en los que se elige la pieza que sigue | Opciones como botones o radios, con descripción textual de cada patrón (no solo visual), y pistas opcionales | Completar o abandonar; sin límite de tiempo |
-| **Diseño espacial** · «Arma el espacio» | Encajar de 3 a 5 piezas en una cuadrícula para llenar una forma (por ejemplo, un ambiente) | Arrastrar o, de forma equivalente, seleccionar la pieza y moverla con las flechas (R para rotar), con anuncios de posición en `aria-live`; casillas con coordenadas | Forma llena o «Terminar así» |
-| **Emprendimiento** · «Kiosco escolar» | De 3 a 4 decisiones con recursos limitados (qué vender, precio, cómo invertir un presupuesto ficticio) y consecuencias narradas | Tarjetas de decisión con opción única y teclado | Resumen narrativo de las decisiones, **sin «correcto» ni puntaje** |
+| **Lógica** · «Conecta la solución» (`logica_conecta`) | Unir piezas y caminos para que un sistema funcione, en 4 a 6 niveles cortos | Opciones como botones o radios, con descripción textual de cada patrón (no solo visual), y pistas opcionales | Completar o abandonar; sin límite de tiempo |
+| **Diseño espacial** · «Diseña tu espacio» (`espacial_disena`) | Encajar de 3 a 5 piezas en una cuadrícula para llenar una forma (por ejemplo, un ambiente) | Arrastrar o, de forma equivalente, seleccionar la pieza y moverla con las flechas (R para rotar), con anuncios de posición en `aria-live`; casillas con coordenadas | Forma llena o «Terminar así» |
+| **Emprendimiento** · «Tu primer emprendimiento» (`emprende_primer`) | De 3 a 4 decisiones con recursos limitados (qué vender, precio, cómo invertir un presupuesto ficticio) y consecuencias narradas | Tarjetas de decisión con opción única y teclado | Resumen narrativo de las decisiones, **sin «correcto» ni puntaje** |
 
 - El contenido es ficticio y está marcado como ejemplo, sin cifras reales del mercado.
 - Los textos y los patrones se revisan con el equipo antes de 04.6.
@@ -40,7 +42,7 @@ NEXI responde con una frase neutral que **devuelve la reflexión**, sin interpre
 ## 5. Resultados tipados internos
 
 ```ts
-type RetoId = 'logica_secuencias' | 'espacial_armar' | 'emprende_kiosco'
+type RetoId = 'logica_conecta' | 'espacial_disena' | 'emprende_primer'
 type ResultadoReto = {
   retoId: RetoId
   estado: 'completado' | 'abandonado'
@@ -57,15 +59,18 @@ type ResultadoReto = {
 
 ```
 features/juegos/
-  ChallengeSelector.tsx       tarjeta y selector (carga diferida)
-  retos/
-    LogicaSecuencias.tsx      cada reto es independiente: props { onFinish(resultado), onExit() }
-    EspacialArmar.tsx
-    EmprendeKiosco.tsx
-  Reflexion.tsx
-  tipos.ts                    RetoId, ResultadoReto
-  adaptador.ts                ChallengesAdapter (ver §7)
+  tipos.ts          RetoId, RetoMeta, RetoProps { onPaso(), onFinish() }, ReflexionReto, ResultadoReto
+  catalogo.ts       RETOS: metadatos, estado (pendiente | disponible), subfase y cargar() diferido
+  flujo.ts          reducer: seleccion → inicio → jugando(pasos) → reflexion → resumen; devolucionNexi
+  adaptador.ts      ChallengesAdapter y LocalChallengesAdapter (sin red)
+  ChallengesHub.tsx contenedor del flujo (selector, detalle, juego diferido, reflexión y resumen)
+  ui/               RetoCard, RetoArte (espacio para ilustración), ChallengeFrame («Salir del reto»), Reflexion
+  dev/              DevRetosPage (#/dev/retos, solo desarrollo)
+  retos/            04.6.2–04.6.4: un archivo por reto, cargado con React.lazy
 ```
+
+- Un reto **pendiente** no tiene `cargar`. Su detalle se puede ver, pero «Empezar» queda deshabilitado con el motivo, y el reducer impide pasar a `jugando`: no se simula.
+- `ChallengeFrame` ofrece siempre «Salir del reto», sin confirmación. El reto solo informa `onPaso` y `onFinish`.
 
 - **Independientes:** cada reto no conoce la orientación, el gateway ni la API. La orientación solo monta `ChallengeSelector`.
 - **Carga diferida:** cada reto va en su propio chunk (`React.lazy`) y no se descarga hasta elegirlo.
@@ -77,7 +82,9 @@ features/juegos/
 interface ChallengesAdapter { registrar(resultado: ResultadoReto): Promise<void> }
 ```
 
-- **Implementación actual:** `LocalChallengesAdapter`, que no hace nada y no tiene red. No se crean endpoints ni campos.
+- **Implementación actual:** `LocalChallengesAdapter`. `registrar` resuelve sin hacer nada: no usa red ni almacenamiento y descarta el resultado. `ChallengesHub` lo llama una vez por cada resultado nuevo (completado o abandonado).
+- **Qué recibiría:** solo `ResultadoReto`, que incluye `retoId`, `estado`, `pasosRealizados` y `reflexion` (disfrute, `gustoMas` y si lo repetiría). No incluye aciertos, tiempos, puntajes, texto libre ni identificadores de sesión o persona.
+- **Futura integración (PENDIENTE):** no hay endpoint, campo ni versión de contrato para los retos, y este documento no los define. Hasta que haya un acuerdo con backend registrado en `api-contract.md` y `/openapi.json`, se mantiene el adaptador local, la ruta solo de desarrollo y la exclusión de producción.
 - **Propuesta para discutir con backend** (no implementar sin acuerdo): si se aprueba, el backend definiría si los resultados se envían, cómo se representan (por ejemplo, como códigos de gusto del vocabulario controlado declarados por el estudiante en la reflexión) y si afectan al flujo. Cualquier efecto en las recomendaciones lo decidiría el dominio del backend, con su evidencia.
 
 ## 8. Accesibilidad y movimiento
@@ -89,7 +96,69 @@ interface ChallengesAdapter { registrar(resultado: ResultadoReto): Promise<void>
 - Con movimiento reducido, sin animaciones de piezas ni celebraciones con movimiento; solo cambios de estado instantáneos.
 - El tono es juvenil, no infantil.
 
-## 9. Criterios de aceptación (04.6)
+## 8.1 «Conecta la solución» (04.6.2)
+
+- **Lógica pura** (`retos/conecta/grafo.ts`):
+  - Tablero con nodos tipados (`inicio`, `meta`, `normal` y `bloqueado`) y aristas generadas desde un mapa de texto, con aristas que se pueden quitar o añadir (diagonales).
+  - `conectar` valida la conexión y la rechaza si es `no_adyacente`, `bloqueado`, `repetido` o `terminado`.
+  - También incluye `deshacer`, `disponibles` y `esVictoria`, más `caminosSolucion` (búsqueda en profundidad) para verificar tableros y `vecinoEnDireccion` para el teclado.
+- **Tableros:** tres, con contenido ficticio: «Primer circuito», «Rodeo» y «Atajos». Las pruebas verifican que cada uno es resoluble, tiene al menos dos caminos y contiene obstáculos.
+- **Presentación** (`LogicaConecta.tsx`):
+  - SVG adaptable con selección directa por ratón o táctil (zona de toque mayor que el nodo).
+  - Teclado con foco itinerante: flechas para moverse, Enter o Espacio para conectar y Retroceso para deshacer.
+  - Los tramos del camino son luminosos y se trazan con Motion; los nodos rechazados vibran.
+  - Con movimiento reducido no se anima nada.
+  - Las pistas no dependen solo del color: iconos de inicio, meta, check y X, anillo discontinuo en los nodos disponibles y una leyenda.
+  - Cada nodo tiene una etiqueta accesible con su estado y un anuncio `aria-live`.
+- **NEXI:** acompaña con frases neutrales, sin inferir aptitudes.
+- **Controles:** deshacer, reiniciar, «Siguiente tablero», «Terminar aquí» tras cualquier victoria y «Terminar reto» al final. Sin cronómetro, puntaje, penalización ni ranking. `onPaso` cuenta las conexiones válidas, que forman `pasosRealizados` en el resultado.
+
+## 8.2 «Diseña tu espacio» (04.6.3)
+
+- **Lógica pura** (`retos/espacio/habitacion.ts`):
+  - Habitación con cuadrícula, entrada (puerta en un muro y celdas interiores que deben quedar libres) y muebles con dimensiones.
+  - Validación de una colocación: `fuera` (límites), `entrada` o `superpone`, informando con qué mueble choca.
+  - `colocar` (también mueve), `rotar` 90° en su lugar, `retirar`, `completa` y `contarSoluciones` (búsqueda con retroceso).
+- **Habitaciones:** dos, con contenido ficticio: «Tu cuarto» (6×5, cinco muebles) y «Sala de estudio compartida» (7×5, cinco muebles). Las pruebas verifican que cada una admite varias distribuciones válidas. Completar significa ubicar todos los muebles; no hay solución única ni «mejor».
+- **Presentación** (`EspacialDisena.tsx` y `MuebleSvg.tsx`):
+  - Muebles ilustrados en SVG original, previsualización con el mueble translúcido y un borde discontinuo con ✓ o ✗, y la entrada marcada con rayado, puerta e icono.
+  - Tres formas equivalentes de jugar:
+    - Arrastre con ratón o táctil de los muebles ya ubicados; se libera la captura implícita y no hay desplazamiento de página durante el arrastre.
+    - Tocar un mueble de la lista y luego una celda.
+    - Teclado sobre la habitación: flechas, R (girar), Enter (colocar), Suprimir (retirar) y Escape (cancelar).
+  - Botones «Girar 90°», «Colocar aquí», «Retirar» y «Cancelar», y anuncios `aria-live` con el motivo de cada rechazo.
+  - Motion para la aparición y el movimiento de los muebles; con movimiento reducido no hay animación.
+- **Controles:** reiniciar, «Terminar así» (con al menos un mueble), «Siguiente habitación», «Terminar aquí» y «Terminar reto». `onPaso` cuenta colocaciones, movimientos y retiros. Sin tiempo ni puntaje.
+
+## 8.3 «Tu primer emprendimiento» (04.6.4)
+
+- **Lógica pura** (`retos/emprende/negocio.ts`), con dinero **ficticio** en soles enteros (sin decimales flotantes):
+  - Productos con costo, precio y demanda conocida; presupuesto de S/ 100.
+  - `leerCantidad` acepta solo enteros entre 0 y 99. `validarPedido` detecta valores no enteros, negativos, por encima del máximo, productos desconocidos y el exceso de presupuesto.
+  - `inversion`, `disponible` y `maximoComprable`.
+  - `simular` es determinista: vende el mínimo entre lo comprado y la demanda, y calcula ingresos, saldo final, diferencia, sobrantes y demanda no atendida.
+  - `relato` describe hechos sin calificar.
+- **Escenarios:** dos, ficticios: «Kiosco de la feria escolar» y «Puesto de manualidades». En ambos, comprar toda la demanda supera el presupuesto, así que hay que elegir. Las pruebas verifican que admiten estrategias válidas con resultados distintos; ninguna se marca como «mejor».
+- **Presentación** (`EmprendePrimer.tsx` y `ProductoSvg.tsx`):
+  - Tienda con toldo y productos ilustrados en SVG original, cada uno con costo, precio y demanda.
+  - Botones − y + (el + se deshabilita al llegar al tope de presupuesto) y campo numérico con errores asociados.
+  - Medidor de presupuesto animado y alerta de exceso.
+  - Resultado con resumen (inversión, ingresos, saldo y diferencia), tabla accesible por producto (compraste, vendiste, sobró, faltó e ingresos) y barras de venta con Motion; con movimiento reducido no hay animación.
+  - NEXI narra hechos sin juzgar.
+- **Controles:** reiniciar pedido, «Abrir la tienda» (cada apertura cuenta como paso), «Probar otra estrategia» (conserva el pedido), «Siguiente escenario», «Terminar aquí», «Terminar así» y «Terminar reto». Sin dinero real, tiempo ni puntaje.
+
+## 9. Subfases
+
+| Subfase | Alcance | Estado |
+|---|---|---|
+| 04.6.1 | Arquitectura, catálogo tipado, selector, flujo, reflexión, resultados, adaptador local y `#/dev/retos` | **Hecha** |
+| 04.6.2 | Reto «Conecta la solución» (`retos/conecta/`) | **Hecha** |
+| 04.6.3 | Reto «Diseña tu espacio» (`retos/espacio/`) | **Hecha** |
+| 04.6.4 | Reto «Tu primer emprendimiento» (`retos/emprende/`) | **Hecha** |
+| 04.6.5 | Validación integral de los tres retos (siete escenarios, flujo compartido, resultados, limpieza, accesibilidad y exclusión de producción) y corrección de defectos de foco | **Hecha**: implementación local validada |
+| Pendiente | Selector bajo las recomendaciones (`ready`, tras 04.5), ilustraciones originales y revisión de textos con el equipo. La integración con backend requiere un acuerdo contractual | Pendiente |
+
+## 10. Criterios de aceptación (04.6)
 
 1. El selector aparece solo con `ready`, debajo de las recomendaciones, con el texto «No cambia tus opciones», y es opcional.
 2. Los tres retos funcionan en local, cada uno en su chunk diferido, sin red ni almacenamiento persistente.

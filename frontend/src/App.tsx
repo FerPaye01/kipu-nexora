@@ -11,6 +11,8 @@ import { navigate, useHash } from '@/shared/navigation/hash'
 const CatalogPage = import.meta.env.DEV ? lazy(() => import('@/shared/catalog/CatalogPage')) : null
 // Fixtures y recorrido simulado de la orientación: solo desarrollo; no es un servicio real.
 const DevOrientationPage = import.meta.env.DEV ? lazy(() => import('@/features/orientation/dev/DevOrientationPage')) : null
+// NEXI Challenges (propuesta, 04.6.1): solo desarrollo.
+const DevRetosPage = import.meta.env.DEV ? lazy(() => import('@/features/juegos/dev/DevRetosPage')) : null
 const OrientationPage = lazy(() => import('@/features/orientation/OrientationPage'))
 
 const ORIENTACION_HASH = '#/orientacion'
@@ -25,6 +27,7 @@ export default function App() {
 
   if (CatalogPage && hash === '#catalogo') return <Suspense fallback={null}><CatalogPage /></Suspense>
   if (DevOrientationPage && hash === '#/dev/orientacion') return <Suspense fallback={null}><DevOrientationPage /></Suspense>
+  if (DevRetosPage && hash === '#/dev/retos') return <Suspense fallback={null}><DevRetosPage /></Suspense>
   if (hash === ORIENTACION_HASH) {
     if (!gateway || !inicio) return <SinSesion onEmpezar={empezarDeNuevo} />
     return (
