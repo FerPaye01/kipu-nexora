@@ -25,7 +25,7 @@ export function ErrorPanel({ error, onReintentar, onReiniciar }: { error: ErrorO
   if (error.tipo === 'pregunta_desfasada' || error.tipo === 'validacion') return null
   const reiniciar = error.tipo === 'sesion_no_encontrada'
   return (
-    <div role="alert" className="rounded-xl border border-danger bg-surface p-5">
+    <div role="alert" tabIndex={-1} className="rounded-xl border border-danger bg-surface p-5">
       <p className="font-semibold">{('mensaje' in error && error.mensaje) || textos[error.tipo]}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {reiniciar

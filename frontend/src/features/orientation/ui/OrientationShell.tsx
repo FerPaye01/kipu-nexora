@@ -7,6 +7,7 @@ import type { MensajeVista, RespuestaVista, TurnoVista } from '../model/vista'
 import { QuestionRenderer } from '../questions/QuestionRenderer'
 import { ConversationLog } from './ConversationLog'
 import { StageProgress } from './StageProgress'
+import { preguntaActiva, carrerasDelTurno } from '../model/resultados'
 import { nexiPara } from './etapas'
 
 type Props = {
@@ -26,7 +27,8 @@ type Props = {
 /** Presentación inmersiva: NEXI, progreso, conversación y área interactiva. No conoce gateway ni contrato. */
 export function OrientationShell({ turno, mensajes, onAnswer, disabled, acciones, banner, antesDePregunta }: Props) {
   const etapa = turno?.etapa ?? 'S0'
-  const nexi = nexiPara(etapa, turno?.pregunta?.id)
+  const pregunta = preguntaActiva(turno)
+  const nexi = turno?.aviso ? 'acompañamiento' : nexiPara(etapa, pregunta?.id)
   return (
     <div className="hero-gradient relative min-h-svh overflow-hidden text-foreground">
       <div aria-hidden="true" className="absolute inset-0 bg-background/50" />
@@ -55,10 +57,10 @@ export function OrientationShell({ turno, mensajes, onAnswer, disabled, acciones
         <div className="flex min-w-0 flex-col gap-6">
           <ConversationLog mensajes={mensajes} />
           {antesDePregunta}
-          {turno?.pregunta && (
+          {turno && pregunta && (
             <div className="rounded-xl border border-border bg-surface/90 p-5 shadow-soft backdrop-blur sm:p-8">
-              <QuestionRenderer key={turno.pregunta.id} pregunta={turno.pregunta} onAnswer={onAnswer}
-                disabled={disabled} carrerasFeedback={turno.carrerasFeedback} />
+              <QuestionRenderer key={pregunta.id} pregunta={pregunta} onAnswer={onAnswer}
+                disabled={disabled} carrerasFeedback={carrerasDelTurno(turno)} />
             </div>
           )}
         </div>

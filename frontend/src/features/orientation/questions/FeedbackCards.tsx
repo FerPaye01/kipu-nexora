@@ -16,10 +16,11 @@ export function FeedbackCards({ pregunta, onAnswer, disabled, carreras }: Questi
   return (
     <QuestionFrame pregunta={pregunta} onAnswer={onAnswer} disabled={disabled} pista="Elige un motivo y, si corresponde, una carrera."
       construir={() => {
-        if (!opcion) return null
+        if (!opcion || opcion.requiereCarrera === undefined) return null
         if (requiere && !careerId) return null
         return respuesta(pregunta, { codigos: [opcion.codigo], careerId: requiere ? careerId : null })
       }}>
+      {opcion && opcion.requiereCarrera === undefined && <p role="status">No podemos enviar este motivo hasta confirmar sus requisitos.</p>}
       {carreras.length > 0 && (
         <fieldset>
           <legend className="mb-3 font-semibold">Carrera</legend>

@@ -234,3 +234,8 @@ Los mensajes siguen el formato `{ error: { codigo, mensaje, detalle } }`. Si el 
 13. La experiencia se completa con teclado, axe no reporta violaciones estructurales en ambos temas, el contraste es AA y el diseño funciona en 320 px y con zoom al 200 %.
 14. Hay pruebas focalizadas por renderizador, reducer, gateway, errores y guardas, además de lint, typecheck, build y `git diff --check`. La revisión manual se registra aparte.
 15. No hay endpoints, campos, puntajes ni reglas de recomendación inventados.
+
+## 16. Implementación local de avisos y resultados (04.5.3)
+`TurnoVista` incorpora modelos internos de aviso y recomendaciones. `preguntaActiva` aplica la misma prioridad en Shell y controlador: con aviso solo admite la pregunta contractual R_ (sin feedback); con ready no conforme bloquea las preguntas. Un ready válido puede continuar con feedback u otra pregunta, sin cierre automático.
+`RiskNotice` y `ResultadosPanel` reutilizan el controlador, renderizadores, cancelación y paneles de error. Foco al aviso/resultados/error, anuncios breves, NEXI en acompañamiento y salida local si falta la pregunta de protocolo. No se crean opciones de salida contractuales.
+El recorrido simulado que acaba en ready vacío ahora muestra resultados ausentes, no éxito. Los fixtures negativos de `#/dev/recomendaciones` permanecen excluidos de producción. Ejemplos completos de aviso, tres recomendaciones reales y acuerdo de metadata de feedback siguen pendientes de Oscar. Detalle y límites en [recommendations.md §14](recommendations.md#14-avisos-y-estados-especiales-0453--30112026); 04.4 no se cierra.

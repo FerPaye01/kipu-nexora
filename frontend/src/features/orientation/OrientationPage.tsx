@@ -1,11 +1,15 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@heroui/react'
-import { LogOut, RotateCcw } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import type { Modo } from '@/features/onboarding/routes'
 import type { OrientationGateway } from './gateway/OrientationGateway'
 import { useOrientacion, TIEMPOS } from './model/useOrientacion'
 import { OrientationShell } from './ui/OrientationShell'
 import { AvisoValidacion, ErrorPanel, NexiPensando } from './ui/EstadoPaneles'
+
+import { preguntaActiva } from './model/resultados'
+import { RiskNotice } from './ui/RiskNotice'
+const ResultadosPanel = lazy(() => import('./ui/ResultadosPanel').then(m => ({ default: m.ResultadosPanel })))
 
 type Props = {
   gateway: OrientationGateway
@@ -18,6 +22,13 @@ type Props = {
 /** Contenedor de la orientación: conecta el controlador en memoria con la interfaz. */
 export default function OrientationPage({ gateway, modo, onSalir, banner, tiempos }: Props) {
   const { estado, iniciar, responder, reintentar, reiniciar, limpiar } = useOrientacion(gateway, modo, tiempos)
+  const special = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (estado.turno?.aviso || (estado.turno && !estado.turno.pregunta)) special.current?.querySelector<HTMLElement>('h2')?.focus()
+  }, [estado.turno])
+  useEffect(() => {
+    if (estado.fase === 'error') special.current?.querySelector<HTMLElement>('[role="alert"]')?.focus()
+  }, [estado.fase])
   const [confirmarSalida, setConfirmarSalida] = useState(false)
   useEffect(() => { iniciar() }, [iniciar])
   useEffect(() => {
@@ -39,18 +50,28 @@ export default function OrientationPage({ gateway, modo, onSalir, banner, tiempo
 
   return (
     <OrientationShell turno={estado.turno} mensajes={estado.mensajes} onAnswer={responder}
-      disabled={estado.fase !== 'pregunta'} acciones={acciones} banner={banner}
-      antesDePregunta={<>
+      disabled={estado.fase !== 'pregunta' && estado.fase !== 'listo'} acciones={acciones} banner={banner}
+      antesDePregunta={<div ref={special} className="space-y-5">
         {enviando && <NexiPensando lento={estado.lento} />}
         {estado.fase === 'error' && estado.error && <ErrorPanel error={estado.error} onReintentar={reintentar} onReiniciar={reiniciar} />}
-        {estado.fase === 'pregunta' && estado.error?.tipo === 'validacion' && <AvisoValidacion mensaje={estado.error.mensaje} />}
-        {estado.fase === 'listo' && (
-          <div role="status" className="rounded-xl border border-border bg-surface/90 p-5">
-            {/* El mensaje del turno (en la conversación) explica el cierre; las recomendaciones se dibujan en 04.5. */}
-            <p className="font-semibold">Fin de las preguntas.</p>
-            <Button variant="outline" className="mt-4 rounded-full" onPress={reiniciar}><RotateCcw aria-hidden="true" /> Empezar de nuevo</Button>
-          </div>
-        )}
-      </>} />
+        {(estado.fase === 'pregunta' || estado.fase === 'listo') && estado.error?.tipo === 'validacion' && <AvisoValidacion mensaje={estado.error.mensaje} />}
+        {estado.turno?.aviso ? <>
+          <RiskNotice aviso={estado.turno.aviso} />
+          {!preguntaActiva(estado.turno) && <div className="space-y-3 rounded-xl border border-border bg-surface p-5">
+            <p role="status">No recibimos una pregunta para continuar esta pausa. Puedes salir de la experiencia.</p>
+            <Button className="min-h-11" variant="outline" onPress={salir}>Salir de la experiencia</Button>
+          </div>}
+        </> : estado.turno?.status === 'ready' ? <>
+          {enviando && <p className="text-sm text-muted">Resultados anteriores; estamos esperando la respuesta actual.</p>}
+          <Suspense fallback={<p role="status">Cargando resultados…</p>}>
+            <ResultadosPanel recomendaciones={estado.turno.recomendaciones} onReiniciar={reiniciar}
+              disabled={enviando || estado.fase === 'error'} />
+          </Suspense>
+        </> : estado.turno && !estado.turno.pregunta && !enviando && estado.fase !== 'error' ? <div className="space-y-3 rounded-xl border border-border bg-surface p-5">
+          <h2 tabIndex={-1} className="text-xl font-bold">No recibimos la siguiente pregunta</h2>
+          <p role="status">Puedes empezar de nuevo para continuar.</p>
+          <Button className="min-h-11" variant="outline" onPress={reiniciar}>Empezar de nuevo</Button>
+        </div> : null}
+      </div>} />
   )
 }

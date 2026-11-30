@@ -2,6 +2,9 @@
  * Modelos de vista INTERNOS de la orientación (no son los tipos del contrato).
  * El adaptador de 04.4 los construirá desde los tipos generados de OpenAPI.
  */
+import type { RecomendacionVista } from './recomendacion'
+import type { AvisoVista } from './resultados'
+
 export const TIPOS_PREGUNTA = [
   'opcion_unica', 'opcion_multiple', 'escala_5', 'rango_presupuesto', 'notas_cursos',
   'dilema', 'texto_corto', 'feedback', 'swipe',
@@ -57,6 +60,9 @@ export type TurnoVista = {
   mensajeNexi: string
   pregunta: PreguntaVista | null
   carrerasFeedback: CarreraFeedbackVista[]
+  /** Presentación interna: campos derivados de recommendations y aviso, no DTO. */
+  recomendaciones?: RecomendacionVista[] | null
+  aviso?: AvisoVista | null
   /** Marca obligatoria de los datos de ejemplo. */
   __fixture?: true
 }

@@ -4,6 +4,7 @@ import { GatewayError, type ErrorOrientacion, type OrientationGateway, type Resu
 import { respuestaValida } from '../questions/validacion'
 import { resumenRespuesta } from '../ui/resumen'
 import { ESTADO_INICIAL, ocupado, reducer, type Pendiente } from './estado'
+import { preguntaActiva, carrerasDelTurno } from './resultados'
 import type { RespuestaVista } from './vista'
 
 /** Valores por defecto del frontend (orientation.md §9), configurables; no son acuerdos con el backend. */
@@ -61,8 +62,13 @@ export function useOrientacion(gateway: OrientationGateway, modo: Modo, tiempos 
   }, [ejecutar])
 
   const responder = useCallback((respuesta: RespuestaVista) => {
-    const pregunta = estado.turno?.pregunta
-    if (enVuelo.current || ocupado(estado.fase) || !pregunta) return
+    const pregunta = preguntaActiva(estado.turno)
+    if (enVuelo.current || ocupado(estado.fase) || !['pregunta', 'listo'].includes(estado.fase) || !pregunta) return
+    if (pregunta.tipo === 'feedback' && !respuesta.omitida) {
+      const opcion = pregunta.opciones.find(o => o.codigo === respuesta.codigos[0])
+      if (opcion?.requiereCarrera === undefined) return
+      if (opcion.requiereCarrera ? !carrerasDelTurno(estado.turno!).some(c => c.careerId === respuesta.careerId) : respuesta.careerId !== null) return
+    }
     if (!respuestaValida(pregunta, respuesta)) { dispatch({ tipo: 'VALIDACION_LOCAL' }); return }
     const peticion = ++secuencia.current
     const mensaje = { id: `user-${peticion}`, emisor: 'user' as const, texto: resumenRespuesta(pregunta, respuesta) }

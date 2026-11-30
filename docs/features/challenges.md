@@ -156,7 +156,8 @@ interface ChallengesAdapter { registrar(resultado: ResultadoReto): Promise<void>
 | 04.6.3 | Reto «Diseña tu espacio» (`retos/espacio/`) | **Hecha** |
 | 04.6.4 | Reto «Tu primer emprendimiento» (`retos/emprende/`) | **Hecha** |
 | 04.6.5 | Validación integral de los tres retos (siete escenarios, flujo compartido, resultados, limpieza, accesibilidad y exclusión de producción) y corrección de defectos de foco | **Hecha**: implementación local validada |
-| Pendiente | Selector bajo las recomendaciones (`ready`, tras 04.5), ilustraciones originales y revisión de textos con el equipo. La integración con backend requiere un acuerdo contractual | Pendiente |
+| 04.5.5 | Selector bajo resultados válidos (`RetosEnResultados`, ver `recommendations.md` §15), solo en desarrollo | **Hecho en desarrollo** |
+| Pendiente | Ilustraciones originales de los retos, revisión de textos con el equipo y habilitación en producción e integración con backend, que requieren un acuerdo contractual | Pendiente |
 
 ## 10. Criterios de aceptación (04.6)
 

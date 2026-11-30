@@ -54,3 +54,12 @@ Ejecutar pruebas focalizadas por bloque y validación global al cerrar fases. Re
 Contrato v0.2 aceptado por backend, pendiente de revisión frontend, especialmente `swipe`. Falta exportar `docs/openapi.json`; no suplirlo con tipos manuales. No alterar arquitectura o contrato unilateralmente ni hacer commit, push o merge sin autorización.
 
 Fundamentos visuales de fase 01: [Design System](design-system.md), tokens y catálogo temporal implementados en bloque 01.2; revisión manual pendiente.
+
+## Resultados vocacionales · 04.5
+Hoja de ruta de 04.5: 04.5.1 (especificación), 04.5.2 (tarjeta), 04.5.3 (avisos y estados especiales), **04.5.4 (recursos visuales de carreras**, catálogo en [carrera-assets.md](features/carrera-assets.md)) y **04.5.5 (incorporación de NEXI Challenges)**. **04.5 cerrada localmente el 30/11/2026**, con 40/40 comprobaciones manuales y 203/203 pruebas. Quedan 34 ilustraciones delegadas y no bloqueantes. 04.4, la integración real (incluidos la nota familiar y el código de retorno con datos reales) y el cierre 04.7 dependen del backend. Próxima fase: **05.1, especificación del perfil vocacional**.
+
+Especificación [recommendations.md](features/recommendations.md), bloque documental 04.5.1: tarjetas básicas con los campos de v0.2, ausencias explícitas, seguridad, modelos de vista, fixtures trazables y selector opcional de Challenges condicionado al acuerdo existente. El comparador detallado sigue en fase 06.
+
+04.4 continúa abierta y bloqueada: la auditoría 04.4.0 encontró solo health en origin/feat/agent-core (1617a51), sin turnos ni esquemas/exportación OpenAPI de orientación. No se habilita el CTA ni se sustituye el backend por fixtures de producción.
+
+Puede avanzarse, tras autorización, en presentación aislada con la única carrera de ejemplo del contrato. El fixture ready válido con tres alternativas distintas requiere datos completos aprobados por Oscar; no se inventan ni duplican carreras. Los casos incompletos se prueban como negativos. 04.5.1 no acredita implementación ni cierra 04.5.

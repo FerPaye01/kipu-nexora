@@ -14,6 +14,7 @@ function contrast(a, b) {
 const pairs = [
   ['foreground', 'background'], ['foreground', 'surface'],
   ['muted', 'background'], ['muted', 'surface'],
+  ['danger', 'surface'], // Aviso de datos incompletos en RecommendationCard.
   ['primary', 'background'], ['primary', 'surface'],
   ['primary-foreground', 'primary'], ['primary-foreground', 'primary-hover'],
   ['secondary-foreground', 'secondary'], ['secondary-foreground', 'secondary-hover'],

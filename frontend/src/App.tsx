@@ -13,6 +13,7 @@ const CatalogPage = import.meta.env.DEV ? lazy(() => import('@/shared/catalog/Ca
 const DevOrientationPage = import.meta.env.DEV ? lazy(() => import('@/features/orientation/dev/DevOrientationPage')) : null
 // NEXI Challenges (propuesta, 04.6.1): solo desarrollo.
 const DevRetosPage = import.meta.env.DEV ? lazy(() => import('@/features/juegos/dev/DevRetosPage')) : null
+const DevRecommendationsPage = import.meta.env.DEV ? lazy(() => import('@/features/orientation/dev/DevRecommendationsPage')) : null
 const OrientationPage = lazy(() => import('@/features/orientation/OrientationPage'))
 
 const ORIENTACION_HASH = '#/orientacion'
@@ -28,6 +29,7 @@ export default function App() {
   if (CatalogPage && hash === '#catalogo') return <Suspense fallback={null}><CatalogPage /></Suspense>
   if (DevOrientationPage && hash === '#/dev/orientacion') return <Suspense fallback={null}><DevOrientationPage /></Suspense>
   if (DevRetosPage && hash === '#/dev/retos') return <Suspense fallback={null}><DevRetosPage /></Suspense>
+  if (DevRecommendationsPage && hash === '#/dev/recomendaciones') return <Suspense fallback={<p role="status">Cargando tarjeta…</p>}><DevRecommendationsPage /></Suspense>
   if (hash === ORIENTACION_HASH) {
     if (!gateway || !inicio) return <SinSesion onEmpezar={empezarDeNuevo} />
     return (

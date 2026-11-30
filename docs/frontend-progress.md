@@ -1,8 +1,8 @@
 # Progreso frontend · NEXORA-AI
 
 ## Estado actual
-- Fecha: 29/11/2026, hora de Lima.
-- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Fase 03 (Onboarding) completada en 03.4. Fase 04 en curso: 04.1, 04.2, 04.3 y 04.6 completadas (NEXI Challenges cerrada como implementación local validada); quedan 04.4, 04.5 y 04.7.
+- Fecha: 30/11/2026, hora de Lima.
+- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Fase 03 (Onboarding) completada en 03.4. Fase 04 en curso: 04.1, 04.2, 04.3 y 04.6 completadas (NEXI Challenges cerrada como implementación local validada); 04.4 sigue abierta y bloqueada; 04.5.1 especificada, 04.5.2 completada como tarjeta aislada y 04.5.3 implementada localmente (avisos y estados especiales, conformidad visual 9/9) 04.5 cerrada localmente (40/40 comprobaciones manuales y 203/203 pruebas). Siguen pendientes 04.4 y la integración real, que dependen del backend. Próxima fase: 05.1, especificación del perfil vocacional.
 - Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
 - Catálogo temporal del Design System en `frontend/`; sin Landing Page ni solicitudes al backend.
 
@@ -367,6 +367,101 @@ Fase 03 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni 
 - **Cierre:** 04.6 queda cerrada como implementación local validada. Pendientes: el selector bajo las recomendaciones (tras 04.5), ilustraciones originales, revisión de textos con el equipo e integración con backend, que requiere un acuerdo contractual.
 - No se revisó en navegador real en este bloque. Sin dependencias, commit, push ni merge.
 
+## Auditoría 04.4.0 y especificación 04.5.1 · 30/11/2026
+- Auditoría previa: fetch realizado; frontend 23db58a, origin/main 0f5b4b9 y origin/feat/agent-core 1617a51. El backend publicado solo implementa GET /api/v1/health. Faltan rutas/modelos de orientación y exportación OpenAPI; 04.4 permanece abierta y bloqueada, sin gateway HTTP ni CTA habilitado.
+- Creado [recommendations.md](features/recommendations.md): requisitos confirmados de v0.2, propuestas visuales y dependencias; resultados ≥3 alternativas, campos trazables, ausencias, riesgo, feedback, código de retorno y modelos internos sin DTO manual.
+- El contrato solo aporta una carrera de ejemplo (C27). Se especifican fixtures de componente y casos negativos; el ready válido con tres carreras distintas queda pendiente de datos aprobados. No se inventan carreras, razones, puntuaciones ni porcentajes.
+- Challenges: selector opcional propuesto bajo resultados válidos; adaptador local sin efecto sobre recomendaciones. Se conserva exclusión de producción hasta acordar integración conforme a challenges.md.
+- Actualizado plan frontend. Solo tres archivos documentales; sin implementación, dependencias o modificación del contrato.
+- Verificación documental: correspondencia de campos con v0.2, enlaces locales, alcance y git diff --check. Las 145/145 pruebas son evidencia previa de 04.6.5; no se reejecutaron en este bloque.
+- 04.5.1 completada como especificación. 04.5 y fase 04 siguen abiertas.
+## Tarjetas de recomendaciones 04.5.2 · 30/11/2026
+- Rama `feat/fullstack-integration` verificada. Se conservaron los tres documentos pendientes de 04.5.1.
+- `RecommendationCard` reutilizable y encabezado con NEXI neutral; modelo interno `RecomendacionVista`, separado del transporte. Razones destacadas, datos descriptivos/económicos, salidas laborales, resumen familiar plegable y fuente literal; faltantes explícitos, cero válido y rangos inválidos sin corrección silenciosa.
+- Ruta diferida `#/dev/recomendaciones`, exclusiva de desarrollo, con una tarjeta y tres variantes: C27 documentada, datos parciales y ausentes. Sin turno ready, duplicación de carreras, HTTP ni estado vocacional simulado.
+- Dataset revisado de forma acotada: cabecera y C27 en `backend/data/manantial-carreras.csv`. No contiene explicaciones ni evaluación económica personalizadas; el fixture transcribe solo el ejemplo C27 del contrato v0.2. No se generan recomendaciones a partir del CSV.
+- HeroUI, Lucide, tokens de ambos temas y Motion con movimiento reducido; controles de 44px y foco visible. Sin dependencias añadidas.
+- Validaciones: lint, typecheck (incluido en build), build y 159/159 pruebas (14 nuevas); axe en ambos temas. Contraste: 54 pares AA, mínimos de texto 4,59:1 claro y 5,30:1 oscuro. Búsqueda en JS de producción sin ruta, componente ni textos del fixture. `git diff --check` correcto.
+- Las pruebas se ejecutan con movimiento reducido simulado; jsdom emite avisos de scrollTo no implementado en pruebas existentes. No hay validación visual manual de este bloque: quedan navegador real, responsive, lector de pantalla y activación nativa del desplegable con Enter.
+- 04.5.2 completada como presentación aislada. 04.5 sigue abierta. 04.4 permanece bloqueada: backend publicado solo health, sin orientación ni OpenAPI. No implementados avisos de riesgo, comparador, Recharts ni selector Challenges.
+
+
+### Validación visual de 04.5.2
+El usuario confirmó 9/9 comprobaciones conformes al solicitar 04.5.3. Evidencia manual independiente de las 159 pruebas automatizadas; no se atribuye detalle adicional a las nueve comprobaciones.
+
+
+## Avisos y estados especiales 04.5.3 · 30/11/2026
+- Conservados los cambios locales de 04.5.1–04.5.2 en `feat/fullstack-integration`; registrada arriba la conformidad visual 9/9 del usuario.
+- `RiskNotice` reutilizable muestra texto y recursos recibidos, sin diagnóstico, clasificación local ni enlaces añadidos. Aviso prioritario, NEXI en acompañamiento y solo pregunta R_ recibida; sin ella se ofrece salida local.
+- `ResultadosPanel` y comprobación común de integridad: ausentes, inválidos e incompletos no aparentan éxito ni permiten feedback. Mínimo tres identidades distintas con campos esenciales; no completar, ordenar ni deduplicar datos. La validación del catálogo sigue a cargo del backend.
+- `OrientationPage` y `useOrientacion` permiten preguntas coexistentes con ready conforme, validan identidad de carrera de feedback y bloquean metadata sin confirmar. Reutilizan recuperación, cancelación y errores existentes; sin reenvío automático ante ready inválido.
+- Foco en aviso/resultados/error, anuncios breves, ambos temas, responsive y movimiento reducido. Resultados en chunk diferido independiente (6,77 kB); fixtures negativos y ruta dev ausentes del JS de producción.
+- Ampliados fixtures de estructura negativos sin nuevos datos profesionales. Pruebas positivas de composición con identidades abstractas solo en tests; no se presentan como carreras ni se exportan a desarrollo.
+- Actualizados recommendations.md y orientation.md. Validaciones: lint, typecheck (incluido en build), build, axe en ambos temas y 54 pares de contraste AA correctos. La ejecución inicial de npm test terminó con 177/180 y tres timeouts de 5 s (dos pruebas existentes de Challenges y una nueva de aviso); la repetición completa con `node node_modules/vitest/vitest.mjs run --maxWorkers=1` pasó 180/180, sin ampliar timeouts ni cambiar pruebas para ocultarlos. Son 21 pruebas nuevas. Persisten avisos conocidos de scrollTo de jsdom. `git diff --check` correcto; fixtures excluidos del JS de producción.
+- 04.5.3 implementada localmente; revisión visual de este bloque pendiente. 04.5 y 04.4 permanecen abiertas: faltan backend de orientación, OpenAPI, ejemplos completos de aviso/ready y acuerdo sobre feedback. Sin HTTP, comparador, Challenges en resultados, dependencias nuevas, commit, push ni merge.
+
+### Validación visual de 04.5.3
+- El usuario confirmó la validación visual de 04.5.3 con 9 de 9 comprobaciones conformes, en la solicitud de 04.5.4.1. Es una evidencia manual, independiente de las 180 pruebas automatizadas. No se registró el detalle de cada comprobación, así que no se atribuyen verificaciones específicas más allá de esa conformidad.
+
+## Catálogo de recursos visuales de carreras 04.5.4.1 · 30/11/2026
+- Estilo B+D aprobado: ilustraciones 3D cinematográficas con identidad Human-Centered Premium.
+- **Fuente:** `backend/data/manantial-carreras.csv` (UTF-8 con BOM), con 40 carreras: 26 universitarias y 14 programas técnicos. Se extrajeron `id`, `nombre`, `tipo` y `area` exactos, sin inventar carreras.
+- **`shared/assets/carreras/carrera-assets.ts`:**
+  - Manifiesto tipado (`CareerId`) con nombre oficial, tipo, área, nombre de archivo WebP y concepto visual de cada carrera.
+  - `crearResolver` y `resolverImagenCarrera` resuelven por `career_id` y devuelven `disponible`, `pendiente` (con su área para el fallback) o `desconocida` (no se adivina).
+  - La glob de Vite solo incluye los archivos existentes y entrega URLs; las imágenes se cargarán con `loading="lazy"`.
+- **Documentación:** `docs/features/carrera-assets.md` (catálogo completo con estado pendiente, reglas y guía de estilo), un README en el directorio y `public/licenses/carreras-ilustraciones.md` (procedencia de imágenes generadas con IA, sin licencias supuestas).
+- No se generaron imágenes ni se añadieron archivos gráficos, y `RecommendationCard` no cambia.
+- **Hoja de ruta:** 04.5.4 son los recursos visuales y 04.5.5 la incorporación de NEXI Challenges (`recommendations.md` §11.1 y `plan-frontend.md`).
+- **Pruebas:** `carrera-assets.test.ts` (4) compara el manifiesto con el CSV oficial (importado con `?raw`), y verifica la unicidad y el formato de los archivos, el estado pendiente de todas las carreras y la resolución disponible o desconocida.
+- `vitest run --maxWorkers=1` 184/184 (4 nuevas), sin timeouts. Lint, typecheck, build, `git diff --check` y los 54 pares de contraste, correctos. El build no contiene imágenes de carreras, porque aún no hay archivos (`index` 495,78 kB).
+- Sin dependencias, commit, push ni merge.
+
+## Integración visual piloto 04.5.4 · 30/11/2026
+- **Originales:** seis PNG de 1672 × 941 px en `D:\Hackathon Hack[CIS] UNI\carreras-originales\`, fuera del repositorio y sin modificar. Sus nombres descriptivos no coincidían con el manifiesto, así que se asignaron por contenido frente al concepto de cada carrera (revisión de una hoja de miniaturas): -1 a -4 son C01–C04, -5 es C27 y -6 es C28 (el número no corresponde a C05 ni a C06). Detalle en `carrera-assets.md`.
+- **Conversión** con Pillow (sin instalaciones): recorte *cover* a 640 × 360 y WebP calidad 85. Pesos: de 2158,9, 2200,4, 2353,9, 2172,1, 2200,3 y 2230,2 kB a 47,7, 48,8, 54,4, 46,6, 48,9 y 48,4 kB. En total, de 13 315,8 kB a 294,8 kB, todos dentro del objetivo de 30 a 60 kB.
+- **`ui/CarreraImagen.tsx`:** cabecera 16:9 decorativa resuelta por `career_id`, con tamaño reservado, `object-cover`, `loading="lazy"` y `decoding="async"`. Usa fallback por área (8 áreas del CSV) para las pendientes y fallback genérico para ids desconocidos y errores de carga; el estado de error se reinicia con `key`.
+- **`RecommendationCard`:** solo se añadió la cabecera al inicio. La jerarquía de texto, el `h2` y los fallbacks de datos no cambian.
+- **Laboratorio `#/dev/recomendaciones`:** la opción «Recursos visuales de las 40 carreras» (`dev/GaleriaCarreras.tsx`) muestra datos oficiales del manifiesto, no recomendaciones. Incluye el recuento de 6 de 40 y los dos casos de fallback genérico.
+- **Procedencia:** ChatGPT queda registrado como herramienta; el modelo, la fecha, el autor de la instrucción y los términos de uso siguen pendientes, sin suponer licencias.
+- `vitest run --maxWorkers=1` 193/193 (9 nuevas, más la prueba del manifiesto actualizada): resolución, carga diferida y dimensiones, fallbacks por área, desconocida y error, reinicio por `key`, regresión de la tarjeta, axe en ambos temas y galería. Lint, typecheck, build, `git diff --check` y los 54 pares de contraste, correctos.
+- **Build:** `index` 495,78 kB, sin cambios. Las seis WebP se emiten como recursos que solo se piden al mostrarse una tarjeta. La galería de desarrollo y los fixtures no están en `dist`.
+- No se revisó en navegador real. Sin cambios de backend ni de contrato, dependencias, commit, push ni merge.
+
+### Validación manual de 04.5.4
+- El usuario confirmó su conformidad manual con la integración visual de carreras (10 de 10), en la solicitud de 04.5.5. Es una evidencia manual, independiente de las 193 pruebas automatizadas. No se atribuyen comprobaciones específicas más allá de esa conformidad.
+- Las 34 ilustraciones restantes quedan como **trabajo delegado no bloqueante**: se incorporan con el nombre del manifiesto y aparecen solas, sin cambiar código.
+
+## NEXI Challenges bajo resultados 04.5.5 · 30/11/2026
+- **`features/juegos/RetosEnResultados.tsx`:** selector opcional con NEXI, los tres retos del catálogo y el mensaje «jugar no modifica tus recomendaciones ni mide tus capacidades».
+  - Despliega en el mismo lugar el `ChallengesHub` de 04.6 (reutilizado, sin duplicar), con carga diferida del hub y de cada reto.
+  - Al cerrar, el foco vuelve a «Ver retos».
+- **`ResultadosPanel`:** lo monta solo con resultados `validos`, condicionado a `import.meta.env.DEV`. En producción no se incluye: el build no contiene textos de retos, comprobado en `dist`.
+- **Prioridades:** el aviso de riesgo tiene prioridad, porque sustituye al panel. Con resultados ausentes, inválidos o insuficientes no se ofrece.
+- **Conservación:** se mantienen las recomendaciones, el historial y la selección de la pregunta de feedback pendiente. El feedback se envía igual tras jugar. «Ver retos» está deshabilitado durante una espera.
+- **Sin efecto:** no hay turnos adicionales, `fetch`, `Storage` ni puntajes.
+- **Laboratorio:** `#/dev/recomendaciones` → «NEXI Challenges bajo resultados (composición aislada)».
+- **Limitación documentada:** no hay un ready válido aprobado, así que la integración se prueba con las sondas `test-a/b/c` de prueba, sin inventar carreras ni relajar invariantes (`recommendations.md` §15).
+- `vitest run --maxWorkers=1` 203/203 (10 nuevas: ubicación y mensaje; juego con finalización, repetición y abandono conservando tarjetas, historial y feedback, sin red ni almacenamiento, con restauración de foco; feedback tras jugar; bloqueo durante la espera; axe en ambos temas; sin selector para ausentes, insuficientes, inválidos y aviso). Lint, typecheck, build, `git diff --check` y los 54 pares de contraste, correctos.
+- **Build:** `index` 495,78 kB (sin cambios) y `ResultadosPanel` 21,21 kB.
+- En las pruebas nuevas se amplió a 5 s la espera de la primera carga del chunk diferido de resultados; no se cambiaron otras pruebas.
+- No se revisó en navegador real. Sin dependencias, backend, contrato, commit, push ni merge.
+
+## Cierre local de 04.5 · 30/11/2026
+- **Validación manual de 04.5.5:** el usuario confirmó 12 de 12 comprobaciones conformes. En total, 04.5 suma **40/40 comprobaciones manuales**: 04.5.2 (9), 04.5.3 (9), 04.5.4 (10) y 04.5.5 (12). Es una evidencia manual, independiente de las **203/203 pruebas automatizadas** de la última ejecución con `--maxWorkers=1`; no se repitieron las pruebas en este cierre.
+- **Alcance cerrado en local:**
+  - Tarjeta de recomendación.
+  - Avisos y estados especiales.
+  - Recursos visuales de carreras (6 ilustraciones).
+  - NEXI Challenges bajo resultados válidos, solo en desarrollo.
+- **Pendientes no bloqueantes:** 34 ilustraciones de carreras delegadas. Se incorporan con el nombre del manifiesto, sin cambiar código.
+- **Pendientes del backend:** 04.4 (rutas de orientación, OpenAPI y ejemplos completos de ready y aviso), la integración real, el acuerdo sobre la metadata de feedback, la nota familiar y el código de retorno con datos reales, y la habilitación de NEXI Challenges en producción, que requiere acuerdo contractual.
+- **Auditoría:**
+  - Los cambios sin commit se limitan a orientación y resultados, recursos de carreras, `RetosEnResultados` y documentación.
+  - No hay secretos, archivos `.env`, temporales ni builds versionados.
+  - `git diff --check` no reporta errores; solo avisos de fin de línea LF/CRLF.
+- Sin cambios de código funcional, commit, push ni merge.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - Falta exportar `docs/openapi.json` para generar tipos. No bloquea el esqueleto, sí la integración tipada.
@@ -382,4 +477,4 @@ Fase 03 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni 
 - Fase 04: aprobar el generador de tipos OpenAPI (dependencia de desarrollo), verificar la ruta de marcado de las Líneas 113 y 100 y llegar a un acuerdo contractual para NEXI Challenges (propuesta).
 
 ## Siguiente tarea
-04.4 (depende del backend): exportar `docs/openapi.json`, aprobar el generador de tipos, implementar el adaptador contrato → vista y `HttpGateway`, y habilitar «Comenzar orientación». Sin bloqueo del backend: revisión manual de 04.6.5 y, previa autorización, ilustraciones originales de los retos. NEXI Challenges en la orientación espera a 04.5. Siguen pendientes OpenAPI (`docs/openapi.json`), la revisión frontend del contrato v0.2 (sobre todo `swipe`), el consenso de NEXI y la coordinación de `S0_aviso`. Sin commit, push ni merge.
+**05.1 — Especificación del perfil vocacional**, previa autorización. Las 34 ilustraciones se incorporan cuando lleguen, sin bloquear. 04.4 y la integración real siguen pendientes del backend. Sin commit, push ni merge. Coordinar con Oscar ejemplos completos, metadata de feedback y OpenAPI; 04.4 sigue abierta y bloqueada. No habilitar HTTP ni Challenges en resultados sin resolver sus dependencias.
