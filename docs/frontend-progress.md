@@ -2,7 +2,7 @@
 
 ## Estado actual
 - Fecha: 29/11/2026, hora de Lima.
-- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Siguiente: fase 02 — Landing Page.
+- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Siguiente: fase 03, Onboarding.
 - Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
 - Catálogo temporal del Design System en `frontend/`; sin Landing Page ni solicitudes al backend.
 
@@ -99,6 +99,62 @@ Fase 00 completada sin bloqueos para su cierre. Contrato v0.2 y exportación Ope
 - Los siete assets de NEXI ya fueron generados; otro integrante los convertirá a WebP. Su incorporación no bloquea.
 - Fase 01 cerrada técnicamente, con los pendientes listados abajo.
 
+## Landing Page 02.1 · 29/11/2026
+- Rama correcta, árbol limpio tras el commit `b3c0422`.
+- `features/landing`: Hero a pantalla completa con degradado lavanda/violeta/melocotón (tokens `--nx-hero-*` claro/oscuro), header transparente con navegación por anclas y `ThemeSelector compact`, composición 50/50, NEXI (`hero.webp`) sin tarjeta con fallback decorativo, burbuja de bienvenida y patrón andino SVG de baja opacidad.
+- Secciones: Cómo funciona (Conócete, Explora, Proyecta), Bento de beneficios, Modo Familia (marcado "En desarrollo"), Privacidad y autonomía (incluye "por validarse con un piloto"), CTA final y footer KIPU LABS. Sin estadísticas.
+- CTA "Empezar a explorar": deshabilitado y explicado mientras no exista onboarding (`onStart` opcional). Sin enlaces muertos.
+- Motion: entrada escalonada, flotación de NEXI y revelado al hacer scroll; todo se desactiva con movimiento reducido.
+- Catálogo movido a `shared/catalog/CatalogPage.tsx`, solo en desarrollo (`#catalogo`, carga diferida); excluido del build de producción.
+- React Bits evaluado y no incorporado: Motion y CSS cubren los efectos sin dependencias nuevas.
+
+### Resultados 02.1
+- `npm test` 16/16 (6 nuevas de Landing: estructura, anclas, CTA, NEXI/fallback, axe en ambos temas). Axe no evalúa contraste en jsdom.
+- `node scripts/check-contrast.mjs`: 52 pares correctos (12 nuevos: texto y primario sobre las paradas del degradado). No evalúa textos con opacidad ni el brillo radial.
+- Lint, typecheck, build y `git diff --check` correctos. Build: JS 465,54 kB / 152,37 kB gzip (desaparece el aviso de chunk >500 kB al excluir el catálogo), CSS 490,90 kB / 47,31 kB gzip.
+- No se hizo revisión en navegador real (temas, móvil, teclado, lector, movimiento). Sin backend, contrato, commit, push ni merge.
+
+## Integración visual de NEXI 02.2 · 29/11/2026
+- Los siete WebP están verificados: los nombres coinciden con el manifiesto y son WebP sin pérdida (VP8L), de 1254×1254 px, con transparencia real (esquinas con alfa 0, personaje con margen) y entre 722 y 881 KiB cada uno. Los PNG que se versionaron en `b3c0422` aparecen eliminados en el árbol por la conversión del integrante.
+- El manifiesto detecta los siete archivos. `HeroNexi` pasa a un formato cuadrado (hasta 36 rem), sin tarjeta y con `fetchPriority="high"`. La burbuja va sobre la imagen en móvil y abajo a la izquierda en escritorio, sin tapar el rostro. `NexiAvatar` carga sus imágenes con `loading="lazy"`.
+- Se conservan los fallbacks, la imagen decorativa, ambos temas y el movimiento reducido.
+- `npm test` 19/19 (3 de integración con los archivos reales: manifiesto, seis expresiones en el catálogo y hero en la Landing). Lint, typecheck, build, `git diff --check` y los 52 pares de contraste, correctos.
+- Pesos del build: el JS ocupa 466,06 kB (152,56 kB gzip). Las imágenes son 5,59 MB en total y se emiten las siete; la Landing solo descarga `hero.webp` (742,67 kB) y el catálogo, las seis restantes.
+- Pendientes: optimizar las imágenes (WebP con pérdida y tamaños responsivos; `hero.webp` pesa demasiado para un recurso LCP), completar el registro de origen y revisar en navegador.
+
+## Optimización de NEXI 02.2.1 · 29/11/2026
+- Copia de los originales sin pérdida en `../nexi-originales/`, fuera del repositorio, antes de sobrescribirlos.
+- Herramienta: Pillow 12.2.0, ya disponible; sin instalaciones nuevas. Reescalado Lanczos con alfa premultiplicado y WebP con pérdida (calidad 85, `method=6`, `alpha_quality=100`). La calidad 85 ya cumplía los objetivos, así que no se redujo.
+- Verificación: WebP VP8X con alfa, esquinas transparentes y revisión visual sobre fondo oscuro sin halos ni artefactos visibles.
+
+| Archivo | Antes (sin pérdida, 1254 px) | Después (con pérdida q85) | Dimensiones |
+|---|---|---|---|
+| hero.webp | 742,7 kB | 103,7 kB | 1024×1024 |
+| hero-mobile.webp (nuevo) | — | 52,1 kB | 640×640 |
+| bienvenida.webp | 902,0 kB | 18,1 kB | 256×256 |
+| conversacion.webp | 774,8 kB | 15,6 kB | 256×256 |
+| analisis.webp | 739,2 kB | 15,3 kB | 256×256 |
+| descubrimiento.webp | 833,4 kB | 19,2 kB | 256×256 |
+| celebracion.webp | 800,8 kB | 18,4 kB | 256×256 |
+| acompanamiento.webp | 793,7 kB | 17,5 kB | 256×256 |
+| **Total** | **5.586,6 kB** | **259,9 kB** | |
+
+- `conversacion` y `analisis` quedan apenas por encima del mínimo de 15 kB; no se subió la calidad porque no hacía falta.
+- Hero: `<img srcset>` con 640w y 1024w, `sizes` según el ancho del contenedor, `fetchPriority="high"` y fallback ante error o ausencia. El manifiesto añade `heroMobile` y mantiene los seis nombres de expresión.
+- `npm test` 19/19, lint, typecheck, build y `git diff --check` correctos. JS 466,31 kB (152,68 kB gzip). La Landing descarga una sola variante del hero (52,1 kB o 103,7 kB).
+
+## Cierre 02.3 · 29/11/2026
+- Alcance verificado: los cambios sin commit corresponden a la Landing (02.1), la integración y optimización de NEXI (02.2 y 02.2.1) y la documentación. Las eliminaciones de los PNG vienen de la conversión a WebP.
+- Ocho WebP verificados: hero 1024 px (103,7 kB), hero-mobile 640 px (52,1 kB) y seis expresiones de 256 px (15,3–19,2 kB), todos RGBA. Respaldo de los siete originales en `../nexi-originales/`.
+
+### Pruebas automatizadas
+- `npm test` 19/19, lint, typecheck, build y `git diff --check` correctos.
+
+### Validación visual manual
+- El usuario confirmó su conformidad con la revisión visual de la Landing Page en la solicitud de cierre 02.3. Es una evidencia manual, independiente de las pruebas automatizadas. No se detallaron dispositivos, temas, navegadores ni pruebas de teclado o lector de pantalla, así que no se le atribuyen verificaciones específicas.
+
+Fase 02 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni merge.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - Falta exportar `docs/openapi.json` para generar tipos. No bloquea el esqueleto, sí la integración tipada.
@@ -108,7 +164,8 @@ Fase 00 completada sin bloqueos para su cierre. Contrato v0.2 y exportación Ope
   - Incorporar los siete WebP de NEXI y completar su registro de origen.
   - Consenso de KIPU LABS sobre la identidad de NEXI.
   - Revisión de los componentes en navegador real (ambos temas, móvil, teclado, lector de pantalla y movimiento reducido).
-  - Optimización posterior del bundle (chunk >500 kB; carga diferida).
+  - Optimización posterior del bundle (CSS de HeroUI ~490 kB; el aviso de chunk JS se resolvió en 02.1).
+- Heredados de fase 02: conectar el CTA «Empezar a explorar» al onboarding (fase 03) y completar el registro de origen de las ilustraciones de NEXI (herramienta y términos).
 
 ## Siguiente tarea
-Fase 02 — Landing Page, previa autorización. Mantener coordinación de contrato y OpenAPI, y atender los pendientes de fase 01 cuando estén disponibles. Sin commit, push ni merge.
+Fase 03 — Onboarding, previa autorización; habilitará el CTA de la Landing. Siguen pendientes el consenso grupal de NEXI (KIPU LABS), la exportación de `docs/openapi.json` y la revisión frontend del contrato v0.2. Sin commit, push ni merge.

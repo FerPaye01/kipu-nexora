@@ -2,17 +2,19 @@ export const NEXI_STATES = ['bienvenida', 'conversación', 'análisis', 'descubr
 export type NexiState = (typeof NEXI_STATES)[number]
 
 export type NexiAsset = { file: string; src?: string }
-export type NexiManifest = Record<NexiState | 'hero', NexiAsset>
+export type NexiAssetKey = NexiState | 'hero' | 'heroMobile'
+export type NexiManifest = Record<NexiAssetKey, NexiAsset>
 
 /** Nombres esperados (sin tildes). Sustituir un archivo no requiere cambiar la lógica. */
-export const NEXI_FILES: Record<NexiState | 'hero', string> = {
+export const NEXI_FILES: Record<NexiAssetKey, string> = {
   bienvenida: 'bienvenida.webp',
   conversación: 'conversacion.webp',
   análisis: 'analisis.webp',
   descubrimiento: 'descubrimiento.webp',
   celebración: 'celebracion.webp',
   acompañamiento: 'acompanamiento.webp',
-  hero: 'hero.webp',
+  hero: 'hero.webp', // 1024×1024, escritorio
+  heroMobile: 'hero-mobile.webp', // 640×640, móvil
 }
 
 /** Asocia nombres esperados con las URL encontradas; los ausentes quedan sin `src`. */

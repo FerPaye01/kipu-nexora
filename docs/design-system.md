@@ -109,3 +109,15 @@ Lint, typecheck, build y diff-check correctos. Build avisa que el chunk principa
 Pendiente revisión visual móvil/escritorio, lector de pantalla, foco y movimiento en navegador real; los tests no certifican accesibilidad integral.
 
 **Estado 01.4:** fase 01 cerrada técnicamente. Pendientes: assets WebP de NEXI, consenso de KIPU LABS, revisión en navegador real y optimización del bundle.
+
+## Landing Page (02.1)
+- **Hero:** clase `.hero-gradient` con tokens `--nx-hero-lavender`, `--nx-hero-violet`, `--nx-hero-peach` y `--nx-hero-glow` en ambos temas. Texto `foreground` y acento `primary` comprobados sobre las tres paradas (AA). Los textos secundarios usan `foreground/80`.
+- **NEXI en el Hero:** `HeroNexi` con caja fija 3:4 (480×640) que usa `nexiManifest.hero`. Sin tarjeta contenedora; si falta el asset o falla la carga, muestra un fallback decorativo (anillos y brújula). La imagen es decorativa y el mensaje lo da la burbuja de bienvenida.
+- **Patrón andino:** `AndeanPattern` (rombos escalonados en SVG, `aria-hidden`, opacidad del 6 al 7 %).
+- **Movimiento:** entrada escalonada, flotación de NEXI en bucle (6 s) y revelado al hacer scroll una sola vez. Con movimiento reducido no hay bucles ni desplazamientos.
+- **CTA:** botones redondeados (`rounded-full`, 48 px). El principal queda deshabilitado con su explicación hasta que exista el onboarding.
+- **Cabecera:** transparente y superpuesta al Hero. La navegación por anclas se oculta en móvil y `ThemeSelector compact` mantiene la etiqueta y el aviso para lectores de pantalla.
+- **Catálogo:** solo en desarrollo, en `#catalogo`.
+- **React Bits:** no incorporado; Motion cubre los efectos necesarios.
+- **Assets reales (02.2):** las ilustraciones son cuadradas (1254 px, transparentes). El Hero usa una caja `aspect-square` de hasta 36 rem; la burbuja va sobre la imagen en móvil y abajo a la izquierda en escritorio, para no tapar el rostro. `NexiAvatar` carga sus imágenes de forma diferida. Optimizados en 02.2.1 como WebP con pérdida (q85, con transparencia): `hero` 1024 px (103,7 kB), `hero-mobile` 640 px (52,1 kB) servidos por `srcset/sizes`, y expresiones de 256 px (15–19 kB).
+- **Pendiente:** revisión en navegador real de ambos temas, móvil, teclado y lector de pantalla.

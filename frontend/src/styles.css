@@ -150,3 +150,23 @@
   .option-card:focus-within { outline: 2px solid var(--focus); outline-offset: 4px; }
   .progress-bar__fill { transition: width var(--duration-normal) ease; }
 }
+/* Landing 02.1: degradado del Hero (lavanda, violeta, melocotón) y adaptación oscura. */
+:root, :root[data-theme="light"] {
+  --nx-hero-lavender: #EDE9FE;
+  --nx-hero-violet: #DDD6FE;
+  --nx-hero-peach: #FFEDD5;
+  --nx-hero-glow: rgb(109 40 217 / 0.18);
+}
+:root[data-theme="dark"] {
+  --nx-hero-lavender: #1A1430;
+  --nx-hero-violet: #2A1B4A;
+  --nx-hero-peach: #3A2233;
+  --nx-hero-glow: rgb(167 139 250 / 0.22);
+}
+@layer components {
+  .hero-gradient {
+    background:
+      radial-gradient(60% 50% at 80% 40%, var(--nx-hero-glow), transparent 70%),
+      linear-gradient(135deg, var(--nx-hero-lavender) 0%, var(--nx-hero-violet) 45%, var(--nx-hero-peach) 100%);
+  }
+}

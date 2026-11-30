@@ -8,8 +8,8 @@ const withImage = buildNexiManifest({ './analisis.webp': '/a.webp' })
 describe('Manifiesto y avatar de NEXI', () => {
   it('cubre seis estados y hero, admitiendo assets ausentes', () => {
     const manifest = buildNexiManifest({})
-    expect(Object.keys(NEXI_FILES).sort()).toEqual([...NEXI_STATES, 'hero'].sort())
-    for (const key of [...NEXI_STATES, 'hero'] as const) expect(manifest[key].src).toBeUndefined()
+    expect(Object.keys(NEXI_FILES).sort()).toEqual([...NEXI_STATES, 'hero', 'heroMobile'].sort())
+    for (const key of [...NEXI_STATES, 'hero', 'heroMobile'] as const) expect(manifest[key].src).toBeUndefined()
     expect(withImage.análisis.src).toBe('/a.webp')
     expect(withImage.hero.src).toBeUndefined()
   })

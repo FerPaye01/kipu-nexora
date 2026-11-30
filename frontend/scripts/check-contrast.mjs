@@ -19,10 +19,13 @@ const pairs = [
   ['secondary-foreground', 'secondary'], ['secondary-foreground', 'secondary-hover'],
   ['brand-accent-foreground', 'brand-accent'],
   ...['success', 'warning', 'danger', 'info', 'danger-hover'].map(color => ['status-foreground', color]),
+  // Texto del Hero sobre cada parada del degradado (el brillo radial translúcido no se evalúa aquí).
+  ...['hero-lavender', 'hero-violet', 'hero-peach'].flatMap(bg => [['foreground', bg], ['primary', bg]]),
 ]
 let checks = 0
 for (const theme of ['light', 'dark']) {
-  const block = css.match(new RegExp(':root\\[data-theme="' + theme + '"\\]\\s*\\{([^}]+)'))?.[1]
+  // Une todos los bloques del tema (tokens base y del Hero de la Landing).
+  const block = [...css.matchAll(new RegExp(':root\\[data-theme="' + theme + '"\\]\\s*\\{([^}]+)', 'g'))].map(match => match[1]).join('\n')
   assert.ok(block, 'Theme block: ' + theme)
   const tokens = Object.fromEntries([...block.matchAll(/--nx-([a-z-]+):\s*(#[0-9a-f]{6})/gi)].map(match => [match[1], match[2]]))
   let minText = Infinity

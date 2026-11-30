@@ -19,7 +19,7 @@ export function NexiAvatar({ state, visual, manifest = nexiManifest }: { state: 
         animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduce ? 0 : 0.25 }}
         aria-hidden="true" className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-accent text-brand-accent-foreground">
         {visual ?? (showImage
-          ? <img src={src} alt="" width={80} height={80} decoding="async" className="size-full object-contain" onError={() => setFailedSrc(src)} />
+          ? <img src={src} alt="" width={80} height={80} loading="lazy" decoding="async" className="size-full object-contain" onError={() => setFailedSrc(src)} />
           : <Icon className="size-9" />)}
       </motion.div>
       <figcaption className="text-center text-sm"><span className="font-semibold">NEXI · {state}</span><span className="block text-xs text-muted">Identidad provisional</span></figcaption>
