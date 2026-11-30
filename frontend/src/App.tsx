@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ComponentCatalog } from '@/shared/catalog/ComponentCatalog'
 import { Button } from '@heroui/react'
 import { ArrowRight, Check, Sparkles } from 'lucide-react'
 import { ThemeSelector } from '@/shared/ui/ThemeSelector'
@@ -18,7 +19,7 @@ export default function App() {
       <header className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-6 pt-10 sm:flex-row sm:items-start sm:px-10">
         <div>
           <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-primary"><Sparkles aria-hidden="true" size={18} /> NEXORA AI · KIPU LABS</p>
-          <p className="mt-3 text-sm text-muted">Fundamentos visuales / 01.2</p>
+          <p className="mt-3 text-sm text-muted">Componentes y microinteracciones / 01.3</p>
         </div>
         <ThemeSelector />
       </header>
@@ -72,6 +73,7 @@ export default function App() {
             <p className="rounded-md bg-info p-4 text-info-foreground">Información · puedes explorar a tu ritmo</p>
           </div>
         </section>
+        <ComponentCatalog />
         <footer className="border-t border-border pt-6 text-sm text-muted">Catálogo de desarrollo. Sin orientación vocacional ni conexión al backend.</footer>
       </main>
     </div>

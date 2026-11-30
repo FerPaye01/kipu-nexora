@@ -2,7 +2,7 @@
 
 ## Estado actual
 - Fecha: 29/11/2026, hora de Lima.
-- Fase 00 completada. Fase 01 en curso: fundamentos 01.2 implementados y verificados automáticamente; revisión manual del nuevo catálogo pendiente.
+- Fase 00 completada. Fase 01 en curso: fundamentos 01.2 y componentes 01.3 implementados y verificados automáticamente; revisión manual del catálogo pendiente.
 - Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
 - Catálogo temporal del Design System en `frontend/`; sin Landing Page ni solicitudes al backend.
 
@@ -67,6 +67,24 @@ Fase 00 completada sin bloqueos para su cierre. Contrato v0.2 y exportación Ope
 - Build: CSS 478,24 kB (45,09 kB gzip), JS 314,61 kB (102,86 kB gzip), fuentes 27,34 + 48,25 kB.
 - Revisión manual del catálogo nuevo pendiente (ambos temas, móvil, teclado, persistencia y movimiento reducido). No se hereda la confirmación visual del usuario de 00.4 ni se afirma una prueba de navegador.
 
+
+## Componentes 01.3 · 29/11/2026
+- Rama correcta y directorio limpio antes de editar; tres commits locales preexistentes.
+- HeroUI directo para botones, tarjetas, campos, checkbox, radios y progreso; sin wrappers redundantes.
+- Añadidos ConversationBubble, OptionCard, ContentState y NexiAvatar en shared/ui; catálogo ampliado en shared/catalog.
+- NEXI: dirección humanoide andina con aprobación individual, consenso de KIPU LABS pendiente; seis estados y visual reemplazable. Solo iconos placeholder, sin assets definitivos.
+- Motion para aparición y selección, con preferencia de movimiento reducido. React Bits no incorporado por no aportar valor adicional concreto.
+- Estados carga/vacío/error y reintento local, controles etiquetados, foco visible, objetivos táctiles de 44 px y disposición responsiva.
+- Dependencias solo de pruebas: Vitest 5.1.2, jsdom 31.0.1, Testing Library React 16.3.3, user-event 14.6.13, axe-core 4.14.1. Requisitos y peers consultados; instalación estricta, cero vulnerabilidades reportadas.
+
+### Resultados 01.3
+- `npm test`: 7/7 correctos (interacción de teclado, etiquetas/invalid, disabled, reintento, progreso, visual intercambiable y axe estructural en claro/oscuro).
+- `npm run lint`, `npm run typecheck`, `npm run build`, `git diff --check`: correctos.
+- `node scripts/check-contrast.mjs`: 40 pares correctos. Axe no comprueba contraste en jsdom; no se atribuye validación visual a estos tests.
+- Build: JS 518,83 kB / 167,79 kB gzip; CSS 481,14 kB / 45,59 kB gzip. Advertencia real por chunk >500 kB; revisar carga diferida en futuras pantallas, no se elevó el umbral.
+- Sin Landing Page, lógica vocacional, integración API, datos reales, cambios de backend/contrato, commit, push o merge.
+- Pendientes: consenso y assets NEXI, revisión real de ambos temas en móvil, teclado/lector y movimiento reducido. Fase 01 permanece en curso.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - Falta exportar `docs/openapi.json` para generar tipos. No bloquea el esqueleto, sí la integración tipada.
@@ -74,4 +92,4 @@ Fase 00 completada sin bloqueos para su cierre. Contrato v0.2 y exportación Ope
 - Coordinar el sistema visual con UI/UX; verificar teclado y movimiento reducido en fase 01, sin atribuir estas pruebas específicas a la confirmación visual general.
 
 ## Siguiente tarea
-Tras autorización, revisar manualmente el catálogo claro/oscuro y continuar los componentes del Design System con UI/UX. Assets ilustrados de NEXI pendientes; no iniciar Landing Page. Mantener coordinación de contrato y OpenAPI. Sin commit, push ni merge.
+Tras autorización, revisar catálogo y componentes 01.3 en navegador real (temas, móvil, teclado, lector y movimiento reducido), acordar NEXI con KIPU LABS y evaluar cierre de fase 01. No iniciar Landing Page. Mantener coordinación de contrato y OpenAPI. Sin commit, push ni merge.

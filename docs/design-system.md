@@ -71,3 +71,31 @@ Revisar manualmente ambos temas, recarga/persistencia, teclado, zoom, móvil y m
 - [WCAG: contraste mínimo](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum).
 - [Fontsource: Plus Jakarta Sans](https://fontsource.org/fonts/plus-jakarta-sans/about); licencias originales incluidas para ambas familias.
 - [Plan frontend](plan-frontend.md) y [progreso](frontend-progress.md).
+
+## Componentes y microinteracciones · 01.3
+
+### Composición y reutilización
+Usar directamente Button, Card, TextField/Input/Label/Description/FieldError, Checkbox, RadioGroup/Radio y ProgressBar de HeroUI 3. No se crean wrappers que solo renombren sus props. Las composiciones de ejemplo están en `src/shared/catalog/ComponentCatalog.tsx`; no contienen lógica de producto.
+
+Componentes propios en `src/shared/ui/`:
+- `ConversationBubble`: emisor `nexi|user|system`, etiqueta visible y nombre accesible; apariencia diferenciada y contenido por children. El contenedor futuro decide si anuncia mensajes nuevos, evitando regiones live en cada burbuja.
+- `OptionCard`: control nativo checkbox/radio, valor, etiqueta, descripción, checked/onChange, name y disabled. Checkbox es el valor predeterminado; para radios, el consumidor coordina nombre común y selección exclusiva. Tarjeta completa clicable, foco en grupo y estado reconocible sin depender solo del color.
+- `ContentState`: carga, vacío y error. Error exige callback de reintento y admite isRetrying para impedir duplicados. Estados informativos con role=status; error con role=alert. No implementa peticiones ni temporizadores.
+- `NexiAvatar`: seis estados tipados: bienvenida, conversación, análisis, descubrimiento, celebración y acompañamiento. `visual?: ReactNode` permite reemplazar la representación sin acoplar archivos a la lógica. La figura lleva leyenda accesible y el visual es decorativo.
+
+### Dirección de NEXI
+Criatura humanoide con inspiración andina: aprobada individualmente, pendiente de consenso de KIPU LABS. Los iconos actuales son placeholders de estado, no ilustraciones definitivas ni una interpretación cultural final. No se generan assets. La sustitución debe conservar la leyenda; ningún dato del dominio depende de una imagen.
+
+### Movimiento, controles y temas
+Motion anima entrada de burbujas/estados/avatar y selección de tarjetas (150/250 ms). Cada componente consulta useReducedMotion; con preferencia reducida no desplaza, escala ni desvanece. No hay bucles automáticos de Motion. Se conserva la protección CSS global y MotionConfig. React Bits no se incorpora: no aporta un comportamiento concreto que falte en este bloque.
+
+Campos y áreas de checkbox/radio: mínimo 44 px; OptionCard mínimo 80 px. Borde de campos y estados hover/focus enlazados a tokens existentes, sin modificar la paleta. Progreso HeroUI mantiene etiqueta, valor accesible y porcentaje; la transición de ancho respeta movimiento reducido.
+
+Catálogo responsivo con controles habilitados/deshabilitados, campo inválido, conversación por emisor, seis avatares, progreso y estados con reintento local. Cambiar el tema aplica a todos los ejemplos. No ingresar datos reales: texto de prueba solo vive en memoria del DOM, sin persistencia ni transmisión.
+
+### Verificación 01.3
+`npm test`: siete pruebas con Vitest, Testing Library, user-event y axe-core sobre jsdom. Cubren teclado en opción y radios, campo etiquetado/invalid, callback deshabilitado, reintento, progreso, sustitución visual y estructura accesible en ambos temas. Se simula prefers-reduced-motion; no se prueba animación visual real. Axe desactiva color-contrast porque jsdom no dispone de renderizado; contraste se comprueba aparte con `node scripts/check-contrast.mjs` (40 pares).
+
+Lint, typecheck, build y diff-check correctos. Build avisa que el chunk principal supera 500 kB (518,83 kB, 167,79 kB gzip); no se ocultó el aviso. Revisar carga diferida al reemplazar el catálogo por pantallas reales. CSS 481,14 kB (45,59 kB gzip).
+
+Pendiente revisión visual móvil/escritorio, lector de pantalla, foco y movimiento en navegador real; los tests no certifican accesibilidad integral. Fase 01 sigue en curso.

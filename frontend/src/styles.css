@@ -135,3 +135,18 @@
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .button:active, .button[data-pressed="true"] { transform: none; }
 }
+
+/* Shared controls: visible boundaries and 44 px touch targets. */
+:root {
+  --field-border-width: 1px;
+  --field-border-hover: var(--nx-border-strong);
+  --field-border-focus: var(--nx-primary);
+  --field-hover: var(--nx-surface);
+  --field-focus: var(--nx-surface);
+}
+@layer components {
+  .input { min-height: 44px; width: 100%; }
+  .checkbox__content, .radio__content { min-height: 44px; align-items: center; }
+  .option-card:focus-within { outline: 2px solid var(--focus); outline-offset: 4px; }
+  .progress-bar__fill { transition: width var(--duration-normal) ease; }
+}
