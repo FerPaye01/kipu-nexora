@@ -48,3 +48,5 @@ FODA, juegos y becas sujetos a datos y soporte confirmado del backend. Su carpet
 Ejecutar pruebas focalizadas por bloque y validación global al cerrar fases. Registrar comandos, resultados reales y limitaciones en el progreso. En documentación: alcance, enlaces locales, `git diff --check` y `git status -sb`. En código futuro: tipado, build y pruebas de comportamiento según lo implementado.
 
 Contrato v0.2 aceptado por backend, pendiente de revisión frontend, especialmente `swipe`. Falta exportar `docs/openapi.json`; no suplirlo con tipos manuales. No alterar arquitectura o contrato unilateralmente ni hacer commit, push o merge sin autorización.
+
+Fundamentos visuales de fase 01: [Design System](design-system.md), tokens y catálogo temporal implementados en bloque 01.2; revisión manual pendiente.

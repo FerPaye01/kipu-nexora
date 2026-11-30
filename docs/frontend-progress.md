@@ -2,9 +2,9 @@
 
 ## Estado actual
 - Fecha: 29/11/2026, hora de Lima.
-- Fase 00 completada: bloques 00.1–00.4 cerrados. Validación visual manual confirmada por el usuario; siguiente fase: 01.
+- Fase 00 completada. Fase 01 en curso: fundamentos 01.2 implementados y verificados automáticamente; revisión manual del nuevo catálogo pendiente.
 - Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
-- Aplicación mínima funcional en `frontend/`; no es la landing definitiva ni realiza solicitudes al backend.
+- Catálogo temporal del Design System en `frontend/`; sin Landing Page ni solicitudes al backend.
 
 ## Historial
 - 00.1: auditoría inicial del repositorio.
@@ -49,6 +49,24 @@ Consultados requisitos oficiales, `engines`, peers y peers opcionales antes de i
 Confirmada por el usuario en la solicitud de cierre 00.4. Esta evidencia manual es independiente de las pruebas automatizadas anteriores. No se ejecutó automatización de navegador ni se atribuyen a esta confirmación pruebas específicas de clic, teclado o movimiento reducido no detalladas por el usuario. La limitación de Edge registrada en 00.3 se conserva como antecedente.
 
 Fase 00 completada sin bloqueos para su cierre. Contrato v0.2 y exportación OpenAPI siguen pendientes para integración. Fase 01 (Design System, tokens, componentes y accesibilidad) queda como siguiente tarea, pendiente de autorización. En 00.4 solo se actualizó este registro; sin dependencias nuevas, funcionalidades, commit, push ni merge.
+## Fundamentos 01.2 · 29/11/2026
+- Rama `feat/fullstack-integration` y directorio limpio verificados antes de iniciar (dos commits locales ya existentes).
+- Especificación en [design-system.md](design-system.md): identidad Human-Centered Premium, paleta exacta claro/oscuro, tipografía, espaciado, radios, sombras y movimiento. NEXI ilustrado pendiente de assets.
+- Tokens semánticos Tailwind 4 y HeroUI 3 según documentación y CSS instalados. Primary violeta corresponde al accent de HeroUI; el durazno usa brand-accent. Añadidos foreground, hover y borde fuerte con contraste.
+- Claro predeterminado; selector nativo etiquetado y persistencia no personal `nexora-theme`. Inicialización previa al renderizado y tolerancia a localStorage bloqueado.
+- Catálogo temporal de colores, tipografía, botones, estados y superficies. Sin Landing Page ni funcionalidades vocacionales.
+- Fuentes locales Inter y Plus Jakarta Sans: paquetes Fontsource Variable 5.3.0, WOFF2 latinos, font-display swap y licencias OFL 1.1 incluidas. npm install estricto: dos paquetes añadidos, cero vulnerabilidades reportadas.
+- Accesibilidad: etiquetas, estado anunciado, foco visible, enlace de salto, controles de 44 px, estados con texto y prefers-reduced-motion.
+
+### Validación automatizada de 01.2
+- `node scripts/check-contrast.mjs`: 40 pares AA correctos. Mínimos texto 4,59:1 claro y 6,20:1 oscuro; bordes de controles/foco ≥3:1. Comprobación de tokens declarados, no auditoría integral WCAG.
+- Inicialización de tema en Node VM: cinco casos correctos (sin preferencia, claro, oscuro, valor desconocido, almacenamiento bloqueado).
+- `npm run lint`, `npm run typecheck`, `npm run build`: correctos. El primer build detectó imports latin.css inexistentes en Fontsource 5.3.0; corregidos con @font-face y rutas WOFF2 reales antes del build final.
+- `npm ls --all --json`: salida 0.
+- `git diff --check`: sin errores; avisos de normalización LF/CRLF.
+- Build: CSS 478,24 kB (45,09 kB gzip), JS 314,61 kB (102,86 kB gzip), fuentes 27,34 + 48,25 kB.
+- Revisión manual del catálogo nuevo pendiente (ambos temas, móvil, teclado, persistencia y movimiento reducido). No se hereda la confirmación visual del usuario de 00.4 ni se afirma una prueba de navegador.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - Falta exportar `docs/openapi.json` para generar tipos. No bloquea el esqueleto, sí la integración tipada.
@@ -56,4 +74,4 @@ Fase 00 completada sin bloqueos para su cierre. Contrato v0.2 y exportación Ope
 - Coordinar el sistema visual con UI/UX; verificar teclado y movimiento reducido en fase 01, sin atribuir estas pruebas específicas a la confirmación visual general.
 
 ## Siguiente tarea
-Tras autorización, fase 01: especificar Design System, tokens, componentes y accesibilidad, incluyendo verificación específica de accesibilidad y revisión del tamaño de estilos. Mantener coordinación de contrato y OpenAPI. Sin commit, push ni merge.
+Tras autorización, revisar manualmente el catálogo claro/oscuro y continuar los componentes del Design System con UI/UX. Assets ilustrados de NEXI pendientes; no iniciar Landing Page. Mantener coordinación de contrato y OpenAPI. Sin commit, push ni merge.
