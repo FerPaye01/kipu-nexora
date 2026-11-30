@@ -12,8 +12,8 @@ export function OptionCard({ label, description, checked, onChange, disabled = f
   return (
     <motion.div animate={{ scale: checked && !reduce ? 1.015 : 1 }} transition={{ duration: reduce ? 0 : 0.15 }} className="min-w-0">
       <label className={'option-card relative flex min-h-20 cursor-pointer items-start gap-3 rounded-lg border p-4 ' +
-        (checked ? 'border-primary bg-secondary text-secondary-foreground' : 'border-border-strong bg-surface text-foreground') +
-        (disabled ? ' cursor-not-allowed opacity-50' : '')}>
+        (disabled ? 'cursor-not-allowed border-dashed border-border-strong bg-background text-muted'
+          : checked ? 'border-primary bg-secondary text-secondary-foreground' : 'border-border-strong bg-surface text-foreground')}>
         <input className="mt-1 size-5 shrink-0 accent-primary" type={type} name={name} value={value}
           checked={checked} disabled={disabled} onChange={event => onChange(event.target.checked)}
           aria-describedby={description ? id : undefined} />

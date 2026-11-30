@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Button, Card } from '@heroui/react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowDown, ArrowRight, Compass, Database, HeartHandshake, Lightbulb, Map as MapIcon, MessageCircle, ShieldCheck, Sparkles, UsersRound } from 'lucide-react'
 import { ThemeSelector } from '@/shared/ui/ThemeSelector'
 import type { NexiManifest } from '@/shared/assets/nexi/nexi-assets'
+import { COMPROMISOS_PRIVACIDAD } from '@/shared/content/compromisos'
 import { AndeanPattern } from './AndeanPattern'
 import { HeroNexi } from './HeroNexi'
 
@@ -24,12 +25,6 @@ const benefits = [
   { icon: MapIcon, title: 'Pensado para el Perú', text: 'Para estudiantes de 4.º y 5.º de secundaria y sus familias.' },
 ]
 
-const privacy = [
-  'Sesiones anónimas: no pedimos nombre, DNI, correo, teléfono ni colegio.',
-  'No guardamos el texto libre que escribes.',
-  'La IA ayuda a entender tus respuestas; las sugerencias siguen criterios definidos y explicables.',
-  'NEXI orienta, no decide. La última palabra siempre es tuya.',
-]
 
 function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const reduce = useReducedMotion()
@@ -56,6 +51,12 @@ function StartButton({ onStart, noteId }: { onStart?: () => void; noteId: string
 
 export function LandingPage({ onStart, manifest }: Props) {
   const reduce = useReducedMotion()
+  // Al volver desde otra vista (p. ej. «Salir» del onboarding), lleva al ancla pedida o al inicio.
+  useEffect(() => {
+    const target = window.location.hash.length > 1 ? document.getElementById(window.location.hash.slice(1)) : null
+    if (target) target.scrollIntoView()
+    else window.scrollTo?.(0, 0)
+  }, [])
   const enter = (delay: number) => reduce ? {} : { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay, ease: 'easeOut' as const } }
   return (
     <div className="min-h-svh bg-background text-foreground">
@@ -179,7 +180,7 @@ export function LandingPage({ onStart, manifest }: Props) {
             </Reveal>
             <Reveal delay={0.1}>
               <ul className="space-y-4">
-                {privacy.map(item => (
+                {COMPROMISOS_PRIVACIDAD.map(item => (
                   <li key={item} className="flex gap-3 rounded-lg border border-border bg-background p-4 leading-relaxed">
                     <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" /> {item}
                   </li>

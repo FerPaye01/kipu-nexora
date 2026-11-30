@@ -2,7 +2,7 @@
 
 ## Estado actual
 - Fecha: 29/11/2026, hora de Lima.
-- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Siguiente: fase 03, Onboarding.
+- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Fase 03 (Onboarding) completada en 03.4. Siguiente: fase 04, Experiencia vocacional.
 - Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
 - Catálogo temporal del Design System en `frontend/`; sin Landing Page ni solicitudes al backend.
 
@@ -155,6 +155,75 @@ Fase 00 completada sin bloqueos para su cierre. Contrato v0.2 y exportación Ope
 
 Fase 02 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni merge.
 
+## Especificación del Onboarding 03.1 · 29/11/2026
+- Estado verificado: rama `feat/fullstack-integration`, árbol limpio y `91c4e8d` publicado en origin.
+- `docs/features/onboarding.md` define cuatro pasos (bienvenida, privacidad, experiencia y transición), rutas por hash con prefijo `#/`, guardas, retroceso y recarga, estado mínimo en `sessionStorage` sin PII, componentes, estados, responsive, accesibilidad, movimiento y 15 criterios de aceptación.
+- El paso 3 produce el `modo` del contrato, de modo que `S0_modo` no se repite. Solo `solo` está disponible; los modos familiares aparecen deshabilitados con su motivo.
+- No se usa API en la fase 03: la sesión la crea el primer turno de la fase 04.
+- Sin React Router por ahora; se reevaluará en la fase 04 o 06 mediante un ADR.
+- Coordinación abierta: el contrato no permite omitir `S0_aviso`, así que el aviso de privacidad se repetiría al iniciar la orientación.
+- Solo documentación: sin código, dependencias, commit, push ni merge.
+
+## Implementación del Onboarding 03.2 · 29/11/2026
+- `features/onboarding`:
+  - `routes.ts`: pasos, guardas y códigos de `modo`.
+  - `OnboardingPage`: cuatro pasos con fondo degradado atenuado, patrón andino, progreso «Paso n de 4», NEXI ilustrado por paso, burbuja y panel animado.
+  - `ExperienceSelector` con `experiencias.ts`.
+- **Navegación:** `shared/navigation/hash.ts` (`navigate` y `useHash`). `App` enruta `#/onboarding/...` y los dos CTA de la Landing llevan a la bienvenida. «Atrás» usa `history.back()` cuando la entrada anterior es el paso previo (si no, `replace`). Las guardas y las rutas inválidas usan `replace`. «Salir» vuelve a `#inicio`.
+- Solo «Solo yo» está disponible; los modos familiares aparecen deshabilitados con su motivo. «Comenzar orientación» queda deshabilitado y explicado sin `onComplete`.
+- El paso de privacidad indica que es informativo y que el aviso formal `S0_aviso` se confirma al iniciar la orientación. El contrato no cambia.
+- **Componentes reutilizados con cambios:**
+  - `NexiAvatar` añade `size="lg"` (sin caja, hasta 224 px) y `caption`.
+  - `OptionCard` deshabilitada ahora tiene borde discontinuo y texto `muted` legible en lugar de opacidad al 50 %.
+  - `COMPROMISOS_PRIVACIDAD` es una fuente compartida entre la Landing y el Onboarding.
+- **Accesibilidad y movimiento:** foco en el `h1` y `document.title` en cada paso; sin campos de texto; transiciones Motion de 250 ms, que se anulan con movimiento reducido.
+- El estado solo vive en memoria: al recargar, las guardas vuelven al paso válido. La persistencia queda para 03.3.
+- `npm test` 33/33 (14 nuevas: guardas, CTA de la Landing, recorrido completo, historial, `onComplete`, «Salir» y axe en ambos temas). Lint, typecheck, build, `git diff --check` y los 52 pares de contraste, correctos. JS 491,72 kB / 160,48 kB gzip, sin aviso de chunk.
+- No se revisó en navegador real. Las expresiones de 256 px se muestran a un máximo de 224 px, así que pueden verse algo suaves en pantallas de densidad 2x.
+- Sin dependencias, API simulada, cambios de backend o contrato, commit, push ni merge.
+
+## Persistencia del Onboarding 03.3 · 29/11/2026
+- `storage.ts`: estado `{ v: 1, privacidadVista, modo }` en `sessionStorage['nexora-onboarding']`, validado en tiempo de ejecución.
+- Recuperación: el JSON corrupto, los tipos inválidos y las versiones incompatibles se descartan y se borran. Un modo no disponible pasa a `null` sin perder el avance. Con el almacenamiento bloqueado, el flujo sigue en memoria.
+- La restauración aplica las guardas con un solo `replace`, sin `push` ni bucles. La guarda solo actúa sobre hashes del onboarding, para que salir a `#inicio` no redirija de vuelta.
+- Limpieza al pulsar «Salir», la marca o «Volver al inicio», con el CTA de la Landing (reinicio) y al completar. Volver con el navegador conserva el avance.
+- Entrega tipada: `onComplete(InicioOrientacion)` con `{ modo }`, que la fase 04 enviará con `session_id: null`. El CTA final sigue deshabilitado y `S0_aviso` queda para la orientación.
+- No se guardan PII, texto libre, tokens ni ids de sesión, y no hay llamadas a la API.
+- `npm test` 48/48 (15 nuevas: validación, restauración, recuperación, navegación y limpieza). Lint, typecheck, build y `git diff --check` correctos. JS 492,46 kB / 160,77 kB gzip.
+- Sin cambios visuales, dependencias, backend, commit, push ni merge.
+
+## Cierre 03.4 · 29/11/2026
+- Alcance: los cambios sin commit corresponden a la especificación y al onboarding (03.1–03.3) y a los ajustes compartidos `NexiAvatar` y `OptionCard`. No hay llamadas de red en `src`.
+
+### Pruebas automatizadas
+- `npm test` 48/48. Sin regresiones en la Landing (5), el catálogo y los componentes compartidos (7), `NexiAvatar` (3) ni la integración de assets (3).
+- Lint, typecheck, build y `git diff --check` correctos. Contraste: 52 pares AA de tokens declarados.
+- Build: JS 492,46 kB / 160,76 kB gzip y CSS 492,55 kB / 47,54 kB gzip, sin aviso de chunk.
+
+### Criterios de aceptación (`docs/features/onboarding.md` §12)
+| # | Criterio | Evidencia |
+|---|---|---|
+| 1 | CTA de la Landing hacia la bienvenida | Prueba: ambos habilitados y navegación con el primero; el segundo comparte el mismo `onStart` |
+| 2 | Cuatro pasos con NEXI, `h1`, progreso y título | Prueba del recorrido completo |
+| 3 | Sin campos de texto ni PII | Prueba sin `input[type=text]` ni `textarea`; estado guardado validado |
+| 4 | Solo «Solo yo»; «Continuar» exige selección | Prueba |
+| 5 | Códigos de `modo` iguales a `S0_modo` y al contrato v0.2 | Revisión del código frente a `banco-preguntas.yaml` y `api-contract.md` |
+| 6 | Atrás y Salir sin bucles; limpieza | Pruebas de historial y limpieza |
+| 7 | Recarga, almacenamiento bloqueado y estado corrupto | Pruebas de persistencia |
+| 8 | Guardas | Pruebas de `resolveStep` y de rutas |
+| 9 | CTA final deshabilitado o con entrega de `{ modo }` | Pruebas |
+| 10 | Sin red, dependencias ni cambios de backend o contrato | Búsqueda en el código y estado de git |
+| 11 | Teclado, foco, axe en ambos temas y contraste | Pruebas de foco y axe; script de contraste. Axe no evalúa contraste en jsdom |
+| 12 | Movimiento reducido | Pruebas ejecutadas con movimiento reducido simulado; sin prueba de la animación real |
+| 13 | 320 px, escritorio, zoom al 200 % y ambos temas | Cubierto solo por la conformidad manual general; no se detallaron anchos ni zoom |
+| 14 | Pruebas focalizadas y validaciones | Cumplido |
+| 15 | Validación manual registrada aparte | Ver abajo |
+
+### Validación manual
+- El usuario confirmó su conformidad con la revisión visual y funcional del onboarding en la solicitud de cierre 03.4. Es una evidencia manual, independiente de las pruebas automatizadas. No se detallaron dispositivos, navegadores, anchos, zoom, lector de pantalla ni movimiento reducido real, así que no se atribuyen esas comprobaciones específicas.
+
+Fase 03 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni merge.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - Falta exportar `docs/openapi.json` para generar tipos. No bloquea el esqueleto, sí la integración tipada.
@@ -166,6 +235,7 @@ Fase 02 completada. Sin funcionalidades ni dependencias nuevas, commit, push ni 
   - Revisión de los componentes en navegador real (ambos temas, móvil, teclado, lector de pantalla y movimiento reducido).
   - Optimización posterior del bundle (CSS de HeroUI ~490 kB; el aviso de chunk JS se resolvió en 02.1).
 - Heredados de fase 02: conectar el CTA «Empezar a explorar» al onboarding (fase 03) y completar el registro de origen de las ilustraciones de NEXI (herramienta y términos).
+- Fase 03: acordar con backend la repetición de `S0_aviso` (ver `docs/features/onboarding.md` §11).
 
 ## Siguiente tarea
-Fase 03 — Onboarding, previa autorización; habilitará el CTA de la Landing. Siguen pendientes el consenso grupal de NEXI (KIPU LABS), la exportación de `docs/openapi.json` y la revisión frontend del contrato v0.2. Sin commit, push ni merge.
+Fase 04 — Experiencia vocacional, previa autorización: NEXI, preguntas dinámicas según `pregunta.tipo`, swipe y actividades, consumiendo `InicioOrientacion` para habilitar «Comenzar orientación». Siguen pendientes OpenAPI (`docs/openapi.json`), la revisión frontend del contrato v0.2 (sobre todo `swipe`), el consenso de NEXI y la coordinación de `S0_aviso`. Sin commit, push ni merge.
