@@ -7,7 +7,7 @@ Fuente base del sistema. El catálogo se carga en memoria al iniciar; ni el mode
 | `manantial-carreras.csv` | 40 carreras oficiales (26 universitarias y 14 técnicas) |
 | `manantial-perfiles.csv` | 10 perfiles ficticios `P01`–`P10` para demo y pruebas |
 | `banco-preguntas.yaml` | 30 preguntas del flujo S0–S8, planes de ruta y avisos. Se valida contra el catálogo al arrancar |
-| `sinonimos-gustos.yaml` | Pendiente (Fase 1 del plan). Palabras comunes → etiquetas del catálogo |
+| `sinonimos-gustos.yaml` | Palabras comunes → etiquetas del catálogo (48). Respaldo del extractor cuando la IA falla. Se valida contra el vocabulario al arrancar |
 | `riesgo-palabras.yaml` | Pendiente (Fase 4 del plan). Lista inicial a revisar por el equipo |
 | `ingresos-demanda.csv` | Pendiente. Lo genera el ETL tras aprobación humana ([ADR 0004](../../docs/adr/0004-etl-datos-laborales-mcp.md)) |
 | `crudo/` | Entradas manuales del ETL. La API no lee esta carpeta |

@@ -1,0 +1,57 @@
+# Sinónimos de gustos (docs/plan-backend.md, §4.4)
+#
+# Traducción mínima de palabras comunes a etiquetas del catálogo
+# (`intereses_afines` en minúsculas, sin tildes y con guion bajo).
+# La usa el extractor por reglas y es el respaldo cuando la IA falla.
+# Formato: palabra: [etiquetas]. Se compara en texto normalizado
+# (minúsculas, sin tildes). Al arrancar se valida que cada etiqueta
+# exista en el vocabulario del catálogo.
+
+videojuegos: [programar, crear_aplicaciones, tecnologia]
+juegos: [programar, crear_aplicaciones]
+computadora: [tecnologia]
+celular: [tecnologia]
+apps: [crear_aplicaciones, programar]
+paginas web: [programar, diseno]
+musica: [creatividad]          # no hay carreras de música en el catálogo
+videos: [medios, contar_historias, redes_sociales]
+tiktok: [redes_sociales, medios]
+youtube: [medios, contar_historias]
+dibujar: [dibujar, creatividad, diseno]
+pintar: [dibujar, creatividad]
+arte: [creatividad, diseno]
+futbol: [deporte]
+deporte: [deporte]
+animales: [naturaleza]
+plantas: [naturaleza, medio_ambiente]
+medicina: [salud, ayudar_a_personas]
+doctor: [salud, ayudar_a_personas]
+hospital: [salud]
+cocinar: [cocinar, alimentacion]
+comida: [cocinar, alimentacion]
+matematica: [numeros, analizar]
+numeros: [numeros]
+autos: [autos, maquinas]
+carros: [autos, maquinas]
+motos: [autos, maquinas]
+construir: [construccion, armar_cosas]
+edificios: [construccion]
+robots: [robotica]
+vender: [negocios]
+negocio: [negocios, emprender]
+empresa: [negocios, emprender]
+ingles: [idiomas]
+idiomas: [idiomas]
+viajar: [viajar]
+leer: [leer]
+escribir: [contar_historias, leer]
+ayudar: [ayudar_a_personas]
+ensenar: [ensenar]
+profesor: [ensenar]
+leyes: [justicia, debatir]
+abogado: [justicia, debatir]
+hackear: [seguridad_digital]
+estadistica: [datos, analizar]
+electricidad: [circuitos, instalaciones]
+organizar: [organizar]
+psicologia: [escuchar, ayudar_a_personas]
