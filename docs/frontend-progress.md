@@ -2,7 +2,7 @@
 
 ## Estado actual
 - Fecha: 29/11/2026, hora de Lima.
-- Fase 00 completada. Fase 01 en curso: fundamentos 01.2 y componentes 01.3 implementados y verificados automáticamente; revisión manual del catálogo pendiente.
+- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Siguiente: fase 02 — Landing Page.
 - Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
 - Catálogo temporal del Design System en `frontend/`; sin Landing Page ni solicitudes al backend.
 
@@ -85,11 +85,30 @@ Fase 00 completada sin bloqueos para su cierre. Contrato v0.2 y exportación Ope
 - Sin Landing Page, lógica vocacional, integración API, datos reales, cambios de backend/contrato, commit, push o merge.
 - Pendientes: consenso y assets NEXI, revisión real de ambos temas en móvil, teclado/lector y movimiento reducido. Fase 01 permanece en curso.
 
+## Integración de assets NEXI · 29/11/2026
+- Manifiesto `shared/assets/nexi/nexi-assets.ts` (seis estados + `hero`), detección por glob sin importar archivos inexistentes; ningún asset ni relleno incorporado.
+- `NexiAvatar`: prioridad visual > imagen > icono, fallback ante error de carga, dimensiones fijas, leyenda "Identidad provisional".
+- Registro de origen IA provisional en `public/licenses/nexi-ilustraciones.md`; licencias por completar.
+- `npm test` 10/10 (3 nuevas: manifiesto, prioridades, fallback); lint, typecheck, build y `git diff --check` correctos (avisos LF/CRLF). Persiste la advertencia de chunk >500 kB.
+- Pendientes: entrega de ilustraciones, consenso KIPU LABS y revisión visual. Fase 01 sigue en curso. Sin commit, push ni merge.
+
+## Cierre técnico 01.4 · 29/11/2026
+- Alcance verificado: cambios sin commit limitados a la integración de NEXI (manifiesto, `NexiAvatar`, prueba, registro de origen, README) y documentación. Sin dependencias nuevas ni funcionalidades añadidas.
+- `npm test` 10/10, lint, typecheck, build y `git diff --check` correctos (solo avisos LF/CRLF). Build: JS 519,40 kB / 168,00 kB gzip (aviso de chunk >500 kB), CSS 481,21 kB / 45,61 kB gzip.
+- Revisión visual previa de ambos temas: la confirmada por el usuario en 00.4. No cubre el catálogo ni los componentes de 01.3, y en 01.4 no se hizo revisión en navegador.
+- Los siete assets de NEXI ya fueron generados; otro integrante los convertirá a WebP. Su incorporación no bloquea.
+- Fase 01 cerrada técnicamente, con los pendientes listados abajo.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - Falta exportar `docs/openapi.json` para generar tipos. No bloquea el esqueleto, sí la integración tipada.
 - FODA, juegos y becas sujetos a datos y soporte confirmado del backend.
-- Coordinar el sistema visual con UI/UX; verificar teclado y movimiento reducido en fase 01, sin atribuir estas pruebas específicas a la confirmación visual general.
+- Coordinar el sistema visual con UI/UX.
+- Pendientes de fase 01 (no bloquean la fase 02):
+  - Incorporar los siete WebP de NEXI y completar su registro de origen.
+  - Consenso de KIPU LABS sobre la identidad de NEXI.
+  - Revisión de los componentes en navegador real (ambos temas, móvil, teclado, lector de pantalla y movimiento reducido).
+  - Optimización posterior del bundle (chunk >500 kB; carga diferida).
 
 ## Siguiente tarea
-Tras autorización, revisar catálogo y componentes 01.3 en navegador real (temas, móvil, teclado, lector y movimiento reducido), acordar NEXI con KIPU LABS y evaluar cierre de fase 01. No iniciar Landing Page. Mantener coordinación de contrato y OpenAPI. Sin commit, push ni merge.
+Fase 02 — Landing Page, previa autorización. Mantener coordinación de contrato y OpenAPI, y atender los pendientes de fase 01 cuando estén disponibles. Sin commit, push ni merge.

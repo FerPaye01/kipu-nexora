@@ -63,7 +63,7 @@ Solo se persiste `nexora-theme = light|dark` en localStorage, sin identificadore
 ## Catálogo y revisión
 Colores etiquetados, muestras tipográficas, superficies, botones HeroUI y estados. Acciones de muestra locales anunciadas con `role="status"`. Enlace para saltar al contenido y controles de al menos 44 px.
 
-Revisar manualmente ambos temas, recarga/persistencia, teclado, zoom, móvil y movimiento reducido. La validación manual de fase 00 no se extiende automáticamente a este catálogo nuevo. Fase 01 permanece en curso; assets NEXI y revisión manual pendientes.
+Revisar manualmente ambos temas, recarga/persistencia, teclado, zoom, móvil y movimiento reducido. La validación manual de fase 00 no se extiende automáticamente a este catálogo nuevo. Fase 01 cerrada técnicamente en 01.4; assets NEXI y revisión manual siguen pendientes.
 
 ## Fuentes y referencias
 - [HeroUI: temas](https://heroui.com/en/docs/react/getting-started/theming), contrastado con documentación y CSS del paquete instalado 3.2.8.
@@ -86,6 +86,14 @@ Componentes propios en `src/shared/ui/`:
 ### Dirección de NEXI
 Criatura humanoide con inspiración andina: aprobada individualmente, pendiente de consenso de KIPU LABS. Los iconos actuales son placeholders de estado, no ilustraciones definitivas ni una interpretación cultural final. No se generan assets. La sustitución debe conservar la leyenda; ningún dato del dominio depende de una imagen.
 
+### Integración de assets NEXI (provisional)
+- Ubicación: `frontend/src/shared/assets/nexi/`, WebP con nombres sin tildes: `bienvenida`, `conversacion`, `analisis`, `descubrimiento`, `celebracion`, `acompanamiento` y `hero` (futura Landing Page).
+- `nexi-assets.ts`: manifiesto tipado de los seis estados más `hero`; `import.meta.glob` solo incluye archivos existentes, y los ausentes quedan sin `src`.
+- Prioridad en `NexiAvatar`: `visual` > imagen > icono Lucide; si la imagen falla al cargar, vuelve al icono.
+- Imagen decorativa (`alt=""` dentro de un contenedor `aria-hidden`), caja fija de 80 px con `object-contain` y la animación existente con soporte de movimiento reducido.
+- Vite añade hash pero no comprime: entregar WebP ya optimizados.
+- Origen: ilustraciones generadas con IA, provisionales; registro en `frontend/public/licenses/nexi-ilustraciones.md` sin licencias supuestas.
+
 ### Movimiento, controles y temas
 Motion anima entrada de burbujas/estados/avatar y selección de tarjetas (150/250 ms). Cada componente consulta useReducedMotion; con preferencia reducida no desplaza, escala ni desvanece. No hay bucles automáticos de Motion. Se conserva la protección CSS global y MotionConfig. React Bits no se incorpora: no aporta un comportamiento concreto que falte en este bloque.
 
@@ -98,4 +106,6 @@ Catálogo responsivo con controles habilitados/deshabilitados, campo inválido, 
 
 Lint, typecheck, build y diff-check correctos. Build avisa que el chunk principal supera 500 kB (518,83 kB, 167,79 kB gzip); no se ocultó el aviso. Revisar carga diferida al reemplazar el catálogo por pantallas reales. CSS 481,14 kB (45,59 kB gzip).
 
-Pendiente revisión visual móvil/escritorio, lector de pantalla, foco y movimiento en navegador real; los tests no certifican accesibilidad integral. Fase 01 sigue en curso.
+Pendiente revisión visual móvil/escritorio, lector de pantalla, foco y movimiento en navegador real; los tests no certifican accesibilidad integral.
+
+**Estado 01.4:** fase 01 cerrada técnicamente. Pendientes: assets WebP de NEXI, consenso de KIPU LABS, revisión en navegador real y optimización del bundle.
