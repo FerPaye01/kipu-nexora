@@ -1,4 +1,4 @@
-﻿# Plan frontend · NEXORA-AI
+# Plan frontend · NEXORA-AI
 
 ## Alcance y método
 Aplicar SDD: especificar, planificar, implementar, verificar y documentar. Contexto en [spec-master](spec-master.md); estado real en [frontend-progress](frontend-progress.md). Este plan no acredita implementación.
@@ -15,7 +15,7 @@ Aplicar SDD: especificar, planificar, implementar, verificar y documentar. Conte
 | Lucide React | Iconografía |
 | Recharts | Visualización del perfil vocacional |
 
-Versiones y compatibilidad pendientes de comprobar antes de instalar. Véase [ADR 0006](adr/0006-stack-frontend.md).
+Versiones concretadas en fase 00.3; consultar la tabla y requisitos en [README frontend](../frontend/README.md). React Bits se incorporará selectivamente; Recharts se difiere hasta fase 05. Véase [ADR 0006](adr/0006-stack-frontend.md).
 
 ## Arquitectura por features
 Conservar `frontend/src/features/`: `chat-nexi`, `swipe`, `juegos`, `foda`, `carreras`, `becas` y `familia`. `src/shared/` reúne UI común, hooks y cliente API; tipos generados en `src/shared/api/tipos.ts`, conforme al plan backend.

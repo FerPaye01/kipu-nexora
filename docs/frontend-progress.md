@@ -2,25 +2,58 @@
 
 ## Estado actual
 - Fecha: 29/11/2026, hora de Lima.
-- Fase 00 en curso: auditoría 00.1 completada; documentación SDD 00.2 completada.
-- Rama verificada antes de editar: `feat/fullstack-integration`; upstream actual `origin/main`, sin cambios de configuración.
-- Frontend: estructura por features con `.gitkeep`, sin aplicación ni dependencias implementadas.
+- Fase 00 completada: bloques 00.1–00.4 cerrados. Validación visual manual confirmada por el usuario; siguiente fase: 01.
+- Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
+- Aplicación mínima funcional en `frontend/`; no es la landing definitiva ni realiza solicitudes al backend.
 
-## Avances 00.2
-- AGENTS.md y referencias en CLAUDE.md para operación compartida, conservando instrucciones existentes.
-- Especificación estratégica, plan frontend, roadmap 00–09 y ADR 0006.
-- README raíz y frontend actualizados en stack y referencias.
-- Sin cambios de código o contrato API ni instalación de dependencias.
+## Historial
+- 00.1: auditoría inicial del repositorio.
+- 00.2: instrucciones compartidas, especificación estratégica, plan, roadmap y ADR 0006; revisión documental completada.
+- 00.3: inicialización manual sin scaffolding destructivo; conservados README y todas las features con sus `.gitkeep`.
+- Configurados React, TypeScript estricto, Vite, alias `@/`, Tailwind, HeroUI, Motion, Lucide, ESLint y scripts dev/typecheck/build/lint/preview.
+- Pantalla en español con botón HeroUI, estilos Tailwind, animación Motion que respeta movimiento reducido e iconos Lucide. Estado local y anuncio accesible; sin persistencia.
+- `.env.example` sin secretos; URL pública prevista, todavía sin cliente API.
+- React Bits: incorporación selectiva por componente, previa revisión de fuente, licencia, dependencias y accesibilidad. Recharts diferido hasta fase 05.
 
-## Validación
-Revisión de alcance: únicamente los ocho archivos autorizados. Enlaces locales existentes y ausencia de espacios finales comprobados en los ocho archivos; AGENTS.md tiene 25 líneas (máximo 60). `git diff --check` pasó sin errores; Git advierte normalización LF a CRLF en los documentos existentes. `git status -sb` confirma la rama y los ocho archivos previstos. No se ejecutaron pruebas de aplicación: bloque exclusivamente documental.
+## Versiones y decisiones
+Node 22.23.2, npm 11.17.0; React/DOM 19.3.1, TypeScript 5.9.3, Vite 8.4.0, plugin React 6.3.0, Tailwind/plugin Vite 4.3.5, HeroUI React/estilos 3.2.8, Motion 14.14.0, Lucide 1.84.0, ESLint 10.16.0 y typescript-eslint 8.74.0.
 
+Consultados requisitos oficiales, `engines`, peers y peers opcionales antes de instalar. TypeScript 7 queda fuera del rango del analizador ESLint; 5.9.3 es compatible. HeroUI 3 requiere React 19 y Tailwind 4 y no utiliza provider. Versiones directas exactas y lockfile versionable; detalles en [README frontend](../frontend/README.md) y [ADR 0006](adr/0006-stack-frontend.md).
+
+## Validaciones reales de 00.3
+- `npm install --strict-peer-deps`: correcto; 225 paquetes añadidos, 232 auditados, cero vulnerabilidades reportadas. Sin `--force` ni `--legacy-peer-deps`.
+- `npm run build`: correcto, incluye comprobación estricta de aplicación y configuración con `tsc`; Vite generó el build.
+- `npm run lint`: correcto, cero advertencias.
+- `npm ls --all --json`: salida 0; árbol resuelto sin dependencias inválidas. `npm ls --depth=0` confirmó versiones directas.
+- `npm run dev`: inició en http://127.0.0.1:5173; HTTP 200 en HTML y módulo App, documento en español y entrada React presentes.
+- `git check-ignore`: node_modules, dist, .env y .env.local excluidos; .env.example no excluido.
+- `git diff --check`: sin errores; aviso de normalización LF a CRLF en documentación existente.
+- `git status -sb`: solo frontend y documentación técnica de esta fase.
+- Build inicial: CSS 473.03 kB (43.48 kB gzip), JS 446.32 kB (146.71 kB gzip). Revisar coste de estilos globales HeroUI durante fase 01.
+- Revisión automática de aprobación rechazó iniciar Edge headless por política de ejecución. No se verificaron renderizado, clic, teclado ni movimiento reducido en navegador; no se atribuyen resultados a estas comprobaciones.
+
+## Cierre 00.4 · 29/11/2026
+- Rama confirmada: `feat/fullstack-integration`. Se revisaron los cambios pendientes de 00.3; alcance limitado a frontend y su documentación técnica, sin cambios en backend o contrato API.
+- Versiones directas confirmadas contra package-lock.json v3 y árbol instalado. Lockfile con URLs del registro npm sin credenciales y hashes de integridad presentes; no se modificaron dependencias ni lockfile.
+- Exclusiones comprobadas: node_modules, dist, .env, .env.local y caché TypeScript ignorados; .env.example y package-lock.json versionables.
+- Revisión de código, configuración, ejemplo de entorno y búsqueda de patrones de secretos en los 17 archivos modificados/nuevos: sin hallazgos. El ejemplo contiene únicamente una URL pública local.
+
+### Pruebas automatizadas ejecutadas
+- `npm run lint`: salida 0, sin advertencias.
+- `npm run typecheck`: salida 0.
+- `npm run build`: salida 0, incluye segunda comprobación de tipos; tamaños iguales a 00.3.
+- `npm ls --all --json`: salida 0, resolución válida.
+- `git diff --check`: sin errores; se mantienen avisos de normalización LF a CRLF.
+
+### Validación visual manual
+Confirmada por el usuario en la solicitud de cierre 00.4. Esta evidencia manual es independiente de las pruebas automatizadas anteriores. No se ejecutó automatización de navegador ni se atribuyen a esta confirmación pruebas específicas de clic, teclado o movimiento reducido no detalladas por el usuario. La limitación de Edge registrada en 00.3 se conserva como antecedente.
+
+Fase 00 completada sin bloqueos para su cierre. Contrato v0.2 y exportación OpenAPI siguen pendientes para integración. Fase 01 (Design System, tokens, componentes y accesibilidad) queda como siguiente tarea, pendiente de autorización. En 00.4 solo se actualizó este registro; sin dependencias nuevas, funcionalidades, commit, push ni merge.
 ## Bloqueos y pendientes
-- Contrato v0.2 aceptado por backend; requiere revisión frontend, especialmente `swipe`.
-- Falta exportar `docs/openapi.json` para generar tipos.
-- Versiones y compatibilidad del stack pendientes de comprobar.
+- Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
+- Falta exportar `docs/openapi.json` para generar tipos. No bloquea el esqueleto, sí la integración tipada.
 - FODA, juegos y becas sujetos a datos y soporte confirmado del backend.
-- Coordinar componentes compartidos con UI/UX; preservar arquitectura y contrato.
+- Coordinar el sistema visual con UI/UX; verificar teclado y movimiento reducido en fase 01, sin atribuir estas pruebas específicas a la confirmación visual general.
 
 ## Siguiente tarea
-Tras autorización, comprobar versiones y compatibilidad e inicializar React + TypeScript + Vite dentro de `frontend/`, conservando features y configurando el stack aprobado. Coordinar revisión contractual y exportación OpenAPI. No hacer commit, push ni merge sin autorización.
+Tras autorización, fase 01: especificar Design System, tokens, componentes y accesibilidad, incluyendo verificación específica de accesibilidad y revisión del tamaño de estilos. Mantener coordinación de contrato y OpenAPI. Sin commit, push ni merge.

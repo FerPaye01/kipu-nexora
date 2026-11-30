@@ -1,6 +1,6 @@
-﻿# ADR 0006 — Stack del frontend
+# ADR 0006 — Stack del frontend
 
-- **Estado:** aceptada (29-11-2026); versiones pendientes de comprobar
+- **Estado:** aceptada (29-11-2026); versiones concretadas en fase 00.3
 - **Fecha:** 2026-11-29
 - **Responsable:** equipo frontend e integración
 
@@ -32,3 +32,9 @@ El stack aprobado permite compartir componentes y concentrar el trabajo en orien
 - [Especificación maestra](../spec-master.md)
 - [Plan frontend](../plan-frontend.md)
 - [Contrato API](../api-contract.md)
+
+## Concreción de la fase 00.3 · 29-11-2026
+
+Se comprueban los requisitos oficiales y metadatos npm antes de instalar: React/DOM 19.3.1, TypeScript 5.9.3, Vite 8.4.0, plugin React 6.3.0, Tailwind/plugin Vite 4.3.5, HeroUI React/estilos 3.2.8, Motion 14.14.0 y Lucide React 1.84.0. ESLint 10.16.0 y typescript-eslint 8.74.0: se mantiene TypeScript 5.9.3 porque el rango del analizador excluye TypeScript 7. Node local 22.23.2 satisface los requisitos.
+
+HeroUI 3 usa React 19 y Tailwind 4; estilos importados después de Tailwind, sin provider. Dependencias directas fijadas y resolución reproducible mediante lockfile. React Bits tendrá incorporación selectiva previa revisión de licencia, peers y accesibilidad; Recharts se instalará en fase 05. No se revoca su aprobación ni se cambia la arquitectura o el contrato. Detalles y fuentes en [README frontend](../../frontend/README.md).

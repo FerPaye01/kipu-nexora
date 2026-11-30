@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+body { margin: 0; }
