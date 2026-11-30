@@ -24,3 +24,10 @@
 - Cada persona hace commits con su propia identidad de git.
 - Sin líneas `Co-Authored-By` ni otra atribución a Claude en commits o PR (pedido del dueño del repo).
 - Ramas: `main`, `feat/agent-core`, `feat/fullstack-integration`, `feat/ui-ux-family`.
+
+## Referencias compartidas SDD
+- Consultar `AGENTS.md` para operación compartida de Codex y Claude Code y selección de documentos según la tarea.
+- `docs/spec-master.md`: contexto estratégico, equipo y entregables.
+- `docs/plan-frontend.md` y `docs/adr/0006-stack-frontend.md`: roadmap, arquitectura y stack aprobado.
+- `docs/frontend-progress.md`: fase actual, avances, validaciones y bloqueos; actualizar al completar cada bloque.
+- Leer únicamente las referencias relevantes; estas referencias complementan las instrucciones existentes.

@@ -1,0 +1,50 @@
+﻿# Plan frontend · NEXORA-AI
+
+## Alcance y método
+Aplicar SDD: especificar, planificar, implementar, verificar y documentar. Contexto en [spec-master](spec-master.md); estado real en [frontend-progress](frontend-progress.md). Este plan no acredita implementación.
+
+## Stack aprobado
+| Tecnología | Uso |
+|---|---|
+| React | Interfaz por componentes |
+| TypeScript | Tipado estricto |
+| Vite | Desarrollo y build |
+| Tailwind CSS | Estilos y tokens |
+| HeroUI | Componentes principales |
+| React Bits y Motion | Interacciones diferenciadoras |
+| Lucide React | Iconografía |
+| Recharts | Visualización del perfil vocacional |
+
+Versiones y compatibilidad pendientes de comprobar antes de instalar. Véase [ADR 0006](adr/0006-stack-frontend.md).
+
+## Arquitectura por features
+Conservar `frontend/src/features/`: `chat-nexi`, `swipe`, `juegos`, `foda`, `carreras`, `becas` y `familia`. `src/shared/` reúne UI común, hooks y cliente API; tipos generados en `src/shared/api/tipos.ts`, conforme al plan backend.
+
+Añadir composición de aplicación, landing, onboarding y perfil al implementar su fase, sin crear abstracciones anticipadas. Componentes específicos dentro de su feature; compartir elementos reutilizados. Coordinar componentes y sistema visual con UI/UX.
+
+- Mobile first, español, teclado, foco visible, etiquetas accesibles y movimiento reducido.
+- Backend-driven UI: renderizar `pregunta.tipo` y `pregunta.opciones`; el backend determina secuencia y recomendaciones.
+- Generar tipos desde OpenAPI. Pydantic y `/openapi.json` prevalecen sobre ejemplos documentales.
+- Base API `/api/v1`; coordinar URL y CORS con backend. Secretos solo en backend; `VITE_*` es público.
+- Zero-PII, procedencia de datos y mínimo tres caminos comparables. No inventar valores para gráficos o comparaciones.
+
+## Roadmap y criterios de cierre
+| Fase | Alcance | Evidencia de cierre prevista |
+|---|---|---|
+| 00 | Inicialización, documentación, dependencias y arquitectura | Documentación acordada; después, versiones comprobadas y esqueleto con build y tipado correctos |
+| 01 | Design System, tokens, componentes y accesibilidad | Componentes revisados en móvil y con teclado |
+| 02 | Landing Page | Contenido estratégico y navegación revisados |
+| 03 | Onboarding y sesión anónima | Entrada y estados de sesión sin PII verificados |
+| 04 | Experiencia vocacional, NEXI, preguntas dinámicas, swipe y actividades | Renderizado y respuestas de tipos contractuales verificados |
+| 05 | Perfil vocacional, gráficos y FODA | Visualización trazable; FODA con soporte confirmado |
+| 06 | Recomendaciones y comparador | Tres o más opciones con datos y explicaciones comparables |
+| 07 | Modo Familia | Comparación familiar sobre la misma sesión |
+| 08 | Integración FastAPI, OpenAPI, sesiones y perfiles demo | Tipos generados y recorrido integrado demo verificado |
+| 09 | QA y despliegue | Validación global, accesibilidad y demo desplegada verificadas |
+
+FODA, juegos y becas sujetos a datos y soporte confirmado del backend. Su carpeta o fase no acredita disponibilidad. Aunque la integración completa se cierre en 08, acordar el contrato y obtener OpenAPI antes de implementar funcionalidades dependientes.
+
+## Verificación y pendientes
+Ejecutar pruebas focalizadas por bloque y validación global al cerrar fases. Registrar comandos, resultados reales y limitaciones en el progreso. En documentación: alcance, enlaces locales, `git diff --check` y `git status -sb`. En código futuro: tipado, build y pruebas de comportamiento según lo implementado.
+
+Contrato v0.2 aceptado por backend, pendiente de revisión frontend, especialmente `swipe`. Falta exportar `docs/openapi.json`; no suplirlo con tipos manuales. No alterar arquitectura o contrato unilateralmente ni hacer commit, push o merge sin autorización.
