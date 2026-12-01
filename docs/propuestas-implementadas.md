@@ -97,3 +97,12 @@ Si entran varias carreras a la vez, se dice "Entran {a} y {b}." sin la razón co
 | 4.8 | Los logs de IA solo dicen el tipo de error del proveedor; nunca el texto del estudiante ni la respuesta del modelo. Ambos proveedores se llaman con `temperature` 0 | Interpretación | `adapters/outbound/ia_*.py` |
 
 **Recordatorio del plan:** la lista de `riesgo-palabras.yaml` es inicial y **la tiene que revisar alguien del equipo** (§15). También falta confirmar la ruta de marcado de la Línea 113.
+
+## Fase 5 · Entrega
+
+| # | Qué | Marca | Dónde |
+|---|---|---|---|
+| 5.1 | `docs/openapi.json` se sube al repo y una prueba falla si quedó desactualizado frente a los esquemas | Interpretación | `scripts/exportar_openapi.py`, `tests/test_zero_pii.py` |
+| 5.2 | El exportador siempre usa `LLM_PROVIDER=reglas` y no lee `.env`: el contrato no depende de las claves de nadie | Interpretación | `scripts/exportar_openapi.py` |
+| 5.3 | La revisión Zero-PII quedó como prueba: cada campo de texto de `Sesion`, `Perfil` y `EventoAnonimo` está en una lista revisada con su motivo, y otra prueba confirma que el texto del estudiante no llega a los logs | Interpretación | `tests/test_zero_pii.py` |
+| 5.4 | Se comprobó que `npx openapi-typescript@7.4.4 ../docs/openapi.json` genera los tipos (502 líneas) | Verificado (01-12) | — |

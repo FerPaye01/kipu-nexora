@@ -1,46 +1,128 @@
 # backend · API de NEXORA AI
 
-Orientador de IA que ayuda a jóvenes de 4.º y 5.º de secundaria a elegir qué estudiar. Expone la API REST que consume `frontend/`.
+Orientador vocacional para estudiantes de 4.º y 5.º de secundaria. Guía al estudiante por el flujo S0–S8 y termina con **al menos 3 carreras comparables**, cada una con su porqué. Expone la API REST que consume `frontend/`.
 
-> **Para construirlo:** sigue [`docs/plan-backend.md`](../docs/plan-backend.md) por fases. Ahí están la estructura de carpetas, los módulos, las pruebas y los criterios de "listo".
+> Cómo se construyó, por fases: [`docs/plan-backend.md`](../docs/plan-backend.md). Decisiones tomadas al implementar que no están en el plan: [`docs/propuestas-implementadas.md`](../docs/propuestas-implementadas.md).
+
+## Cómo correr
+
+| | Windows | Mac o Linux |
+|---|---|---|
+| Levantar la API | `scripts\iniciar-backend.bat` | `scripts/iniciar-backend.sh` |
+| Correr las pruebas | `scripts\probar-backend.bat` | `.venv/bin/python -m pytest -q` (desde `backend/`) |
+
+El script de inicio crea `.venv`, instala `requirements.txt`, copia `.env.example` a `.env` si falta y levanta el servidor. Luego abre **http://localhost:8000/docs**.
+
+Requisito: Python 3.12 (en Windows, marcar "Add python.exe to PATH" al instalarlo).
+
+### Probar la demo (P01–P10)
+1. `GET /api/v1/profiles` devuelve los 10 perfiles ficticios.
+2. En `POST /api/v1/orientation/turn`, manda uno como `current_profile` (sin `id` ni `ciudad`). La respuesta trae `status: "ready"` y 3 recomendaciones.
+3. Para el flujo completo, manda `{}` y responde cada `pregunta` con sus códigos.
 
 ## Stack
 
 | Pieza | Tecnología |
 |---|---|
-| Lenguaje y framework | Python 3.12 + FastAPI + Pydantic v2 |
-| IA | Configurable: reglas (sin IA externa), Gemini u OpenRouter ([ADR 0002](../docs/adr/0002-proveedor-de-ia.md)). Solo extrae y reformula ([ADR 0003](../docs/adr/0003-orientacion-por-estados-llm-acotado.md)). Sin LangGraph ([ADR 0005](../docs/adr/0005-sin-langgraph-en-v1.md)) |
-| Catálogo y preguntas | CSV oficiales y `data/banco-preguntas.yaml`, cargados en memoria y validados al arrancar |
-| Sesiones | Anónimas, en memoria; Supabase opcional |
+| Lenguaje y framework | Python 3.12 + FastAPI + Pydantic v2 (`requirements.txt`, versiones fijas) |
+| IA | Configurable: `reglas` (sin IA externa), Gemini u OpenRouter ([ADR 0002](../docs/adr/0002-proveedor-de-ia.md)). Solo extrae etiquetas y reformula preguntas ([ADR 0003](../docs/adr/0003-orientacion-por-estados-llm-acotado.md)); si falla, responden las reglas. Sin LangGraph ([ADR 0005](../docs/adr/0005-sin-langgraph-en-v1.md)) |
+| Datos | CSV oficiales y YAML en `data/`, cargados en memoria y validados al arrancar |
+| Sesiones | Anónimas, en memoria (se pierden al reiniciar). Supabase es opcional (Fase 6) |
+| Pruebas y estilo | `pytest` y `ruff` (`requirements-dev.txt`) |
 
-Regla del proyecto: **costo cero**. Solo herramientas gratuitas o con crédito educativo.
+Regla del proyecto: **costo cero**.
 
-## Arquitectura: hexagonal pragmática
+## Estructura (hexagonal pragmática, [ADR 0001](../docs/adr/0001-monorepo-y-hexagonal-pragmatica.md))
 
-- `src/domain`: reglas puras (motor, flujo, riesgo, privacidad). No importa FastAPI, SDKs de IA ni acceso a archivos.
-- `src/application`: casos de uso (turno, retomar, perfiles). Depende solo del dominio.
-- `src/adapters`: HTTP de entrada; catálogo, banco, sesiones, eventos e IA de salida.
-- Solo hay puerto donde hay una dependencia real que puede cambiar: catálogo, IA, sesiones y registro de eventos.
+```text
+backend/
+├── data/                       # catálogo, perfiles, banco, sinónimos, riesgo (ver data/README.md)
+├── scripts/
+│   ├── iniciar-backend.bat|.sh # venv + dependencias + .env + servidor
+│   ├── probar-backend.bat      # pytest
+│   ├── validar_banco.py        # valida el banco contra el catálogo
+│   └── exportar_openapi.py     # escribe docs/openapi.json para el frontend
+├── src/
+│   ├── main.py                 # create_app(): arma los adaptadores según la config
+│   ├── config.py               # variables de .env (pydantic-settings)
+│   ├── domain/                 # reglas puras: sin FastAPI, sin red, sin archivos
+│   │   ├── modelos.py          # Carrera, Perfil, Sesion, Banco, EventoAnonimo…
+│   │   ├── economia.py · capacidad.py · gustos.py · viabilidad.py · pesos.py
+│   │   ├── motor.py            # puntaje y selección de las 3 opciones
+│   │   ├── explicaciones.py    # porqués y textos (plantillas, sin IA)
+│   │   ├── flujo.py            # máquina de estados S0–S8
+│   │   ├── retroalimentacion.py · familia.py · demo.py
+│   │   ├── riesgo.py · privacidad.py · codigos.py
+│   │   └── puertos.py          # catálogo, IA, sesiones y eventos
+│   ├── application/
+│   │   ├── servicio_orientacion.py  # turno, retomar y perfiles
+│   │   └── errores.py
+│   └── adapters/
+│       ├── inbound/http/       # esquemas (contrato), rutas, mapeo, errores, límites
+│       └── outbound/           # catálogo CSV, banco YAML, sesiones, eventos JSONL, IA
+├── tests/                      # pytest, siempre con LLM_PROVIDER=reglas (sin red)
+└── var/                        # registro anónimo de eventos (no se sube)
+```
 
-Árbol completo en [`plan-backend.md` §3](../docs/plan-backend.md#3-estructura-de-carpetas).
+## Configuración (`.env`)
 
-## Reglas de dominio que no se negocian
+`.env.example` trae todas las variables con valores seguros. Lo más común:
 
-- **Orienta, no decide:** siempre **al menos 3 opciones comparables**, cada una con su porqué. Mezcla técnica y universitaria cuando hay restricción de tiempo o dinero.
-- **Dinero en 3 estados:** privada alcanzable, pública o beca, y sin ruta pública, con la regla de [`logica-orientacion.md` §3.3](../docs/logica-orientacion.md).
-- **Cero alucinaciones:** costos, requisitos y duración salen del catálogo. La IA no toca opciones, recomendaciones ni porqués.
-- **Privacidad:** sesiones anónimas. El texto libre se enmascara antes de la IA y no se guarda.
-- **Auditabilidad:** cada dato lleva `origen_dato`.
+| Variable | Para qué |
+|---|---|
+| `LLM_PROVIDER` | `reglas` (por defecto, sin internet), `gemini` u `openrouter` |
+| `GEMINI_API_KEY` + `GEMINI_MODEL` | Obligatorias con `gemini` |
+| `OPENROUTER_API_KEY` + `OPENROUTER_MODEL` | Obligatorias con `openrouter` |
+| `IA_TIMEOUT_SEGUNDOS`, `IA_REFORMULAR` | Tiempo máximo por llamada y si se reformulan las preguntas |
+| `SESION_TTL_MINUTOS`, `CODIGO_RETORNO_DIAS` | Vencimiento de sesiones y códigos de retorno |
+| `LIMITE_*_POR_MINUTO` | Límites de turnos, sesiones nuevas y retomas |
+| `FRONTEND_ORIGIN` | Orígenes permitidos por CORS (separados por coma) |
+
+Si falta una clave o un modelo del proveedor elegido, o si un archivo de `data/` tiene errores, **la app no arranca** y el mensaje dice qué falla. Las claves viven solo en `.env`, que no se sube al repo.
 
 ## Contrato de API
 
-v0.2 en [`docs/api-contract.md`](../docs/api-contract.md): `GET /health`, `GET /profiles`, `POST /orientation/turn` y `POST /orientation/resume`. La fuente de verdad son los modelos Pydantic y `/openapi.json`.
+v0.2 en [`docs/api-contract.md`](../docs/api-contract.md): `GET /health`, `GET /profiles`, `POST /orientation/turn` y `POST /orientation/resume`. La fuente de verdad son los modelos Pydantic (`adapters/inbound/http/esquemas.py`) y `/openapi.json`.
 
-## Cómo correr
+El frontend genera sus tipos sin levantar el servidor:
 
-Cuando exista el código (Fase 0 del plan):
+```bash
+# desde backend/, con el entorno activo
+python scripts/exportar_openapi.py          # escribe ../docs/openapi.json
+# desde frontend/
+npx openapi-typescript ../docs/openapi.json -o src/shared/api/tipos.ts
+```
 
-- Windows: `scripts\iniciar-backend.bat`
-- Mac o Linux: `scripts/iniciar-backend.sh`
+Si cambias un esquema, vuelve a exportar: la prueba `test_docs_openapi_json_esta_al_dia` falla si `docs/openapi.json` quedó viejo.
 
-Luego abre http://localhost:8000/docs. Pruebas: `scripts\probar-backend.bat`.
+## Reglas de dominio que no se negocian
+
+- **Orienta, no decide:** siempre al menos 3 opciones comparables, cada una con su porqué. Mezcla técnica y universitaria cuando hay restricción de tiempo o dinero.
+- **Dinero en 3 estados:** privada alcanzable, pública o beca, y sin ruta pública ([`logica-orientacion.md` §3.3](../docs/logica-orientacion.md)).
+- **Cero alucinaciones:** costos, requisitos y duración salen del catálogo. La IA no toca opciones, recomendaciones ni porqués.
+- **Auditabilidad:** cada carrera lleva `origen_dato`.
+
+## Privacidad (Zero-PII): revisión de la Fase 5
+
+| Qué | Cómo se cumple |
+|---|---|
+| Sesiones anónimas | Id aleatorio (UUID v4); no se piden nombres, DNI, colegio ni contacto |
+| El texto libre no se guarda | `message` se enmascara (DNI, celulares y correos) antes de la IA y se descarta después de extraer etiquetas. No va a la sesión, a los eventos ni a los logs |
+| Modelos guardados sin texto libre | `test_zero_pii.py` revisa cada campo de texto de `Sesion`, `Perfil` y `EventoAnonimo`: todos son códigos, ids o plantillas. Un campo nuevo sin revisar hace fallar la prueba |
+| Registro anónimo | `var/eventos.jsonl`: solo códigos, estado, ruta y latencia; nada del protocolo de riesgo |
+| Sin IP | Uvicorn corre con `--no-access-log`; los límites guardan la IP solo en memoria durante 1 minuto |
+| Errores | Nunca devuelven trazas ni el valor enviado; un error inesperado responde 500 con un mensaje genérico |
+| Claves | Solo en `.env`; el frontend nunca las recibe |
+
+## Pruebas
+
+| Archivo | Qué verifica |
+|---|---|
+| `test_reglas.py` | Fórmulas por tabla, motor con P01–P10, textos y máscara |
+| `test_catalogo.py` · `test_banco.py` | Carga y validación de arranque de los datos |
+| `test_recorridos.py` | Las 5 rutas llegan a S8; reglas, S6, riesgo y familia (dominio) |
+| `test_flujos.py` | Los 5 flujos de punta a punta por la API |
+| `test_rubrica_perfiles.py` | La rúbrica pública con los 10 perfiles |
+| `test_contrato.py` | Rutas, errores (404, 409, 413, 422, 429), CORS y registro |
+| `test_riesgo.py` · `test_ia.py` | Protocolo de riesgo, respaldo de la IA sin red y guardas |
+| `test_zero_pii.py` | Revisión Zero-PII y `docs/openapi.json` al día |
