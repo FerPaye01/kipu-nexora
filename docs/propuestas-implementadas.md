@@ -106,3 +106,17 @@ Si entran varias carreras a la vez, se dice "Entran {a} y {b}." sin la razón co
 | 5.2 | El exportador siempre usa `LLM_PROVIDER=reglas` y no lee `.env`: el contrato no depende de las claves de nadie | Interpretación | `scripts/exportar_openapi.py` |
 | 5.3 | La revisión Zero-PII quedó como prueba: cada campo de texto de `Sesion`, `Perfil` y `EventoAnonimo` está en una lista revisada con su motivo, y otra prueba confirma que el texto del estudiante no llega a los logs | Interpretación | `tests/test_zero_pii.py` |
 | 5.4 | Se comprobó que `npx openapi-typescript@7.4.4 ../docs/openapi.json` genera los tipos (502 líneas) | Verificado (01-12) | — |
+
+## Fase 6 · Opcional (Supabase y reporte)
+
+| # | Qué | Marca | Dónde |
+|---|---|---|---|
+| 6.1 | **Reporte con 3 tablas:** por pregunta (sesiones, % que saltó, % lento >60 s), por opción elegida y dónde abandonan (último evento antes de irse, sin llegar a S8). Celdas con menos de 5 sesiones → `<5`; sus porcentajes no se muestran | Aprobada (01-12) | `scripts/reporte_agregado.py` |
+| 6.2 | **Con `SESIONES_BACKEND=supabase`, los eventos también van a Supabase** (tabla `eventos` de §6.7), porque en un servicio gratuito el disco suele borrarse. Sin Supabase siguen en `var/eventos.jsonl` | Aprobada (01-12) | `adapters/outbound/eventos_supabase.py`, `main.py` |
+| 6.3 | Supabase se usa por su API REST (PostgREST) con `httpx`, sin SDK nuevo | Interpretación | `adapters/outbound/sesiones_supabase.py` |
+| 6.4 | La clave va en la cabecera `apikey`; además en `Authorization: Bearer` solo si es un JWT (claves antiguas). Las claves secretas nuevas (`sb_secret_…`) van solo en `apikey` | Interpretación (a confirmar con una base real) | `adapters/outbound/sesiones_supabase.py` |
+| 6.5 | Las sesiones vencidas no se devuelven y se borran de la tabla como máximo una vez por hora (privacidad: no se acumulan) | Interpretación | `adapters/outbound/sesiones_supabase.py` |
+| 6.6 | Si guardar un evento en Supabase falla, el turno sigue (el evento se pierde y queda un aviso en el log, sin datos del evento) | Interpretación | `adapters/outbound/eventos_supabase.py` |
+| 6.7 | El SQL de §6.7 quedó en `scripts/supabase-esquema.sql`, tal cual el plan | Interpretación | `scripts/supabase-esquema.sql` |
+
+**No probado contra una base real:** las pruebas usan un Supabase falso en memoria. Con un proyecto de Supabase real hay que ejecutar el SQL y hacer un recorrido hasta el código de retorno, reiniciar y retomarlo.

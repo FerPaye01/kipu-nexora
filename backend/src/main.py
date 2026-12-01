@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
+import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -20,12 +21,14 @@ from adapters.inbound.http.rutas import VERSION_CONTRATO, Dependencias, router
 from adapters.outbound.banco_yaml import cargar_banco
 from adapters.outbound.catalogo_csv import CatalogoCSV, cargar_riesgo, cargar_sinonimos
 from adapters.outbound.eventos_jsonl import EventosJSONL
+from adapters.outbound.eventos_supabase import EventosSupabase
 from adapters.outbound.ia_reglas import IAReglas
 from adapters.outbound.sesiones_memoria import SesionesMemoria
+from adapters.outbound.sesiones_supabase import SesionesSupabase
 from application.servicio_orientacion import ServicioOrientacion
 from config import Settings
 from domain.flujo import Contexto
-from domain.puertos import AgenteIAPort
+from domain.puertos import AgenteIAPort, RegistroEventosPort, SesionesPort
 from domain.riesgo import ListasRiesgo
 
 
@@ -64,8 +67,39 @@ def crear_ia(
     )
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def crear_almacenes(
+    settings: Settings, cliente_http: httpx.AsyncClient | None = None
+) -> tuple[SesionesPort, RegistroEventosPort]:
+    """Sesiones y eventos según SESIONES_BACKEND. Con Supabase van ambos allá."""
+    if settings.sesiones_backend == "supabase":
+        assert settings.supabase_url and settings.supabase_secret_key
+        url, clave = (
+            settings.supabase_url,
+            settings.supabase_secret_key.get_secret_value(),
+        )
+        cliente = cliente_http or httpx.AsyncClient(timeout=10)
+        return (
+            SesionesSupabase(
+                url,
+                clave,
+                settings.sesion_ttl_minutos,
+                settings.codigo_retorno_dias,
+                cliente=cliente,
+            ),
+            EventosSupabase(url, clave, cliente=cliente),
+        )
+    return (
+        SesionesMemoria(settings.sesion_ttl_minutos, settings.codigo_retorno_dias),
+        EventosJSONL(settings.eventos_path),
+    )
+
+
+def create_app(
+    settings: Settings | None = None, cliente_http: httpx.AsyncClient | None = None
+) -> FastAPI:
+    """`cliente_http` permite probar Supabase sin red (se inyecta un transporte falso)."""
     settings = settings or Settings()
+    sesiones, eventos = crear_almacenes(settings, cliente_http)
 
     catalogo = CatalogoCSV(
         settings.catalog_path, settings.profiles_path, settings.extended_catalog_path
@@ -83,10 +117,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     servicio = ServicioOrientacion(
         ctx=ctx,
         perfiles_demo=catalogo.perfiles_demo(),
-        sesiones=SesionesMemoria(
-            settings.sesion_ttl_minutos, settings.codigo_retorno_dias
-        ),
-        eventos=EventosJSONL(settings.eventos_path),
+        sesiones=sesiones,
+        eventos=eventos,
         ia=crear_ia(settings, ctx, sinonimos, listas_riesgo),
         listas_riesgo=listas_riesgo,
         codigo_dias=settings.codigo_retorno_dias,

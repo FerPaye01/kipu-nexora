@@ -27,7 +27,7 @@ Requisito: Python 3.12 (en Windows, marcar "Add python.exe to PATH" al instalarl
 | Lenguaje y framework | Python 3.12 + FastAPI + Pydantic v2 (`requirements.txt`, versiones fijas) |
 | IA | Configurable: `reglas` (sin IA externa), Gemini u OpenRouter ([ADR 0002](../docs/adr/0002-proveedor-de-ia.md)). Solo extrae etiquetas y reformula preguntas ([ADR 0003](../docs/adr/0003-orientacion-por-estados-llm-acotado.md)); si falla, responden las reglas. Sin LangGraph ([ADR 0005](../docs/adr/0005-sin-langgraph-en-v1.md)) |
 | Datos | CSV oficiales y YAML en `data/`, cargados en memoria y validados al arrancar |
-| Sesiones | Anónimas, en memoria (se pierden al reiniciar). Supabase es opcional (Fase 6) |
+| Sesiones | Anónimas, en memoria (se pierden al reiniciar) o en Supabase (opcional) |
 | Pruebas y estilo | `pytest` y `ruff` (`requirements-dev.txt`) |
 
 Regla del proyecto: **costo cero**.
@@ -41,7 +41,9 @@ backend/
 │   ├── iniciar-backend.bat|.sh # venv + dependencias + .env + servidor
 │   ├── probar-backend.bat      # pytest
 │   ├── validar_banco.py        # valida el banco contra el catálogo
-│   └── exportar_openapi.py     # escribe docs/openapi.json para el frontend
+│   ├── exportar_openapi.py     # escribe docs/openapi.json para el frontend
+│   ├── reporte_agregado.py     # reporte del registro anónimo (celdas ≥ 5 sesiones)
+│   └── supabase-esquema.sql    # tablas de Supabase (opcional)
 ├── src/
 │   ├── main.py                 # create_app(): arma los adaptadores según la config
 │   ├── config.py               # variables de .env (pydantic-settings)
@@ -59,7 +61,7 @@ backend/
 │   │   └── errores.py
 │   └── adapters/
 │       ├── inbound/http/       # esquemas (contrato), rutas, mapeo, errores, límites
-│       └── outbound/           # catálogo CSV, banco YAML, sesiones, eventos JSONL, IA
+│       └── outbound/           # catálogo CSV, banco YAML, sesiones y eventos (memoria/JSONL o Supabase), IA
 ├── tests/                      # pytest, siempre con LLM_PROVIDER=reglas (sin red)
 └── var/                        # registro anónimo de eventos (no se sube)
 ```
@@ -79,6 +81,23 @@ backend/
 | `FRONTEND_ORIGIN` | Orígenes permitidos por CORS (separados por coma) |
 
 Si falta una clave o un modelo del proveedor elegido, o si un archivo de `data/` tiene errores, **la app no arranca** y el mensaje dice qué falla. Las claves viven solo en `.env`, que no se sube al repo.
+
+## Supabase (opcional) y reporte agregado
+
+Por defecto las sesiones viven en memoria y se pierden al reiniciar. Para que el **código de retorno sobreviva a un reinicio** (por ejemplo, si el backend se publica en un servicio gratuito):
+
+1. En Supabase, SQL Editor: ejecutar `scripts/supabase-esquema.sql` (tablas `sesiones` y `eventos`, con RLS y sin políticas).
+2. En `.env`: `SESIONES_BACKEND=supabase`, `SUPABASE_URL` y `SUPABASE_SECRET_KEY` (la clave secreta; nunca en el frontend).
+
+Con Supabase, las sesiones **y** los eventos anónimos van allá; sin Supabase, los eventos van a `var/eventos.jsonl`. Se usa la API REST de Supabase con `httpx`, sin dependencias extra.
+
+Reporte agregado (qué preguntas se saltan, qué se elige y dónde abandonan). Toda celda con menos de 5 sesiones se muestra `<5`:
+
+```bash
+python scripts/reporte_agregado.py                # desde var/eventos.jsonl
+python scripts/reporte_agregado.py --supabase     # desde la tabla eventos
+python scripts/reporte_agregado.py -o reporte.md  # a un archivo
+```
 
 ## Contrato de API
 
@@ -126,3 +145,4 @@ Si cambias un esquema, vuelve a exportar: la prueba `test_docs_openapi_json_esta
 | `test_contrato.py` | Rutas, errores (404, 409, 413, 422, 429), CORS y registro |
 | `test_riesgo.py` · `test_ia.py` | Protocolo de riesgo, respaldo de la IA sin red y guardas |
 | `test_zero_pii.py` | Revisión Zero-PII y `docs/openapi.json` al día |
+| `test_supabase.py` · `test_reporte.py` | El código de retorno sobrevive a un reinicio (Supabase falso, sin red) y el reporte oculta celdas con menos de 5 sesiones |
