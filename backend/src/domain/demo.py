@@ -7,10 +7,10 @@ subcadena en texto normalizado (minúsculas, sin tildes).
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
 from domain.catalogo import normalizar
-from domain.modelos import Ambicion, Perfil, PerfilDemo
+from domain.modelos import Ambicion, Nota, Perfil, PerfilDemo
 
 PALABRAS_AMBICION: tuple[tuple[Ambicion, tuple[str, ...]], ...] = (
     ("trabajar_pronto", ("corta", "pronto", "rapido", "tecnic")),
@@ -44,14 +44,37 @@ def preocupaciones_desde_texto(preocupacion: str) -> set[str]:
     }
 
 
-def perfil_desde_demo(demo: PerfilDemo, etiquetas: Iterable[str]) -> Perfil:
-    """Notas y presupuesto exactos del perfil; ambición y preocupaciones por palabras."""
+def perfil_desde_datos(
+    etiquetas: Iterable[str],
+    notas: Mapping[str, Nota],
+    presupuesto_soles: int | None,
+    preferencia: str,
+    preocupacion: str,
+    edad: int | None = None,
+    grado: str | None = None,
+) -> Perfil:
+    """Notas y presupuesto exactos; ambición y preocupaciones por palabras.
+
+    Sirve para `current_profile` del contrato, que no trae `id` ni `ciudad`.
+    """
     return Perfil(
         etiquetas=set(etiquetas),
-        notas=dict(demo.notas),
-        presupuesto_soles=demo.presupuesto_mensual_soles,
-        ambicion=ambicion_desde_preferencia(demo.preferencia),
-        preocupaciones=preocupaciones_desde_texto(demo.preocupacion),
-        edad=demo.edad,
-        grado=demo.grado,
+        notas=dict(notas),
+        presupuesto_soles=presupuesto_soles,
+        ambicion=ambicion_desde_preferencia(preferencia),
+        preocupaciones=preocupaciones_desde_texto(preocupacion),
+        edad=edad,
+        grado=grado,
+    )
+
+
+def perfil_desde_demo(demo: PerfilDemo, etiquetas: Iterable[str]) -> Perfil:
+    return perfil_desde_datos(
+        etiquetas,
+        demo.notas,
+        demo.presupuesto_mensual_soles,
+        demo.preferencia,
+        demo.preocupacion,
+        demo.edad,
+        demo.grado,
     )

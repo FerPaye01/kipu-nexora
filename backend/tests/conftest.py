@@ -25,8 +25,13 @@ DATOS = BACKEND_DIR / "data"
 
 
 @pytest.fixture
-def settings() -> Settings:
-    return Settings(_env_file=None, llm_provider="reglas", sesiones_backend="memoria")
+def settings(tmp_path) -> Settings:
+    return Settings(
+        _env_file=None,
+        llm_provider="reglas",
+        sesiones_backend="memoria",
+        eventos_path=tmp_path / "eventos.jsonl",
+    )
 
 
 @pytest.fixture

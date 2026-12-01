@@ -220,3 +220,25 @@ class Sesion:
     pregunta_enviada_en: datetime | None = None
     creada_en: datetime | None = None
     actualizada_en: datetime | None = None
+
+
+TipoEvento = Literal[
+    "respuesta", "salto", "texto", "feedback", "recomendacion", "perfil_demo"
+]
+Latencia = Literal["<5s", "5-15s", "15-60s", ">60s"]
+
+
+@dataclass(frozen=True, slots=True)
+class EventoAnonimo:
+    """Registro anónimo (plan §5.1). Sin texto, IP ni datos del navegador."""
+
+    session_id: UUID
+    momento: datetime  # UTC, truncado al minuto
+    version_banco: str
+    estado: str
+    pregunta_id: str
+    tipo: TipoEvento
+    codigos: tuple[str, ...] = ()
+    latencia: Latencia | None = None
+    ruta: str | None = None
+    num_etiquetas: int | None = None  # solo para `texto`

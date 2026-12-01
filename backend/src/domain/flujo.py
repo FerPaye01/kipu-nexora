@@ -511,19 +511,38 @@ def _recomendar(sesion: Sesion, ctx: Contexto, resultado: Resultado) -> None:
     )
     sesion.recomendaciones = [c.id for c in eleccion]
     sesion.cola = [ctx.banco.rutas.feedback]
+    resultado.mensaje = explicaciones.mensaje_recomendacion(
+        ctx.banco.avisos.primer_paso if es_primer_paso(sesion, ctx) else None
+    )
+    resultado.recomendo = True
 
+
+def completitud(sesion: Sesion, ctx: Contexto) -> int:
+    return motor.completitud(sesion.perfil, dilemas_completos(sesion, ctx))
+
+
+def es_primer_paso(sesion: Sesion, ctx: Contexto) -> bool:
+    """§3.7 paso 6, con la G de la mejor opción por puntaje."""
+    perfil = sesion.perfil
     ordenadas = motor.ordenar(
-        motor.candidatas(ctx.carreras, perfil, sesion.excluidas), perfil, pesos
+        motor.candidatas(ctx.carreras, perfil, sesion.excluidas),
+        perfil,
+        pesos_estudiante(sesion),
     )
     afinidad_mejor = (
         afinidad(ordenadas[0], perfil.etiquetas, perfil.areas) if ordenadas else 0.0
     )
-    completitud = motor.completitud(perfil, dilemas_completos(sesion, ctx))
-    primer_paso = motor.es_primer_paso(afinidad_mejor, sesion.ruta, completitud)
-    resultado.mensaje = explicaciones.mensaje_recomendacion(
-        ctx.banco.avisos.primer_paso if primer_paso else None
-    )
-    resultado.recomendo = True
+    return motor.es_primer_paso(afinidad_mejor, sesion.ruta, completitud(sesion, ctx))
+
+
+def recomendar_demo(sesion: Sesion, ctx: Contexto) -> Resultado:
+    """Perfil de demo cargado: pesos iniciales (sin dilemas) y salto a S5 (plan §7.1)."""
+    resultado = Resultado()
+    sesion.puntos = None
+    sesion.pausa = None
+    _recomendar(sesion, ctx, resultado)
+    sesion.estado_actual = "S5"
+    return resultado
 
 
 def _recomendar_familia(sesion: Sesion, ctx: Contexto) -> None:

@@ -65,3 +65,20 @@ Si algo de aquí no les convence, se cambia en el archivo indicado y se actualiz
 | Quiero saber más | "{nombre} dura {d} años. Requisitos: {requisitos}. Salidas laborales: {salidas}." |
 
 Si entran varias carreras a la vez, se dice "Entran {a} y {b}." sin la razón corta.
+
+## Fase 3 · API y sesiones
+
+| # | Qué | Marca | Dónde |
+|---|---|---|---|
+| 3.1 | **`agent_message` en un turno normal repite el texto de la pregunta** (así un frontend v0.1, que no lee `pregunta`, sigue mostrando qué se pregunta). Al cerrar en S8: "Listo. Tus opciones quedan aquí para que las revises cuando quieras." Si se emite un código, se suma el aviso `codigo_retorno` del banco | Aprobada (01-12) | `application/servicio_orientacion.py` |
+| 3.2 | **Solo "dinero" en S2:** se deja el orden del banco. La ruta queda en `directa` (por defecto), así que primero va "¿Qué carrera tienes en mente?" (se puede saltar) y después el presupuesto. La prueba 3 de §12 del plan se ajustó a eso | Aprobada (01-12) | `tests/test_flujos.py` |
+| 3.3 | Orden con `message`: si el riesgo es explícito, se pausa y no se procesa nada más; si no, el texto responde la pregunta (o suma etiquetas) y, si es ambiguo, después se pone `R_presion` adelante | Interpretación | `application/servicio_orientacion.py` |
+| 3.4 | Un turno puede traer `message`, `respuesta` y `current_profile` a la vez (v0.1 mandaba `message` con `current_profile`); se procesan en ese orden | Interpretación | `application/servicio_orientacion.py` |
+| 3.5 | `updated_profile`: `preferencia` y `preocupacion` usan las etiquetas de `S3_ambicion` y `S3_preocupacion` del banco; `intereses`, los textos del catálogo (orden alfabético, máximo 10). Todos los campos del `Perfil` son opcionales, porque la respuesta solo trae lo que se sabe | Interpretación | `adapters/inbound/http/mapeo.py`, `esquemas.py` |
+| 3.6 | Errores: textos de `mensaje` propios; el conflicto de versión responde 409 `pregunta_desfasada` con `detalle.pregunta_pendiente`; códigos extra `cuerpo_muy_grande` (413), `ruta_no_encontrada` (404) y `metodo_no_permitido` (405). Los 422 listan campo y motivo, nunca el valor enviado | Interpretación | `adapters/inbound/http/errores.py` |
+| 3.7 | Eventos: las notas se guardan como `curso=nota`; en `feedback` se suma el `career_id` a los códigos; hay un evento `recomendacion` cada vez que cambian las opciones mostradas; se registran después de guardar la sesión; nada si hubo aviso de riesgo ni en preguntas `R_` | Interpretación | `application/servicio_orientacion.py` |
+| 3.8 | Límites: un turno sin `session_id` cuenta como sesión nueva (por IP); con `session_id`, como turno de esa sesión. El 413 se revisa por la cabecera y también al leer el cuerpo | Interpretación | `adapters/inbound/http/rutas.py`, `limites.py` |
+| 3.9 | Si un código de retorno nuevo coincide con el de otra sesión, se genera otro | Interpretación | `application/servicio_orientacion.py` |
+| 3.10 | El aviso de primer paso también va en `alerta_o_consejo` de cada recomendación cuando aplica | Interpretación | `adapters/inbound/http/mapeo.py` |
+
+**Idea pendiente para el equipo:** el presupuesto lo sabe mejor la familia que un adolescente. Hoy se pregunta al estudiante como estimado (§3.3); se podría mover o repetir en el modo familia. Es un cambio de diseño, no se hizo.
