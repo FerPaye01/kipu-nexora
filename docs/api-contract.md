@@ -119,6 +119,7 @@ Cursos oficiales (los 7 del catálogo): Matemática, Comunicación, Ciencia y Te
 
 - `status = questioning` ⇒ `pregunta` no es `null` y `recommendations` está vacía.
 - `status = ready` ⇒ `recommendations` trae **al menos 3** carreras del catálogo, cada una con `origen_dato`, `por_que_encaja_estudiante` y `estado_economico`.
+- Una pregunta `feedback` (`S6_feedback`) solo llega con `status = ready`, junto con las recomendaciones a las que se refiere. Desde S5, `ready` puede traer pregunta (S6, S7 u S8) o `null` al cerrar.
 - Si llega un `aviso` de riesgo, la orientación se pausa y `pregunta` ofrece seguir o "No quiero hablar de esto".
 
 #### `Pregunta`
@@ -129,7 +130,7 @@ Cursos oficiales (los 7 del catálogo): Matemática, Comunicación, Ciencia y Te
 | `tipo` | ver "Tipos de pregunta" | |
 | `texto` | texto | Lo que se muestra |
 | `ayuda` | texto o `null` | Pista corta, por ejemplo "Puedes elegir hasta 2" |
-| `opciones` | lista de `Opcion` | `codigo`, `etiqueta` y `descripcion` opcional |
+| `opciones` | lista de `Opcion` | `codigo`, `etiqueta`, `descripcion` (opcional) y `requiere_carrera` (booleano: `true` si la opción necesita `career_id`; solo pasa en `feedback`, salvo en "Listo, sigamos") |
 | `min_selecciones` | entero | ≥ 0 |
 | `max_selecciones` | entero | ≥ `min_selecciones` |
 | `permite_saltar` | booleano | Si se puede omitir (se envía `codigos: []`) |
@@ -234,10 +235,10 @@ Response:
     "texto": "¿Qué es lo que más te complica ahora?",
     "ayuda": "Puedes elegir hasta 2.",
     "opciones": [
-      { "codigo": "no_se_que_me_gusta", "etiqueta": "No sé qué me gusta", "descripcion": null },
-      { "codigo": "no_conozco_carreras", "etiqueta": "No conozco bien las carreras", "descripcion": null },
-      { "codigo": "familia_otra_cosa", "etiqueta": "Mi familia quiere otra cosa", "descripcion": null },
-      { "codigo": "dinero", "etiqueta": "No sé si me alcanza el dinero", "descripcion": null }
+      { "codigo": "no_se_que_me_gusta", "etiqueta": "No sé qué me gusta", "descripcion": null, "requiere_carrera": false },
+      { "codigo": "no_conozco_carreras", "etiqueta": "No conozco bien las carreras", "descripcion": null, "requiere_carrera": false },
+      { "codigo": "familia_otra_cosa", "etiqueta": "Mi familia quiere otra cosa", "descripcion": null, "requiere_carrera": false },
+      { "codigo": "dinero", "etiqueta": "No sé si me alcanza el dinero", "descripcion": null, "requiere_carrera": false }
     ],
     "min_selecciones": 1,
     "max_selecciones": 2,
@@ -294,4 +295,4 @@ Igual que v0.1, con los campos nuevos (se muestra 1 de las ≥ 3 recomendaciones
 }
 ```
 
-En S5 la pregunta de retroalimentación (`feedback`) puede llegar junto con las recomendaciones; en ese caso `pregunta` no es `null`.
+En S5 y S6, la pregunta de retroalimentación (`feedback`) llega junto con las recomendaciones, con `status = ready`. Sus opciones traen `requiere_carrera: true`, salvo "Listo, sigamos".
