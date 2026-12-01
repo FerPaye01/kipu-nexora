@@ -14,9 +14,11 @@ os.environ["SESIONES_BACKEND"] = "memoria"
 import pytest
 from fastapi.testclient import TestClient
 
+from adapters.outbound.banco_yaml import cargar_banco
 from adapters.outbound.catalogo_csv import CatalogoCSV, cargar_sinonimos
 from config import BACKEND_DIR, Settings
-from domain.modelos import Carrera
+from domain.flujo import Contexto
+from domain.modelos import Banco, Carrera
 from main import create_app
 
 DATOS = BACKEND_DIR / "data"
@@ -53,3 +55,18 @@ def vocabulario(catalogo: CatalogoCSV) -> dict[str, str]:
 @pytest.fixture(scope="session")
 def sinonimos(vocabulario: dict[str, str]) -> dict[str, tuple[str, ...]]:
     return cargar_sinonimos(DATOS / "sinonimos-gustos.yaml", vocabulario)
+
+
+@pytest.fixture(scope="session")
+def banco(catalogo: CatalogoCSV) -> Banco:
+    return cargar_banco(DATOS / "banco-preguntas.yaml", catalogo)
+
+
+@pytest.fixture(scope="session")
+def ctx(catalogo: CatalogoCSV, banco: Banco) -> Contexto:
+    return Contexto(
+        banco=banco,
+        carreras=tuple(catalogo.carreras()),
+        vocabulario=catalogo.vocabulario(),
+        cursos=catalogo.cursos(),
+    )

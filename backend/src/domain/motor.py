@@ -99,6 +99,13 @@ def seleccionar(
     las que haya: quien llama decide (por ejemplo, S6 deshace la restricción).
     """
     ordenadas = ordenar(candidatas(carreras, perfil, excluidas), perfil, pesos)
+    return elegir(ordenadas, perfil, fijadas)
+
+
+def elegir(
+    ordenadas: Sequence[Carrera], perfil: Perfil, fijadas: Sequence[str] = ()
+) -> list[Carrera]:
+    """Pasos 3 y 4 sobre una lista ya ordenada (la usan el estudiante y la familia)."""
     por_id = {carrera.id: carrera for carrera in ordenadas}
 
     # Paso 3: la hipótesis confirmada y las fijadas con "Me interesa" entran primero.

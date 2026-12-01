@@ -5,6 +5,7 @@
 ## Leer primero
 - `docs/plan-backend.md`: **para construir el backend**, por fases y con criterios de "listo".
 - `docs/notas-de-decision.md`: resumen corto de lo acordado.
+- `docs/propuestas-implementadas.md`: decisiones tomadas al implementar que no están en el plan.
 - `backend/data/banco-preguntas.yaml`: banco de preguntas v1 y planes de ruta.
 - `docs/logica-orientacion.md`: flujo (estados S0–S8), banco de preguntas, protocolo de riesgo.
 - `docs/cruce-evidencia-diseno.md`: qué evidencia respalda cada parte.

@@ -7,7 +7,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Literal
+from datetime import datetime
+from typing import Any, Literal
+from uuid import UUID, uuid4
 
 Nota = Literal["AD", "A", "B", "C"]
 Ambicion = Literal["trabajar_pronto", "formarme_mas", "no_se"]
@@ -80,3 +82,141 @@ class Extraccion:
     etiquetas: tuple[str, ...] = ()
     carrera_id: str | None = None
     riesgo: NivelRiesgo = "ninguno"
+
+
+# ---------- Banco de preguntas (banco-preguntas.yaml, plan §6.3) ----------
+
+TIPOS_PREGUNTA = frozenset(
+    {
+        "opcion_unica",
+        "opcion_multiple",
+        "escala_5",
+        "rango_presupuesto",
+        "notas_cursos",
+        "dilema",
+        "texto_corto",
+        "feedback",
+        "swipe",
+    }
+)
+RUTAS = frozenset({"exploracion", "informacion", "directa", "conflicto", "corta"})
+
+
+@dataclass(frozen=True, slots=True)
+class Opcion:
+    codigo: str
+    etiqueta: str
+    descripcion: str | None = None
+    efectos: Mapping[str, Any] = field(default_factory=dict)
+    requiere_carrera: bool = True  # solo cuenta en preguntas `feedback`
+
+
+@dataclass(frozen=True, slots=True)
+class Pregunta:
+    id: str
+    estado: str
+    tipo: str
+    texto: str
+    opciones: tuple[Opcion, ...] = ()
+    ayuda: str | None = None
+    min_selecciones: int = 1
+    max_selecciones: int = 1
+    permite_saltar: bool = False
+    permite_texto: bool = False
+    alimenta: str | None = None
+    criterios: Mapping[str, str] = field(default_factory=dict)  # solo en `dilema`
+    marcadores: tuple[str, ...] = ()
+    efectos_si_salta: Mapping[str, Any] = field(default_factory=dict)
+
+    def opcion(self, codigo: str) -> Opcion | None:
+        return next((o for o in self.opciones if o.codigo == codigo), None)
+
+
+@dataclass(frozen=True, slots=True)
+class Regla:
+    condicion: str
+    accion: str
+    pregunta: str
+    ancla: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Rutas:
+    inicio: tuple[str, ...]
+    prioridad: tuple[str, ...]
+    por_defecto: str
+    planes: Mapping[str, tuple[str, ...]]
+    reglas: tuple[Regla, ...]
+    dilemas: tuple[str, ...]
+    rutas_sin_dilemas: frozenset[str]
+    feedback: str
+    medicion_final: tuple[str, ...]
+    compartir: str
+    dilemas_familia: tuple[str, ...]
+    cierre: str
+
+
+@dataclass(frozen=True, slots=True)
+class LineaAyuda:
+    nombre: str
+    descripcion: str
+
+
+@dataclass(frozen=True, slots=True)
+class Avisos:
+    riesgo_texto: str
+    riesgo_lineas: tuple[LineaAyuda, ...]
+    sede: str
+    primer_paso: str
+    codigo_retorno: str  # con {codigo} y {dias}
+
+
+@dataclass(frozen=True, slots=True)
+class Banco:
+    version: str
+    preguntas: Mapping[str, Pregunta]
+    rutas: Rutas
+    avisos: Avisos
+
+
+# ---------- Turnos y sesión (plan §5.1 y §5.3) ----------
+
+
+@dataclass(frozen=True, slots=True)
+class Respuesta:
+    """Respuesta del estudiante a la pregunta pendiente. Solo códigos, nunca texto libre."""
+
+    pregunta_id: str
+    codigos: tuple[str, ...] = ()
+    valor: Mapping[str, str] | None = None  # solo en `notas_cursos`
+    career_id: str | None = None  # solo en `feedback`
+
+
+@dataclass(slots=True)
+class Sesion:
+    id: UUID = field(default_factory=uuid4)
+    version: int = 0
+    modo: str | None = None  # solo | familia_vivo | familia_diferida
+    cola: list[str] = field(default_factory=list)  # la primera es la pregunta actual
+    ruta: str | None = None
+    banderas: set[str] = field(default_factory=set)
+    reglas_aplicadas: set[int] = field(default_factory=set)  # índice en rutas.reglas
+    respondidas: list[str] = field(default_factory=list)
+    perfil: Perfil = field(default_factory=Perfil)
+    puntos: dict[Criterio, int] | None = None
+    puntos_familia: dict[Criterio, int] | None = None
+    excluidas: set[str] = field(default_factory=set)
+    fijadas: list[str] = field(default_factory=list)
+    recomendaciones: list[str] = field(default_factory=list)
+    nota_familia: str | None = None
+    familia: str | None = None  # respuesta de S7_compartir
+    cierre: str | None = None  # respuesta de S8_siguiente_paso
+    medicion: dict[str, int] = field(default_factory=dict)
+    pausa: list[str] | None = None
+    riesgo_preguntado: bool = False
+    codigo_retorno: str | None = None
+    vence_en: datetime | None = None
+    estado_actual: str = "S0"
+    pregunta_enviada_en: datetime | None = None
+    creada_en: datetime | None = None
+    actualizada_en: datetime | None = None

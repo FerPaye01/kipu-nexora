@@ -21,6 +21,7 @@ from domain.modelos import Carrera, EstadoEconomico, Perfil
 from domain.viabilidad import ajuste_tiempo
 
 MAX_POR_QUE = 300
+MAX_FRASES_POR_QUE = 3
 MAX_ETIQUETAS_POR_QUE = 3
 # Si no aplica ninguna de las 3 frases (decidido el 29-11).
 POR_QUE_SIN_MOTIVO = "Es una opción para explorar: todavía sé poco de lo que te gusta."
@@ -65,12 +66,17 @@ def _duracion_calza(carrera: Carrera, perfil: Perfil) -> bool:
 def por_que_encaja_estudiante(
     carrera: Carrera, perfil: Perfil, vocabulario: Mapping[str, str]
 ) -> str:
-    """Hasta 3 frases, ≤ 300 caracteres. Nunca vacío: el contrato exige un porqué."""
+    """Hasta 3 frases, ≤ 300 caracteres. Nunca vacío: el contrato exige un porqué.
+
+    Orden: gustos, área elegida (aprobado el 01-12), nota y duración.
+    """
     frases: list[str] = []
     comunes = etiquetas_en_comun(carrera, perfil.etiquetas)
     if comunes:
         textos = [vocabulario.get(e, e) for e in comunes[:MAX_ETIQUETAS_POR_QUE]]
         frases.append(f"Coincide con lo que te gusta: {unir(textos)}.")
+    if carrera.area in perfil.areas:
+        frases.append(f"Es del área que elegiste: {carrera.area}.")
     mejor = mejor_curso(carrera, perfil.notas)
     if mejor is not None:
         curso, nota = mejor
@@ -82,7 +88,7 @@ def por_que_encaja_estudiante(
         frases.append(f"Dura {carrera.duracion_anios} años, como prefieres.")
 
     texto = ""
-    for frase in frases:
+    for frase in frases[:MAX_FRASES_POR_QUE]:
         candidato = f"{texto} {frase}".strip()
         if len(candidato) > MAX_POR_QUE:
             break
@@ -160,6 +166,56 @@ def mensaje_recomendacion(aviso_primer_paso: str | None = None) -> str:
     return MENSAJE_RECOMENDACION
 
 
-def cambio_retroalimentacion(quitada: str, motivo: str, nueva: str, razon: str) -> str:
-    """Texto del cambio en S6. Los motivos y razones los arma la Fase 2."""
-    return f"Quité {quitada} porque dijiste que {motivo}. Entra {nueva}, {razon}."
+# ---------- Marcadores de preguntas (plan §5.3) ----------
+
+# Del requisito más exigente al menos exigente (requisito normalizado → frase).
+EXIGENCIAS: tuple[tuple[str, str], ...] = (
+    ("examen de admision muy competitivo", "su examen de admisión es muy competitivo"),
+    ("examen de admision y de aptitud", "pide examen de admisión y de aptitud"),
+    ("examen medico para practicas", "pide examen médico para las prácticas"),
+    ("costo de instrumental", "tiene costo de instrumental"),
+    ("costo de insumos y uniforme", "tiene costos de insumos y uniforme"),
+    (
+        "algunas instituciones piden prueba de aptitud",
+        "algunas instituciones piden prueba de aptitud",
+    ),
+    ("examen de admision", "pide examen de admisión"),
+    ("evaluacion de ingreso", "pide una evaluación de ingreso"),
+    ("secundaria completa", "pide secundaria completa"),
+)
+
+
+def exigencia(carrera: Carrera) -> str:
+    requisitos = {normalizar(r).strip() for r in carrera.requisitos}
+    for clave, frase in EXIGENCIAS:
+        if clave in requisitos:
+            return frase
+    return EXIGENCIAS[-1][1]
+
+
+def costo_contraparte(carrera: Carrera) -> str:
+    if carrera.pension_min == 0:
+        return (
+            "hay opción pública o con beca y la privada llega a "
+            f"{soles(carrera.pension_max)} al mes"
+        )
+    return (
+        "no tiene opción pública y la privada cuesta desde "
+        f"{soles(carrera.pension_min)} al mes"
+    )
+
+
+def marcadores_contraparte(carrera: Carrera) -> dict[str, str]:
+    """Para S3_contraparte."""
+    return {
+        "carrera_nombre": carrera.nombre,
+        "duracion_anios": str(carrera.duracion_anios),
+        "exigencia": exigencia(carrera),
+        "costo": costo_contraparte(carrera),
+    }
+
+
+def marcadores_coherencia(carrera: Carrera, perfil: Perfil) -> dict[str, str]:
+    """Para S3_coherencia_notas: el primer curso de la carrera con C."""
+    curso = next((c for c in carrera.cursos if perfil.notas.get(c) == "C"), "")
+    return {"carrera_nombre": carrera.nombre, "curso": curso, "nota": "C"}
