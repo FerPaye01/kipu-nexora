@@ -1,0 +1,163 @@
+{
+  "session_id": "00046ce8-b8c6-478d-a6aa-feb272713a3b",
+  "status": "ready",
+  "estado": "S8",
+  "profile_completeness": 100,
+  "updated_profile": {
+    "edad": null,
+    "grado": null,
+    "intereses": [
+      "creatividad",
+      "diseño"
+    ],
+    "fortalezas": [],
+    "notas": {
+      "Matemática": "A",
+      "Comunicación": "A",
+      "Ciencia y Tecnología": "B",
+      "Ciencias Sociales": "A",
+      "Inglés": "B",
+      "Arte y Cultura": "AD",
+      "Educación para el Trabajo": "B"
+    },
+    "presupuesto_mensual_soles": 0,
+    "preferencia": "Empezar a trabajar pronto (unos 3 años de estudio)",
+    "preocupacion": "Demorar mucho en empezar a trabajar"
+  },
+  "agent_message": "¿Qué te gustaría hacer ahora?",
+  "pregunta": {
+    "id": "S8_siguiente_paso",
+    "tipo": "opcion_unica",
+    "texto": "¿Qué te gustaría hacer ahora?",
+    "ayuda": null,
+    "opciones": [
+      {
+        "codigo": "guardar_codigo",
+        "etiqueta": "Guardar un código para volver después",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "mi_carrera",
+        "etiqueta": "Ver más información en Mi Carrera (MTPE)",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "sovio",
+        "etiqueta": "Pedir orientación gratuita en SOVIO (MTPE)",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "tutor",
+        "etiqueta": "Conversarlo con mi tutor o psicólogo del colegio",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "terminar",
+        "etiqueta": "Terminar por hoy",
+        "descripcion": null,
+        "requiere_carrera": false
+      }
+    ],
+    "min_selecciones": 1,
+    "max_selecciones": 1,
+    "permite_saltar": false,
+    "permite_texto": false
+  },
+  "quick_replies": [
+    "Guardar un código para volver después",
+    "Ver más información en Mi Carrera (MTPE)",
+    "Pedir orientación gratuita en SOVIO (MTPE)",
+    "Conversarlo con mi tutor o psicólogo del colegio",
+    "Terminar por hoy"
+  ],
+  "recommendations": [
+    {
+      "career_id": "C35",
+      "nombre": "Gastronomía",
+      "tipo": "Programa técnico",
+      "area": "Servicios",
+      "duracion_anios": 3,
+      "pension_min_soles": 0,
+      "pension_max_soles": 1500,
+      "origen_dato": "oficial_manantial",
+      "estado_economico": "publica_o_beca",
+      "viabilidad_economica": "Hay opción pública o con beca (S/ 0, con examen de admisión); la privada llega a S/ 1,500 al mes, por encima de tu presupuesto estimado.",
+      "afinidades_detectadas": [
+        "creatividad",
+        "Arte y Cultura (AD)"
+      ],
+      "por_que_encaja_estudiante": "Coincide con lo que te gusta: creatividad. Tus notas en Arte y Cultura (AD) te ayudan. Dura 3 años, como prefieres.",
+      "resumen_familia": {
+        "inversion_estimada": "S/ 0 (público/beca) hasta S/ 1,500/mes referencial",
+        "requisitos": "Secundaria completa; costo de insumos y uniforme",
+        "salidas_laborales": [
+          "Cocina",
+          "Pastelería",
+          "Negocio propio"
+        ],
+        "alerta_o_consejo": "La opción pública depende del examen de admisión."
+      }
+    },
+    {
+      "career_id": "C22",
+      "nombre": "Ciencias de la Comunicación",
+      "tipo": "Carrera universitaria",
+      "area": "Sociales y comunicación",
+      "duracion_anios": 5,
+      "pension_min_soles": 0,
+      "pension_max_soles": 2200,
+      "origen_dato": "oficial_manantial",
+      "estado_economico": "publica_o_beca",
+      "viabilidad_economica": "Hay opción pública o con beca (S/ 0, con examen de admisión); la privada llega a S/ 2,200 al mes, por encima de tu presupuesto estimado.",
+      "afinidades_detectadas": [
+        "creatividad",
+        "Arte y Cultura (AD)"
+      ],
+      "por_que_encaja_estudiante": "Coincide con lo que te gusta: creatividad. Tus notas en Arte y Cultura (AD) te ayudan.",
+      "resumen_familia": {
+        "inversion_estimada": "S/ 0 (público/beca) hasta S/ 2,200/mes referencial",
+        "requisitos": "Secundaria completa; examen de admisión",
+        "salidas_laborales": [
+          "Periodismo",
+          "Comunicación corporativa",
+          "Producción audiovisual"
+        ],
+        "alerta_o_consejo": "La opción pública depende del examen de admisión."
+      }
+    },
+    {
+      "career_id": "C25",
+      "nombre": "Arquitectura",
+      "tipo": "Carrera universitaria",
+      "area": "Arte y diseño",
+      "duracion_anios": 5,
+      "pension_min_soles": 0,
+      "pension_max_soles": 2700,
+      "origen_dato": "oficial_manantial",
+      "estado_economico": "publica_o_beca",
+      "viabilidad_economica": "Hay opción pública o con beca (S/ 0, con examen de admisión); la privada llega a S/ 2,700 al mes, por encima de tu presupuesto estimado.",
+      "afinidades_detectadas": [
+        "diseño",
+        "Arte y Cultura (AD)"
+      ],
+      "por_que_encaja_estudiante": "Coincide con lo que te gusta: diseño. Tus notas en Arte y Cultura (AD) te ayudan.",
+      "resumen_familia": {
+        "inversion_estimada": "S/ 0 (público/beca) hasta S/ 2,700/mes referencial",
+        "requisitos": "Secundaria completa; examen de admisión y de aptitud",
+        "salidas_laborales": [
+          "Diseño arquitectónico",
+          "Urbanismo",
+          "Supervisión"
+        ],
+        "alerta_o_consejo": "La opción pública depende del examen de admisión."
+      }
+    }
+  ],
+  "family_comparison_note": "Coinciden en que se le dé fácil. Para el estudiante pesa más que le guste; para la familia, el costo y el tiempo. Estas 3 opciones quedan bien para ambos.",
+  "aviso": null,
+  "codigo_retorno": null
+}

@@ -297,6 +297,12 @@
               }
             ],
             "title": "Descripcion"
+          },
+          "requiere_carrera": {
+            "type": "boolean",
+            "title": "Requiere Carrera",
+            "description": "true si la opción necesita career_id (solo en feedback, salvo continuar)",
+            "default": false
           }
         },
         "type": "object",

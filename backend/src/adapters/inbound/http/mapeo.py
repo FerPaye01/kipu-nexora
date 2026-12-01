@@ -22,7 +22,10 @@ def pregunta(p: Pregunta) -> esquemas.Pregunta:
         ayuda=p.ayuda,
         opciones=[
             esquemas.Opcion(
-                codigo=o.codigo, etiqueta=o.etiqueta, descripcion=o.descripcion
+                codigo=o.codigo,
+                etiqueta=o.etiqueta,
+                descripcion=o.descripcion,
+                requiere_carrera=p.tipo == "feedback" and o.requiere_carrera,
             )
             for o in p.opciones
         ],
@@ -128,6 +131,8 @@ def turno(resultado: ResultadoTurno, ctx: Contexto) -> esquemas.TurnoRespuesta:
 
 
 def verificar_invariantes(r: esquemas.TurnoRespuesta) -> None:
+    if r.pregunta is not None and r.pregunta.tipo == "feedback" and r.status != "ready":
+        raise RuntimeError("Invariante rota: feedback sin status ready")
     if r.status == "questioning":
         if r.pregunta is None or r.recommendations:
             raise RuntimeError(

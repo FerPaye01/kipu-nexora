@@ -120,3 +120,12 @@ Si entran varias carreras a la vez, se dice "Entran {a} y {b}." sin la razón co
 | 6.7 | El SQL de §6.7 quedó en `scripts/supabase-esquema.sql`, tal cual el plan | Interpretación | `scripts/supabase-esquema.sql` |
 
 **No probado contra una base real:** las pruebas usan un Supabase falso en memoria. Con un proyecto de Supabase real hay que ejecutar el SQL y hacer un recorrido hasta el código de retorno, reiniciar y retomarlo.
+
+## Ajustes al contrato de `main` (commit `8e60041`, integrado el 01-12)
+
+| # | Qué | Marca | Dónde |
+|---|---|---|---|
+| C.1 | **Nombre del esquema:** se queda `TurnoRespuesta` (español, como pide `CLAUDE.md` y como nombra el frontend). Se corrigió en el plan la mención a `TurnResponse` | Aprobada (01-12) | `docs/plan-backend.md` §12 |
+| C.2 | Cada opción de `pregunta` trae `requiere_carrera`: `true` solo en las opciones de `feedback` que lo piden (todas salvo "Listo, sigamos"); `false` en el resto | Interpretación (del contrato) | `adapters/inbound/http/esquemas.py`, `mapeo.py` |
+| C.3 | Nueva invariante antes de responder: una pregunta `feedback` solo llega con `status = ready` | Interpretación (del contrato) | `adapters/inbound/http/mapeo.py` |
+| C.4 | `docs/ejemplos/` (7 JSON) lo genera el mismo `scripts/exportar_openapi.py` con el backend real; la prueba los valida de forma estricta (ni campos de más ni de menos). `session_id` y los códigos cambian en cada exportación | Interpretación | `scripts/exportar_openapi.py`, `tests/test_contrato.py` |

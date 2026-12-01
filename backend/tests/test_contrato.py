@@ -7,6 +7,8 @@ import pytest
 from apoyo_api import RETOMAR, TURNO, avanzar, post, turno
 from fastapi.testclient import TestClient
 
+from adapters.inbound.http import esquemas, mapeo
+from config import BACKEND_DIR
 from main import create_app
 
 
@@ -178,3 +180,50 @@ def test_ruta_inexistente_con_formato_unico(client, ruta):
     r = client.get(ruta)
     assert r.status_code == 404
     assert r.json()["error"]["codigo"] == "ruta_no_encontrada"
+
+
+EJEMPLOS = BACKEND_DIR.parent / "docs" / "ejemplos"
+ESPERADOS = {
+    "turno-pregunta.json",
+    "turno-recomendaciones.json",
+    "turno-aviso-riesgo.json",
+    "turno-codigo-retorno.json",
+    "turno-familia.json",
+    "turno-cierre.json",
+    "error-409.json",
+}
+
+
+def test_ejemplos_compartidos_validan_contra_el_contrato():
+    """Si falla: corre `python scripts/exportar_openapi.py` y sube docs/ejemplos/."""
+    assert {ruta.name for ruta in EJEMPLOS.glob("*.json")} == ESPERADOS
+    for ruta in EJEMPLOS.glob("*.json"):
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        modelo = (
+            esquemas.ErrorRespuesta
+            if ruta.name.startswith("error")
+            else esquemas.TurnoRespuesta
+        )
+        validado = modelo.model_validate(datos)
+        # Estricto: ni campos de más ni de menos frente al esquema actual.
+        assert validado.model_dump(mode="json") == datos, ruta.name
+        if modelo is esquemas.TurnoRespuesta:
+            mapeo.verificar_invariantes(validado)
+
+
+def test_requiere_carrera_solo_en_feedback(client, perfiles_api):
+    inicio = turno(client)
+    assert all(o["requiere_carrera"] is False for o in inicio["pregunta"]["opciones"])
+
+    datos = turno(client, current_profile=perfiles_api)
+    opciones = {
+        o["codigo"]: o["requiere_carrera"] for o in datos["pregunta"]["opciones"]
+    }
+    assert opciones.pop("continuar") is False
+    assert all(opciones.values())
+
+
+@pytest.fixture
+def perfiles_api(client):
+    perfil = client.get("/api/v1/profiles").json()[0]
+    return {k: v for k, v in perfil.items() if k not in ("id", "ciudad")}

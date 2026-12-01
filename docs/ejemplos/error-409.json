@@ -1,0 +1,9 @@
+{
+  "error": {
+    "codigo": "pregunta_desfasada",
+    "mensaje": "Esa pregunta ya no es la pendiente. Sigamos con la actual.",
+    "detalle": {
+      "pregunta_pendiente": "S2_dificultad"
+    }
+  }
+}

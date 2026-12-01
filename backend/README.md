@@ -41,7 +41,7 @@ backend/
 │   ├── iniciar-backend.bat|.sh # venv + dependencias + .env + servidor
 │   ├── probar-backend.bat      # pytest
 │   ├── validar_banco.py        # valida el banco contra el catálogo
-│   ├── exportar_openapi.py     # escribe docs/openapi.json para el frontend
+│   ├── exportar_openapi.py     # escribe docs/openapi.json y docs/ejemplos/ para el frontend
 │   ├── reporte_agregado.py     # reporte del registro anónimo (celdas ≥ 5 sesiones)
 │   └── supabase-esquema.sql    # tablas de Supabase (opcional)
 ├── src/
@@ -107,12 +107,14 @@ El frontend genera sus tipos sin levantar el servidor:
 
 ```bash
 # desde backend/, con el entorno activo
-python scripts/exportar_openapi.py          # escribe ../docs/openapi.json
+python scripts/exportar_openapi.py          # escribe ../docs/openapi.json y ../docs/ejemplos/
 # desde frontend/
 npx openapi-typescript ../docs/openapi.json -o src/shared/api/tipos.ts
 ```
 
-Si cambias un esquema, vuelve a exportar: la prueba `test_docs_openapi_json_esta_al_dia` falla si `docs/openapi.json` quedó viejo.
+`docs/ejemplos/` trae 7 respuestas reales del backend para usar como fixtures: pregunta, recomendaciones, aviso de riesgo, código de retorno, familia, cierre y error 409.
+
+Si cambias un esquema, vuelve a exportar: `test_docs_openapi_json_esta_al_dia` falla si `docs/openapi.json` quedó viejo, y `test_ejemplos_compartidos_validan_contra_el_contrato`, si un ejemplo ya no calza.
 
 ## Reglas de dominio que no se negocian
 

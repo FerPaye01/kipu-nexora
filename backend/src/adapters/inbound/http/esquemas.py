@@ -96,6 +96,10 @@ class Opcion(BaseModel):
     codigo: str
     etiqueta: str
     descripcion: str | None = None
+    requiere_carrera: bool = Field(
+        default=False,
+        description="true si la opción necesita career_id (solo en feedback, salvo continuar)",
+    )
 
 
 class Pregunta(BaseModel):
