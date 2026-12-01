@@ -151,6 +151,7 @@ def test_gemini_usa_salida_estructurada(comunes):
     assert resultado.carrera_id == "C27"
     assert recibido["model"] == "gemini-falso"
     assert recibido["config"].response_mime_type == "application/json"
+    assert recibido["config"].response_json_schema["additionalProperties"] is False
 
 
 def test_sin_red_el_turno_sigue(settings, monkeypatch):

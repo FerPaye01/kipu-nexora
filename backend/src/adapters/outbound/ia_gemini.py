@@ -28,7 +28,9 @@ class IAGemini(AgenteConRespaldo):
             config=types.GenerateContentConfig(
                 system_instruction=sistema,
                 response_mime_type="application/json",
-                response_schema=esquema,
+                # `response_schema` rechaza `additionalProperties` (400 INVALID_ARGUMENT);
+                # `response_json_schema` acepta el JSON Schema completo de Pydantic.
+                response_json_schema=esquema.model_json_schema(),
                 temperature=0,
             ),
         )

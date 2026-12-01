@@ -95,6 +95,7 @@ Si entran varias carreras a la vez, se dice "Entran {a} y {b}." sin la razón co
 | 4.6 | El riesgo por palabras se busca en el texto ya enmascarado (la máscara no toca esas frases) | Interpretación | `application/servicio_orientacion.py` |
 | 4.7 | Máscara en este orden: correos, celulares (9 dígitos que empiezan con 9, con espacios o guiones) y DNI (8 dígitos exactos, no partes de números más largos) | Interpretación | `domain/privacidad.py` |
 | 4.8 | Los logs de IA solo dicen el tipo de error del proveedor; nunca el texto del estudiante ni la respuesta del modelo. Ambos proveedores se llaman con `temperature` 0 | Interpretación | `adapters/outbound/ia_*.py` |
+| 4.9 | Gemini se llama con `response_json_schema` (JSON Schema completo) y no con `response_schema`, que rechaza `additionalProperties` con un error 400. Se encontró al probar con una clave real (01-12) | Verificado (01-12) | `adapters/outbound/ia_gemini.py` |
 
 **Recordatorio del plan:** la lista de `riesgo-palabras.yaml` es inicial y **la tiene que revisar alguien del equipo** (§15). También falta confirmar la ruta de marcado de la Línea 113.
 
