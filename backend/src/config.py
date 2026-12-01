@@ -89,10 +89,17 @@ class Settings(BaseSettings):
         faltan: list[str] = []
         if self.llm_provider == "gemini" and not _tiene_valor(self.gemini_api_key):
             faltan.append("LLM_PROVIDER=gemini requiere GEMINI_API_KEY")
+        if self.llm_provider == "gemini" and not (self.gemini_model or "").strip():
+            faltan.append("LLM_PROVIDER=gemini requiere GEMINI_MODEL")
         if self.llm_provider == "openrouter" and not _tiene_valor(
             self.openrouter_api_key
         ):
             faltan.append("LLM_PROVIDER=openrouter requiere OPENROUTER_API_KEY")
+        if (
+            self.llm_provider == "openrouter"
+            and not (self.openrouter_model or "").strip()
+        ):
+            faltan.append("LLM_PROVIDER=openrouter requiere OPENROUTER_MODEL")
         if self.sesiones_backend == "supabase":
             if not _tiene_valor(self.supabase_secret_key):
                 faltan.append("SESIONES_BACKEND=supabase requiere SUPABASE_SECRET_KEY")

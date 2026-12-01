@@ -12,6 +12,7 @@ from collections.abc import Iterable, Mapping, Sequence
 
 from domain.catalogo import normalizar
 from domain.modelos import Carrera, Extraccion
+from domain.riesgo import ListasRiesgo, detectar
 
 BONO_AREA = 0.25
 
@@ -68,6 +69,7 @@ def extraer_por_reglas(
     sinonimos: Mapping[str, Sequence[str]],
     vocabulario: Iterable[str],
     carreras: Iterable[Carrera],
+    listas_riesgo: ListasRiesgo | None = None,
 ) -> Extraccion:
     """Etiquetas y carrera mencionada en el texto, sin IA.
 
@@ -76,8 +78,7 @@ def extraer_por_reglas(
     - Carrera: la primera que se nombra (logica-orientacion §4: la 1.ª carrera
       mencionada es la hipótesis). Si dos nombres empiezan en el mismo lugar,
       gana el más largo ("enfermería técnica" antes que "enfermería").
-    - Riesgo: "ninguno" por ahora. La Fase 4 suma la detección por palabras
-      de riesgo-palabras.yaml (plan §4.5).
+    - Riesgo: con las palabras de riesgo-palabras.yaml (plan §4.5), si se pasan.
     """
     plano = _plano(texto)
     slugs = list(dict.fromkeys(vocabulario))
@@ -119,4 +120,7 @@ def extraer_por_reglas(
         if mejor is None or clave < mejor[0]:
             mejor = (clave, cid)
 
-    return Extraccion(etiquetas=etiquetas, carrera_id=mejor[1] if mejor else None)
+    riesgo = detectar(texto, listas_riesgo) if listas_riesgo else "ninguno"
+    return Extraccion(
+        etiquetas=etiquetas, carrera_id=mejor[1] if mejor else None, riesgo=riesgo
+    )

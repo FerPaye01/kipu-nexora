@@ -19,6 +19,7 @@ from domain.economia import (
 )
 from domain.gustos import afinidad, extraer_por_reglas
 from domain.modelos import Perfil
+from domain.privacidad import enmascarar
 from domain.viabilidad import ajuste_tiempo, viabilidad
 
 PESOS_INICIALES = pesos.normalizar(pesos.puntos_iniciales(gusto_incierto=False))
@@ -424,3 +425,20 @@ def test_mensaje_de_recomendacion_con_primer_paso():
         "Primer paso. Con lo que me contaste, estas 3 opciones del catálogo oficial "
         "encajan contigo:"
     )
+
+
+# ---------- Privacidad (plan §9) ----------
+
+
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        ("mi DNI es 12345678", "mi DNI es [dni]"),
+        ("llámame al 987654321", "llámame al [telefono]"),
+        ("o al 987 654 321 o 987-654-321", "o al [telefono] o [telefono]"),
+        ("escríbeme a ana.perez@correo.com", "escríbeme a [correo]"),
+        ("tengo 16 años y saqué 18", "tengo 16 años y saqué 18"),
+    ],
+)
+def test_enmascarar(texto, esperado):
+    assert enmascarar(texto) == esperado

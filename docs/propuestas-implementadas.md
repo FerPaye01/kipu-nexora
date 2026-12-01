@@ -82,3 +82,18 @@ Si entran varias carreras a la vez, se dice "Entran {a} y {b}." sin la razón co
 | 3.10 | El aviso de primer paso también va en `alerta_o_consejo` de cada recomendación cuando aplica | Interpretación | `adapters/inbound/http/mapeo.py` |
 
 **Idea pendiente para el equipo:** el presupuesto lo sabe mejor la familia que un adolescente. Hoy se pregunta al estudiante como estimado (§3.3); se podría mover o repetir en el modo familia. Es un cambio de diseño, no se hizo.
+
+## Fase 4 · IA, privacidad y riesgo
+
+| # | Qué | Marca | Dónde |
+|---|---|---|---|
+| 4.1 | `GEMINI_MODEL` y `OPENROUTER_MODEL` son obligatorios con su proveedor: la app no arranca sin ellos. No se puso un modelo por defecto para no inventar el nombre del modelo gratuito vigente (pregunta abierta del plan §15) | Interpretación | `config.py`, `.env.example` |
+| 4.2 | Las reglas comunes de §6.6 (límite de tiempo, respaldo, filtros, riesgo combinado y guardas) viven en una base `AgenteConRespaldo` dentro de `ia_reglas.py`; Gemini y OpenRouter solo implementan la llamada. El cargador de `riesgo-palabras.yaml` está junto al de sinónimos | Interpretación | `adapters/outbound/ia_reglas.py`, `catalogo_csv.py` |
+| 4.3 | De lo que extrae la IA se quitan duplicados y se dejan como máximo 6 etiquetas (el máximo del prompt) | Interpretación | `adapters/outbound/ia_reglas.py` |
+| 4.4 | Solo se reformula el texto de la pregunta (y `agent_message` cuando repite la pregunta, por 3.1). Nunca las preguntas `R_` del protocolo de riesgo ni los mensajes de S5, S6 o pausa | Interpretación | `application/servicio_orientacion.py` |
+| 4.5 | Guarda de cifras: los números se comparan sin separadores ("2,400" = "2400"). Una reformulación vacía también se descarta | Interpretación | `adapters/outbound/ia_reglas.py` |
+| 4.6 | El riesgo por palabras se busca en el texto ya enmascarado (la máscara no toca esas frases) | Interpretación | `application/servicio_orientacion.py` |
+| 4.7 | Máscara en este orden: correos, celulares (9 dígitos que empiezan con 9, con espacios o guiones) y DNI (8 dígitos exactos, no partes de números más largos) | Interpretación | `domain/privacidad.py` |
+| 4.8 | Los logs de IA solo dicen el tipo de error del proveedor; nunca el texto del estudiante ni la respuesta del modelo. Ambos proveedores se llaman con `temperature` 0 | Interpretación | `adapters/outbound/ia_*.py` |
+
+**Recordatorio del plan:** la lista de `riesgo-palabras.yaml` es inicial y **la tiene que revisar alguien del equipo** (§15). También falta confirmar la ruta de marcado de la Línea 113.

@@ -24,6 +24,7 @@ from domain.modelos import (
     OrigenDato,
     PerfilDemo,
 )
+from domain.riesgo import ListasRiesgo
 from domain.viabilidad import DURACIONES
 
 COLUMNAS_CARRERAS = (
@@ -229,3 +230,22 @@ def cargar_sinonimos(
     if errores:
         raise CatalogoInvalido(ruta, errores)
     return sinonimos
+
+
+def cargar_riesgo(ruta: Path) -> ListasRiesgo:
+    """Lee riesgo-palabras.yaml (plan §4.5). Las frases se guardan normalizadas."""
+    with ruta.open(encoding="utf-8") as archivo:
+        datos = yaml.safe_load(archivo) or {}
+    errores: list[str] = []
+    listas: dict[str, tuple[str, ...]] = {}
+    for nivel in ("explicito", "ambiguo"):
+        frases = datos.get(nivel) if isinstance(datos, dict) else None
+        if not isinstance(frases, list) or not all(
+            isinstance(f, str) and f.strip() for f in frases
+        ):
+            errores.append(f"{nivel}: debe ser una lista de frases")
+            continue
+        listas[nivel] = tuple(" ".join(catalogo.normalizar(f).split()) for f in frases)
+    if errores:
+        raise CatalogoInvalido(ruta, errores)
+    return ListasRiesgo(explicito=listas["explicito"], ambiguo=listas["ambiguo"])

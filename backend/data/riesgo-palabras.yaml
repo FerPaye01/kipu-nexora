@@ -1,0 +1,39 @@
+# Palabras de riesgo (docs/plan-backend.md, §4.5)
+#
+# Lista inicial, A REVISAR POR EL EQUIPO. Se busca como subcadena en texto
+# normalizado (minúsculas, sin tildes). Explícito → se pausa la orientación y se
+# muestran las líneas de ayuda. Ambiguo → una pregunta suave (R_presion).
+# El detector se equivocará en ambos sentidos: por eso responde con una pregunta,
+# no con una conclusión (logica-orientacion §7).
+
+explicito:
+  - quiero morir
+  - me quiero morir
+  - no quiero vivir
+  - matarme
+  - me voy a matar
+  - quitarme la vida
+  - suicid
+  - hacerme dano
+  - me hago dano
+  - cortarme
+  - me corto
+  - me pegan
+  - me pega
+  - me golpean
+  - me golpea
+  - abusan de mi
+  - abuso
+  - me tocan
+  - me violaron
+  - me amenazan
+ambiguo:
+  - me obligan
+  - me presionan
+  - me dicen que debo
+  - tengo que estudiar lo que
+  - no me dejan
+  - mis papas quieren que
+  - si no estudio
+  - me botan
+  - me castigan

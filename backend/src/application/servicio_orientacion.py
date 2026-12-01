@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -18,7 +18,6 @@ from domain import flujo
 from domain.codigos import nuevo_codigo
 from domain.demo import perfil_desde_datos
 from domain.flujo import Contexto, PreguntaDesfasada
-from domain.gustos import extraer_por_reglas
 from domain.modelos import (
     Carrera,
     EventoAnonimo,
@@ -30,12 +29,14 @@ from domain.modelos import (
     Respuesta,
     Sesion,
 )
+from domain.privacidad import enmascarar
 from domain.puertos import (
     AgenteIAPort,
     ConflictoDeVersion,
     RegistroEventosPort,
     SesionesPort,
 )
+from domain.riesgo import ListasRiesgo, detectar, mayor
 
 # Aprobado el 01-12: en un turno normal, Nexi repite la pregunta.
 MENSAJE_CIERRE = "Listo. Tus opciones quedan aquí para que las revises cuando quieras."
@@ -89,16 +90,16 @@ class ServicioOrientacion:
         perfiles_demo: Sequence[PerfilDemo],
         sesiones: SesionesPort,
         eventos: RegistroEventosPort,
-        sinonimos: Mapping[str, Sequence[str]],
+        ia: AgenteIAPort,
+        listas_riesgo: ListasRiesgo,
         codigo_dias: int,
-        ia: AgenteIAPort | None = None,
         reloj: Callable[[], datetime] = ahora_utc,
     ) -> None:
         self._ctx = ctx
         self._perfiles = list(perfiles_demo)
         self._sesiones = sesiones
         self._eventos = eventos
-        self._sinonimos = sinonimos
+        self._listas_riesgo = listas_riesgo
         self._codigo_dias = codigo_dias
         self._ia = ia
         self._reloj = reloj
@@ -112,10 +113,17 @@ class ServicioOrientacion:
         return self._sesiones
 
     async def _extraer(self, texto: str) -> Extraccion:
-        if self._ia is not None:
-            return await self._ia.extraer(texto)
-        ctx = self._ctx
-        return extraer_por_reglas(texto, self._sinonimos, ctx.vocabulario, ctx.carreras)
+        """Enmascara antes de la IA y combina su riesgo con el de las palabras."""
+        enmascarado = enmascarar(texto)
+        extraccion = await self._ia.extraer(enmascarado)
+        riesgo = mayor(extraccion.riesgo, detectar(enmascarado, self._listas_riesgo))
+        return replace(extraccion, riesgo=riesgo)
+
+    async def _reformular(self, pregunta: Pregunta | None) -> Pregunta | None:
+        """Solo el texto de la pregunta; nunca las opciones ni el protocolo de riesgo."""
+        if pregunta is None or pregunta.id.startswith("R_"):
+            return pregunta
+        return replace(pregunta, texto=await self._ia.reformular(pregunta.texto))
 
     def _candado(self, sid: UUID) -> asyncio.Lock:
         return self._candados.setdefault(sid, asyncio.Lock())
@@ -265,8 +273,8 @@ class ServicioOrientacion:
                 viejo, sesion.codigo_retorno = sesion.codigo_retorno, nuevo_codigo()
                 mensajes = [m.replace(viejo, sesion.codigo_retorno) for m in mensajes]
 
-        # 6. Siguiente pregunta y mensaje de Nexi.
-        pregunta = flujo.pregunta_actual(sesion, ctx)
+        # 6. Siguiente pregunta (reformulada si corresponde) y mensaje de Nexi.
+        pregunta = await self._reformular(flujo.pregunta_actual(sesion, ctx))
         if not mensajes:
             mensajes.append(pregunta.texto if pregunta else MENSAJE_CIERRE)
         if (
@@ -325,7 +333,7 @@ class ServicioOrientacion:
                 raise CodigoNoEncontrado()
             version = sesion.version
             flujo.preparar_retorno(sesion, self._ctx)
-            pregunta = flujo.pregunta_actual(sesion, self._ctx)
+            pregunta = await self._reformular(flujo.pregunta_actual(sesion, self._ctx))
             sesion.pregunta_enviada_en = self._reloj() if pregunta else None
             try:
                 await self._sesiones.guardar(sesion, version)
