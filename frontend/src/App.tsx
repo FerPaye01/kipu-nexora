@@ -40,11 +40,11 @@ export default function App() {
     if (!gateway || !inicio) return <SinSesion onEmpezar={empezarDeNuevo} />
     return (
       <Suspense fallback={null}>
-        <OrientationPage gateway={gateway} modo={inicio.modo} onSalir={() => { setInicio(null); navigate('#inicio') }} />
+        <OrientationPage gateway={gateway} modo={inicio.modo} codigosRetorno={false} onSalir={() => { setInicio(null); navigate('#inicio') }} />
       </Suspense>
     )
   }
-  // Sin gateway de producción (hasta 04.4) no se pasa `onComplete`: el CTA final sigue deshabilitado.
+  // Sin gateway de producción (VITE_API_BASE_URL ausente o inválida) no se pasa `onComplete`: el CTA final queda deshabilitado.
   const onComplete = gateway ? (nuevo: InicioOrientacion) => { setInicio(nuevo); navigate(ORIENTACION_HASH) } : undefined
   if (isOnboardingHash(hash)) return <OnboardingPage onComplete={onComplete} />
   // El CTA de la Landing reinicia la experiencia: borra el avance previo.

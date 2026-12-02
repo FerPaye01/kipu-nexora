@@ -3,13 +3,18 @@ import { Button } from '@heroui/react'
 import { RotateCcw } from 'lucide-react'
 import { integridadResultados } from '../model/resultados'
 import type { RecomendacionVista } from '../model/recomendacion'
-import { RecommendationCard } from './RecommendationCard'
 
-// NEXI Challenges (04.5.5): solo en desarrollo hasta acordar la integración (challenges.md §7); en producción no se incluye.
-const RetosEnResultados = import.meta.env.DEV ? lazy(() => import('@/features/juegos/RetosEnResultados')) : null
+// Fase 06 (Codex): explorador con detalle y comparador, cargado de forma diferida dentro de resultados válidos.
+const RecomendacionesExplorador = lazy(() => import('@/features/carreras/RecomendacionesExplorador'))
 
-export function ResultadosPanel({ recomendaciones, onReiniciar, disabled = false }: {
+// NEXI Challenges (04.5.5): activados en el recorrido público (cierre de integración). Opcionales, sin peticiones ni
+// persistencia, y no modifican las recomendaciones.
+const RetosEnResultados = lazy(() => import('@/features/juegos/RetosEnResultados'))
+
+export function ResultadosPanel({ recomendaciones, onReiniciar, disabled = false, retosYaPresentados = false }: {
   recomendaciones?: RecomendacionVista[] | null; onReiniciar: () => void; disabled?: boolean
+  /** La etapa `S3_reto` ya ocurrió: el selector queda como repaso explícitamente sin efecto. */
+  retosYaPresentados?: boolean
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus() }, [recomendaciones])
@@ -24,8 +29,10 @@ export function ResultadosPanel({ recomendaciones, onReiniciar, disabled = false
   return <section className="space-y-5">
     <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold">Caminos para explorar</h2>
     <p role="status">Alternativas recibidas. Estas opciones no deciden por ti.</p>
-    <div className="grid gap-5">{recomendaciones!.map(r => <RecommendationCard key={r.id} recomendacion={r} />)}</div>
+    <Suspense fallback={<p role="status">Preparando tus alternativas…</p>}>
+      <RecomendacionesExplorador recomendaciones={recomendaciones!} disabled={disabled} />
+    </Suspense>
     {/* Solo con resultados válidos: los estados ausentes, inválidos o incompletos salen antes y el aviso de riesgo sustituye este panel. */}
-    {RetosEnResultados && <Suspense fallback={null}><RetosEnResultados disabled={disabled} /></Suspense>}
+    <Suspense fallback={null}><RetosEnResultados disabled={disabled} repaso={retosYaPresentados} /></Suspense>
   </section>
 }

@@ -34,6 +34,8 @@ export class ApiError extends Error {
   get tipo() { return this.datos.tipo }
   /** HTTP 409 `pregunta_desfasada`: ID de la pregunta pendiente tal como lo entrega el backend, o null. */
   get preguntaPendiente(): string | null { return this.datos.detalle?.preguntaPendiente ?? null }
+  /** HTTP 409 `pregunta_desfasada`: turno vigente íntegramente validado (extensión 6f275ba), o null. */
+  get turnoVigente() { return this.datos.detalle?.turno ?? null }
 }
 
 export const esApiError = (e: unknown): e is ApiError => e instanceof ApiError

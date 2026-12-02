@@ -169,3 +169,18 @@ interface ChallengesAdapter { registrar(resultado: ResultadoReto): Promise<void>
 6. Ningún texto hace afirmaciones psicométricas ni sugiere carreras.
 7. `LocalChallengesAdapter` no realiza llamadas de red; la integración queda bloqueada hasta el acuerdo contractual.
 8. Hay pruebas focalizadas por reto, reflexión, selector y adaptador, además de lint, typecheck, build y `git diff --check`.
+
+## Etapa `S3_reto` dentro de la orientación · 02/12/2026
+
+- **Detección:** si la pregunta vigente es `S3_reto` con tipo `opcion_multiple`, `QuestionRenderer` muestra `RetosPregunta`, que reutiliza `ChallengesHub`, los tres retos y su reflexión cerrada. Solo aparecen los retos cuyo código ofrece el backend. Se pueden jugar uno o varios, y «Saltar» envía `codigos: []`.
+- **Transparencia:** visible durante toda la etapa: «Estas experiencias nos ayudan a conocer qué actividades disfrutas. No son exámenes ni determinan tus capacidades».
+- **Mapeo** (`src/features/juegos/s3Reto.ts`), solo con lo declarado:
+  - El código del reto entra si el estudiante marcó en «¿Cuánto lo disfrutaste?» «Bastante» o «Mucho», o respondió «Sí» a «¿Te gustaría hacer algo así más seguido?».
+  - «¿Qué te gustó más?» se traduce literal: resolver, crear, decidir y planificar. «Nada en especial» no se traduce.
+  - Nunca se usa abandono, pasos, duración, éxito ni fracaso. Un reto con la reflexión omitida no aporta códigos.
+  - Los códigos se deduplican, se filtran por las opciones del backend y se ordenan según esas opciones.
+- **Envío:** el estudiante revisa «Lo que compartiremos» y puede desmarcar. Si hay más códigos que `max_selecciones`, no se trunca: se pide desmarcar. La respuesta es una sola y pasa por el controlador y el gateway existentes.
+- **Bajo resultados:** si la etapa ya ocurrió, el selector pasa a «Vuelve a jugar», con el aviso de que lo compartido ya se envió y de que jugar no modifica las recomendaciones.
+- **Mapa de autoconocimiento:** las elecciones de `S3_reto` aceptadas por el backend entran en «intereses» con la procedencia «De tus retos» y la etiqueta que envía el backend.
+- **E2E real:** validado contra FastAPI `cc58df5` (ver `docs/frontend-progress.md`). Las elecciones aceptadas alimentan `perfil.etiquetas` y la afinidad del motor. El umbral de disfrute no se envía ni pondera.
+- **Backend:** la pregunta está definida en `feat/agent-core` (`cc58df5`), con el mismo esquema y los mismos siete códigos. El ejemplo oficial está copiado sin editar en `frontend/contracts/cc58df5/examples/turno-reto.json`. El OpenAPI no cambia.

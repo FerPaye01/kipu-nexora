@@ -7,6 +7,7 @@ import { ApiError } from '@/shared/api/errores'
 import { ThemeSelector } from '@/shared/ui/ThemeSelector'
 import { HttpGateway } from '../gateway/httpGateway'
 import OrientationPage from '../OrientationPage'
+import { RetomarForm } from '../ui/RetomarForm'
 
 /** Solo desarrollo: si falta `VITE_API_BASE_URL`, se usa el backend local documentado y se indica en pantalla. */
 const ORIGEN_LOCAL = 'http://127.0.0.1:8000'
@@ -46,6 +47,8 @@ export default function DevOrientacionRealPage() {
   useEffect(() => { const previo = document.title; document.title = 'Orientación real (desarrollo) · NEXORA AI'; return () => { document.title = previo } }, [])
 
   const nueva = () => setSesion(s => ({ clave: (s?.clave ?? 0) + 1, gateway: HttpGateway.desdeOrigen(origen), etiqueta: 'Sesión nueva (modo solo)' }))
+  // 04.4.6.1: reanudación real con un código entregado por el backend; una sesión nueva limpia la anterior.
+  const retomar = (codigo: string) => setSesion(s => ({ clave: (s?.clave ?? 0) + 1, gateway: HttpGateway.desdeOrigen(origen, { inicioRetomar: { codigo } }), etiqueta: 'Sesión retomada con código' }))
   const demoP01 = async () => {
     setErrorDemo(null); setCargandoDemo(true)
     try {
@@ -90,6 +93,11 @@ export default function DevOrientacionRealPage() {
           <Button variant="outline" className="rounded-full" onPress={() => { void demoP01() }} isDisabled={cargandoDemo}><UserRound aria-hidden="true" /> Perfil demo P01</Button>
         </div>
         {errorDemo && <p role="alert" className="rounded-lg border border-danger bg-surface p-3 text-sm">{errorDemo}</p>}
+        <section aria-labelledby="retomar-titulo" className="space-y-3 rounded-xl border border-border bg-surface p-5">
+          <h2 id="retomar-titulo" className="font-semibold">Retomar con código</h2>
+          <p className="text-sm text-muted">Usa un código que haya entregado el backend (por ejemplo, al elegir «guardar código» al cierre o compartir con la familia después). Retomar no es de solo lectura: el backend prepara el retorno y, si la parte familiar está pendiente, puede continuar con los dilemas de familia (integración completa en 04.4.7).</p>
+          <RetomarForm key={sesion === null ? 'formulario' : 'oculto'} onRetomar={retomar} />
+        </section>
       </div>
     </main>
   )

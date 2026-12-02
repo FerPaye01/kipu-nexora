@@ -10,6 +10,10 @@ import { AvisoValidacion, ErrorPanel, NexiPensando } from './ui/EstadoPaneles'
 import { integridadResultados, preguntaActiva } from './model/resultados'
 import { PestanasResultados, type Pestana } from './ui/PestanasResultados'
 import { RiskNotice } from './ui/RiskNotice'
+import { CodigoRetornoPanel, RetornoNoDisponible } from './ui/CodigoRetornoPanel'
+import { FamiliaPanel } from './ui/FamiliaPanel'
+import { CierreExperiencia, TransicionFamilia } from './ui/TransicionesFamilia'
+import { esPreguntaFamiliar } from './model/familia'
 const ResultadosPanel = lazy(() => import('./ui/ResultadosPanel').then(m => ({ default: m.ResultadosPanel })))
 // Perfil vocacional (05.2): se descarga al abrir por primera vez la pestaña «Tu perfil».
 const PerfilPanel = lazy(() => import('@/features/perfil/ui/PerfilPanel'))
@@ -19,11 +23,13 @@ type Props = {
   modo: Modo
   onSalir: () => void
   banner?: ReactNode
+  /** false en el recorrido público: el código de retorno no se ofrece porque retomar no está habilitado ahí. */
+  codigosRetorno?: boolean
   tiempos?: typeof TIEMPOS
 }
 
 /** Contenedor de la orientación: conecta el controlador en memoria con la interfaz. */
-export default function OrientationPage({ gateway, modo, onSalir, banner, tiempos }: Props) {
+export default function OrientationPage({ gateway, modo, onSalir, banner, tiempos, codigosRetorno = true }: Props) {
   const { estado, iniciar, responder, reintentar, reiniciar, limpiar } = useOrientacion(gateway, modo, tiempos)
   const special = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -50,7 +56,7 @@ export default function OrientationPage({ gateway, modo, onSalir, banner, tiempo
     {enviando && <p className="text-sm text-muted">Resultados anteriores; estamos esperando la respuesta actual.</p>}
     <Suspense fallback={<p role="status">Cargando resultados…</p>}>
       <ResultadosPanel recomendaciones={estado.turno.recomendaciones} onReiniciar={reiniciar}
-        disabled={enviando || estado.fase === 'error'} />
+        disabled={enviando || estado.fase === 'error'} retosYaPresentados={estado.etapaRetos} />
     </Suspense>
   </>
   const acciones = confirmarSalida ? (
@@ -66,12 +72,16 @@ export default function OrientationPage({ gateway, modo, onSalir, banner, tiempo
   return (
     <OrientationShell turno={estado.turno} mensajes={estado.mensajes} onAnswer={responder}
       disabled={estado.fase !== 'pregunta' && estado.fase !== 'listo'} acciones={acciones} banner={banner}
-      ocultarPregunta={conPestanas && pestana === 'perfil'}
+      ocultarPregunta={conPestanas && pestana !== 'opciones'}
       claveTurno={estado.turnosRecibidos}
       antesDePregunta={<div ref={special} className="space-y-5">
         {enviando && <NexiPensando lento={estado.lento} />}
-        {estado.fase === 'error' && estado.error && <ErrorPanel error={estado.error} onReintentar={reintentar} onReiniciar={reiniciar} />}
+        {estado.fase === 'error' && estado.error && <ErrorPanel error={estado.error} onReintentar={reintentar} onReiniciar={reiniciar} onSalir={salir} />}
         {(estado.fase === 'pregunta' || estado.fase === 'listo') && estado.error?.tipo === 'validacion' && <AvisoValidacion mensaje={estado.error.mensaje} />}
+        {/* 04.4.6.1: visible arriba en cuanto el backend entrega un código (antes quedaba bajo las tarjetas). */}
+        {estado.turno?.codigoRetorno && (codigosRetorno ? <CodigoRetornoPanel codigo={estado.turno.codigoRetorno} /> : <RetornoNoDisponible />)}
+        {!estado.turno?.aviso && esPreguntaFamiliar(preguntaActiva(estado.turno)?.id) && <TransicionFamilia />}
+        {conPestanas && estado.fase === 'listo' && !estado.turno?.pregunta && <CierreExperiencia onReiniciar={reiniciar} />}
         {estado.turno?.aviso ? <>
           <RiskNotice aviso={estado.turno.aviso} />
           {!preguntaActiva(estado.turno) && <div className="space-y-3 rounded-xl border border-border bg-surface p-5">
@@ -84,6 +94,7 @@ export default function OrientationPage({ gateway, modo, onSalir, banner, tiempo
             perfil: perfilVisto && <Suspense fallback={<p role="status">Cargando tu perfil…</p>}>
               <PerfilPanel perfil={estado.turno?.perfil ?? null} declaraciones={estado.declaraciones} recomendaciones={estado.turno?.recomendaciones} />
             </Suspense>,
+            familia: <FamiliaPanel recomendaciones={estado.turno?.recomendaciones ?? []} notaFamilia={estado.turno?.notaFamilia} />,
           }} />
         ) : estado.turno?.status === 'ready' ? resultados : estado.turno && !estado.turno.pregunta && !enviando && estado.fase !== 'error' ? <div className="space-y-3 rounded-xl border border-border bg-surface p-5">
           <h2 tabIndex={-1} className="text-xl font-bold">No recibimos la siguiente pregunta</h2>

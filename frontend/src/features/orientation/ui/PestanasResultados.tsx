@@ -1,11 +1,12 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { ListChecks, UserRound } from 'lucide-react'
+import { ListChecks, UserRound, UsersRound } from 'lucide-react'
 
-export type Pestana = 'opciones' | 'perfil'
+export type Pestana = 'opciones' | 'perfil' | 'familia'
 const PESTANAS: { id: Pestana; etiqueta: string; icono: typeof ListChecks }[] = [
   { id: 'opciones', etiqueta: 'Tus opciones', icono: ListChecks },
   { id: 'perfil', etiqueta: 'Tu perfil', icono: UserRound },
+  { id: 'familia', etiqueta: 'Para tu familia', icono: UsersRound },
 ]
 
 type Props = { activa: Pestana; onCambiar: (p: Pestana) => void; paneles: Record<Pestana, ReactNode> }
@@ -28,7 +29,7 @@ export function PestanasResultados({ activa, onCambiar, paneles }: Props) {
   }
   return (
     <div className="space-y-6">
-      <div role="tablist" aria-label="Resultados de tu orientación" className="inline-flex gap-1 rounded-full border border-border bg-surface p-1">
+      <div role="tablist" aria-label="Resultados de tu orientación" className="inline-flex max-w-full flex-wrap gap-1 rounded-3xl border border-border bg-surface p-1 sm:rounded-full">
         {PESTANAS.map(({ id, etiqueta, icono: Icono }, i) => {
           const sel = activa === id
           return (

@@ -6,6 +6,7 @@ import retorno from '../../../contracts/d301f24/examples/turno-codigo-retorno.js
 import familia from '../../../contracts/d301f24/examples/turno-familia.json'
 import pregunta from '../../../contracts/d301f24/examples/turno-pregunta.json'
 import recomendaciones from '../../../contracts/d301f24/examples/turno-recomendaciones.json'
+import error409 from '../../../contracts/6f275ba/examples/error-409.json'
 import { crearClienteApi, RUTAS, TIEMPO_LIMITE_MS } from './cliente'
 import { construirUrl, normalizarBaseUrl } from './config'
 import { ApiError } from './errores'
@@ -161,6 +162,31 @@ describe('Errores HTTP contractuales', () => {
     expect(e.datos).toMatchObject({ tipo: 'http', status: 409, codigo: 'pregunta_desfasada' })
     expect(e.preguntaPendiente).toBe('S2_dificultad')
     expect(e.datos.detalle).toEqual({ preguntaPendiente: 'S2_dificultad' })
+  })
+
+  it('HTTP 409 (ejemplo oficial 6f275ba): conserva el turno vigente íntegramente validado (extensión explícita)', async () => {
+    const { api } = cliente(() => json(error409, 409))
+    const e = await capturar(api.turno({ session_id: null }))
+    expect(e.preguntaPendiente).toBe('S2_dificultad')
+    expect(e.turnoVigente).toEqual(error409.error.detalle.turno)
+  })
+
+  it.each([
+    ['pregunta distinta de la pendiente', (t: Record<string, unknown>) => ({ ...t, pregunta: { ...(t.pregunta as object), id: 'S3_notas' } })],
+    ['turno fuera de contrato', (t: Record<string, unknown>) => ({ ...t, status: 'otro' })],
+    ['sin pregunta', (t: Record<string, unknown>) => ({ ...t, pregunta: null })],
+  ])('HTTP 409 con turno no confiable (%s): se descarta el turno y se conserva solo el ID', async (_, mutar) => {
+    const cuerpo = JSON.parse(JSON.stringify(error409)) as typeof error409
+    const detalle = { ...cuerpo.error.detalle, turno: mutar(cuerpo.error.detalle.turno as unknown as Record<string, unknown>) }
+    const { api } = cliente(() => json({ error: { ...cuerpo.error, detalle } }, 409))
+    const e = await capturar(api.turno({ session_id: null }))
+    expect(e.preguntaPendiente).toBe('S2_dificultad')
+    expect(e.turnoVigente).toBeNull()
+  })
+
+  it('otro código con `turno` en el detalle: no se conserva', async () => {
+    const { api } = cliente(() => json(cuerpoError('validacion', { pregunta_pendiente: 'S2_dificultad', turno: error409.error.detalle.turno }), 422))
+    expect((await capturar(api.turno({ session_id: null }))).turnoVigente).toBeNull()
   })
 
   it('HTTP 409 con ID no contractual: no se conserva', async () => {

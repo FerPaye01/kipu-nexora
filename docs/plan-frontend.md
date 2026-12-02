@@ -12,7 +12,8 @@ Aplicar SDD: especificar, planificar, implementar, verificar y documentar. Conte
 | 04.4.3 | Adaptadores puros de transporte | Implementados y aislados del recorrido activo |
 | 04.4.4 | Cliente HTTP | Implementado: Fetch nativo, validación runtime, errores tipados, timeout y cancelación; sin consumo desde la UI |
 | 04.4.5 | Gateway vocacional real | **Completada** (validación manual 8/8): `httpGateway.ts` y laboratorio `#/dev/orientacion-real` solo en desarrollo. El recorrido público sigue deshabilitado |
-| 04.4.6 | Recuperación y reanudación | Pendiente de sincronización 409, reanudación e idempotencia |
+| 04.4.6 | Recuperación y reanudación | Subdividida: **04.4.6.1** reanudación con código de retorno y **04.4.6.2** restauración del estado, implementadas y pendientes de validación manual. **04.4.6.3** recuperación ante 409 y envíos inciertos y **04.4.6.4** idempotencia (incluida la de `resume`, hoy solo observada), historial y texto adicional siguen pendientes de coordinación contractual. Antes de activar públicamente la reanudación familiar hay que preservar el progreso familiar desde el backend (04.4.7) |
+| 04.4.7 | Perfil y familia con datos reales | MVP implementado: perfil real, pestaña «Para tu familia», transición a los dilemas familiares y cierre. Pendiente de validación manual |
 | 04.4.7 | Integración de perfil y familia | Pendiente; no reconstruir historial ausente |
 | 04.4.8 | Validación integral y activación | Pendiente; sin activación de producción anticipada |
 

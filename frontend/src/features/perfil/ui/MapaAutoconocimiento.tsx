@@ -8,7 +8,7 @@ const CUADRANTES: { clave: keyof Mapa; titulo: string; descripcion: string; icon
   { clave: 'prioridades', titulo: 'Prioridades', descripcion: 'Lo que elegiste en la orientación', icono: Compass, tono: 'bg-brand-accent text-brand-accent-foreground' },
   { clave: 'preocupaciones', titulo: 'Preocupaciones', descripcion: 'Lo que marcaste que te preocupa', icono: MessageCircleQuestion, tono: 'bg-secondary text-secondary-foreground' },
 ]
-const ORIGEN: Record<ItemMapa['origen'], string> = { perfil: 'De tu perfil', sesion: 'De tus respuestas' }
+const ORIGEN: Record<ItemMapa['origen'], string> = { perfil: 'De tu perfil', sesion: 'De tus respuestas', experiencia: 'De tus retos' }
 
 /** Origen REAL del cuadrante: se deriva de sus elementos (nunca de una suposición por cuadrante). */
 const origenes = (items: ItemMapa[]) => [...new Set(items.map(i => i.origen))].map(o => ORIGEN[o])

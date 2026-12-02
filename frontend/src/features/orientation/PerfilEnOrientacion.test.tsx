@@ -57,13 +57,13 @@ describe('Pestañas de resultados', () => {
     await user.keyboard('{ArrowRight}')
     expect(document.activeElement).toBe(pestana('Tu perfil'))
     expect(pestana('Tu perfil').getAttribute('aria-selected')).toBe('true')
-    expect(await screen.findByRole('heading', { level: 2, name: 'Tu perfil' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Tu perfil' }, { timeout: 5000 })).toBeTruthy()
     await user.keyboard('{Home}')
     expect(pestana('Tus opciones').getAttribute('aria-selected')).toBe('true')
     await user.keyboard('{End}')
-    expect(document.activeElement).toBe(pestana('Tu perfil'))
+    expect(document.activeElement).toBe(pestana('Para tu familia'))
     const panel = screen.getByRole('tabpanel')
-    expect(panel.getAttribute('aria-labelledby')).toBe(pestana('Tu perfil').id)
+    expect(panel.getAttribute('aria-labelledby')).toBe(pestana('Para tu familia').id)
   })
 
   it('cambiar de pestaña conserva recomendaciones, historial y feedback pendiente, sin peticiones ni persistencia', async () => {
@@ -82,7 +82,7 @@ describe('Pestañas de resultados', () => {
     expect(screen.getByText('Te interesa: tecnología, programar y videojuegos.')).toBeTruthy()
 
     await user.click(pestana('Tus opciones'))
-    expect(screen.getAllByRole('heading', { level: 2, name: /^Estructura test-/ })).toHaveLength(3)
+    expect(screen.getAllByRole('heading', { level: 4, name: /^Estructura test-/ })).toHaveLength(3)
     expect((screen.getByRole('radio', { name: /Listo, sigamos/ }) as HTMLInputElement).checked).toBe(true)
     expect(screen.getByRole('log').childElementCount).toBe(mensajes)
     await user.click(pestana('Tu perfil'))

@@ -18,6 +18,9 @@ const ORIGEN = 'http://127.0.0.1:8000'
 const SESION = pregunta.session_id
 const clonar = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T
 const json = (cuerpo: unknown, status = 200) => new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json' } })
+/** 409 con turno vigente (forma de `6f275ba:docs/ejemplos/error-409.json`) construido desde un ejemplo oficial de turno. */
+const conflictoConTurno = (turno: { session_id: string; pregunta: { id: string } | null }) =>
+  json({ error: { codigo: 'pregunta_desfasada', mensaje: 'Esa pregunta ya no es la pendiente. Sigamos con la actual.', detalle: { pregunta_pendiente: turno.pregunta!.id, turno } } }, 409)
 const errorHttp = (status: number, codigo: string, detalle: unknown = {}) => json({ error: { codigo, mensaje: `Mensaje ${codigo}`, detalle } }, status)
 const P01 = { id: 'P01', edad: 16, grado: '5.° de secundaria', ciudad: 'Lima', intereses: ['tecnología'], fortalezas: ['lógica'], notas: { Matemática: 'AD' as const }, presupuesto_mensual_soles: 800, preferencia: 'x', preocupacion: 'y' }
 
@@ -121,6 +124,27 @@ describe('Gateway: errores y procesamiento incierto', () => {
     expect(g.metadatos().preguntaPendienteId).toBeNull()
   })
 
+  it('409 con turno vigente de la misma sesión: lo adopta, no reintenta y admite responder la pregunta vigente', async () => {
+    const vigente = { ...clonar(recomendaciones), session_id: SESION }
+    const { g, fetchMock, cuerpos } = await iniciado(conflictoConTurno(vigente), json(vigente))
+    const error = await errorDe(g.responder(SESION, respuestaDificultad(), señal()))
+    expect(error).toMatchObject({ tipo: 'pregunta_desfasada', preguntaPendienteId: 'S6_feedback', pendiente: { id: 'S6_feedback' } })
+    expect(error.tipo === 'pregunta_desfasada' && error.vigente?.turno.recomendaciones?.length).toBe(3)
+    expect(fetchMock).toHaveBeenCalledTimes(2) // sin reintento automático
+    // La pregunta desfasada ya no se admite; la vigente sí.
+    expect(await errorDe(g.responder(SESION, respuestaDificultad(), señal()))).toMatchObject({ tipo: 'validacion' })
+    const feedback = error.tipo === 'pregunta_desfasada' ? error.vigente!.turno.pregunta! : null
+    await g.responder(SESION, respuesta(feedback!, { codigos: ['continuar'] }), señal())
+    expect(cuerpos()[2]).toMatchObject({ session_id: SESION, respuesta: { pregunta_id: 'S6_feedback', codigos: ['continuar'] } })
+  })
+
+  it('409 con turno de OTRA sesión: no se adopta y la sesión queda bloqueada como antes', async () => {
+    const { g, fetchMock } = await iniciado(conflictoConTurno(clonar(recomendaciones)))
+    expect(await errorDe(g.responder(SESION, respuestaDificultad(), señal()))).toEqual({ tipo: 'pregunta_desfasada', pendiente: null, preguntaPendienteId: 'S6_feedback' })
+    expect(await errorDe(g.responder(SESION, respuestaDificultad(), señal()))).toMatchObject({ tipo: 'pregunta_desfasada', pendiente: null })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
   it.each([
     ['fallo de red', new TypeError('Failed to fetch')],
     ['HTTP 500', errorHttp(500, 'interno')],
@@ -182,7 +206,7 @@ describe('Integración con el controlador existente (OrientationPage + gateway H
     await user.click(screen.getByRole('button', { name: /^Enviar/ }))
     // Continuidad: se envía el session_id del último turno aceptado (los ejemplos oficiales provienen de sesiones distintas).
     expect(cuerpos()[2]).toEqual({ session_id: recomendaciones.session_id, respuesta: { pregunta_id: 'S6_feedback', codigos: ['me_interesa'], career_id: primera.career_id } })
-    await screen.findByRole('heading', { level: 2, name: 'Nombre actualizado por el backend' })
+    await screen.findByRole('heading', { level: 4, name: 'Nombre actualizado por el backend' })
     await waitFor(() => expect((screen.getByRole('radio', { name: 'Me interesa' }) as HTMLInputElement).checked).toBe(false))
   })
 
@@ -195,6 +219,18 @@ describe('Integración con el controlador existente (OrientationPage + gateway H
     expect(within(alerta).getByRole('button', { name: /Empezar de nuevo/ })).toBeTruthy()
     const enviar = screen.getByRole('button', { name: /^Enviar/ })
     expect(enviar.hasAttribute('disabled') || enviar.getAttribute('aria-disabled') === 'true').toBe(true)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('409 con turno vigente: se resincroniza sin error, retira la respuesta rechazada y no inventa historial', async () => {
+    const vigente = { ...clonar(recomendaciones), session_id: SESION }
+    const { user, fetchMock } = await montar(json(pregunta), conflictoConTurno(vigente))
+    const mensajes = screen.getByRole('log').childElementCount
+    await responderDificultad(user)
+    await screen.findByRole('heading', { level: 2, name: 'Caminos para explorar' }, { timeout: 5000 })
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(within(screen.getByRole('log')).queryByText(/No sé qué me gusta/)).toBeNull()
+    expect(screen.getByRole('log').childElementCount).toBe(mensajes)
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 

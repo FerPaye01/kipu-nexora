@@ -5,8 +5,11 @@ import type { PreguntaVista, RespuestaVista, TurnoVista } from '../model/vista'
 export type ErrorOrientacion =
   | { tipo: 'red' } // sin conexión, tiempo agotado o 5xx
   | { tipo: 'sesion_no_encontrada'; mensaje?: string }
-  /** 409. HTTP solo entrega el ID pendiente (`preguntaPendienteId`); `pendiente` completa solo en el recorrido simulado. */
-  | { tipo: 'pregunta_desfasada'; pendiente: PreguntaVista | null; preguntaPendienteId?: string | null; mensaje?: string }
+  /**
+   * 409. `vigente`: turno actual completo entregado por el backend (extensión validada de 6f275ba) para
+   * resincronizar sin reconstruir nada. Sin `vigente` ni `pendiente`, la sesión queda bloqueada (empezar de nuevo).
+   */
+  | { tipo: 'pregunta_desfasada'; pendiente: PreguntaVista | null; preguntaPendienteId?: string | null; mensaje?: string; vigente?: ResultadoTurno }
   | { tipo: 'validacion'; mensaje?: string }
   | { tipo: 'demasiadas_solicitudes'; mensaje?: string }
   /**
@@ -14,6 +17,13 @@ export type ErrorOrientacion =
    * haberlo procesado. No se reintenta ni se reenvía; la recuperación corresponde a 04.4.6.
    */
   | { tipo: 'incierto'; mensaje?: string }
+  /** `resume` 404 `codigo_no_encontrado`: el backend no distingue «inexistente» de «vencido». */
+  | { tipo: 'codigo_no_encontrado'; mensaje?: string }
+  /**
+   * `resume` sin confirmación (red, tiempo agotado, 409 por conflicto de versión, 5xx o respuesta ilegible).
+   * Reanudar no es de solo lectura, pero no duplica respuestas: se admite un reintento MANUAL con el mismo código.
+   */
+  | { tipo: 'reanudacion_incierta'; mensaje?: string }
 
 export class GatewayError extends Error {
   readonly detalle: ErrorOrientacion

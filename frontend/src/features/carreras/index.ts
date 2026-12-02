@@ -1,0 +1,6 @@
+export { RecomendacionesExplorador } from './RecomendacionesExplorador'
+export type { RecomendacionesExploradorProps } from './RecomendacionesExplorador'
+export { DetalleCarrera } from './ui/DetalleCarrera'
+export type { DetalleCarreraProps } from './ui/DetalleCarrera'
+export { ComparadorCarreras } from './ui/ComparadorCarreras'
+export type { ComparadorCarrerasProps } from './ui/ComparadorCarreras'

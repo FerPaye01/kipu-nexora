@@ -253,6 +253,7 @@ El recorrido simulado que acaba en ready vacío ahora muestra resultados ausente
   | Caso | Resultado |
   |---|---|
   | 409 `pregunta_desfasada` | `pregunta_desfasada` sin pregunta reconstruida y con `preguntaPendienteId`. El gateway queda **bloqueado** hasta iniciar otra sesión, y no se pasa el mensaje del backend («Sigamos con la actual»), porque no hay continuación |
+  | 409 con `detalle.turno` (6f275ba) | Extensión explícita y validada, no descrita en el OpenAPI (ver `frontend/contracts/README.md`). El turno vigente íntegro **de la misma sesión** se adopta tal cual: pregunta, etapa y resultados. Se retira la respuesta rechazada, no se añade historial y no se reintenta. `turnosRecibidos` aumenta para dibujar limpia la pregunta vigente. Si no hay turno válido, se mantiene el bloqueo |
   | 404 `sesion_no_encontrada` | `sesion_no_encontrada` |
   | 429 | `demasiadas_solicitudes` |
   | 400, 413 y 422 | `validacion` |
@@ -272,3 +273,41 @@ El recorrido simulado que acaba en ready vacío ahora muestra resultados ausente
   - Muestra errores reales, sin fixtures ni respuestas simuladas.
   - No aparece en la navegación pública, no cambia la landing ni el CTA, y `gatewayProduccion()` sigue en `null`.
 - **Pendiente (04.4.6–04.4.8):** recuperación tras un 409 y tras un envío incierto, reanudación, idempotencia, texto adicional, perfil y familia con datos reales, y activación.
+
+## 18. Reanudación y restauración (04.4.6.1–04.4.6.2) · 02/12/2026
+
+**Subdivisión de 04.4.6:**
+
+| Subfase | Alcance | Estado |
+|---|---|---|
+| 04.4.6.1 | Reanudación con código de retorno | Implementada |
+| 04.4.6.2 | Restauración del estado vocacional | Implementada |
+| 04.4.6.3 | Recuperación ante 409 y envíos inciertos | Pendiente de coordinación contractual |
+| 04.4.6.4 | Idempotencia, historial y texto adicional | Pendiente de coordinación contractual |
+
+**Contrato** (OpenAPI `d301f24` y lectura del backend, sin modificarlo):
+- **Solicitud:** `POST /orientation/resume` con `{ codigo_retorno }`, que sigue el patrón `^[A-HJ-NP-Z2-9]{6}$`.
+- **Respuesta:** un `TurnoRespuesta` completo, que siempre incluye el `codigo_retorno` de la sesión.
+- **Cuándo se genera el código:** en una pausa por riesgo («pausar»), en `S7_compartir` con «después», en `S8_siguiente_paso` con «guardar código» y en el modo `familia_diferida`.
+- **Errores:** 404 `codigo_no_encontrado` («no existe o ya venció»; **no distingue** inexistente de vencido), 409 por conflicto de versión, 422 y 429 por IP. Vence a los 7 días y, en memoria, se pierde si el backend se reinicia.
+- **Reanudar no es de solo lectura:** `preparar_retorno` puede reemplazar la cola por los **dilemas de familia** si la parte familiar está pendiente, y la sesión se guarda con una nueva versión. Comprobado en vivo: retomar tras «compartir después» continúa en `S7_familia_gusto_vs_facilidad`. La semántica familiar corresponde a 04.4.7; aquí esas preguntas se presentan como cualquier otra pregunta recibida.
+
+**Implementación:**
+- **`HttpGateway`, opción `inicioRetomar`:** `iniciar()` llama a `cliente.retomar()` en lugar de crear una sesión. Un código fuera del patrón no se envía. No hay reintento automático.
+  - Errores: 404 `codigo_no_encontrado` → `codigo_no_encontrado` (panel con «Volver»); 429 → `demasiadas_solicitudes`; 400 y 422 → `validacion`.
+  - Red, tiempo agotado, 409, 5xx o 200 ilegible → `reanudacion_incierta`. Reanudar no duplica respuestas, así que se admite un reintento **manual** con el mismo código.
+  - Los bloqueos de 04.4.5 ante un 409 y ante `incierto` en respuestas no cambian.
+- **Restauración:** el controlador existente adopta la sesión reanudada con `INICIAR` y `EXITO`. Así limpia el estado anterior, descarta respuestas tardías por `peticion` y cancela al desmontar. Restaura **solo lo devuelto**: `session_id`, etapa, pregunta pendiente, perfil, recomendaciones válidas, aviso y código. No se reconstruye la conversación previa ni las declaraciones del mapa: prioridades y preocupaciones quedan vacías.
+- **`TurnoVista.codigoRetorno`:** lo llena el gateway solo si llega. `CodigoRetornoPanel` lo muestra con «Copiar código» (acción explícita y estado accesible); si no se puede copiar, pide anotarlo. Nunca se genera, persiste, registra ni incluye en URLs.
+- **`RetomarForm` y `model/retorno.ts`:** campos HeroUI etiquetados, validación con el patrón exacto (solo se normalizan espacios y minúsculas), mensajes que no repiten el código y bloqueo de envíos duplicados.
+- **`ErrorPanel`:** muestra la validación en fase de error, que antes quedaba sin texto sin una pregunta en pantalla, y ofrece «Volver» con un código inexistente.
+- **Laboratorio `#/dev/orientacion-real`:** añade la sección «Retomar con código». Sigue siendo solo de desarrollo, sin fixtures y con producción desactivada.
+
+**Reanudación repetida (verificación focalizada, 02/12/2026):**
+- **Observado en `d301f24`:** dos reanudaciones consecutivas con el mismo código devolvieron cuerpos idénticos (mismo `session_id`, etapa, pregunta, recomendaciones, completitud y código). Es un **comportamiento observado, no idempotencia contractual**: el contrato v0.2 no la declara y `resume` es una operación que escribe.
+- **Efectos secundarios de cada `resume`:** sube la versión de la sesión, **extiende el vencimiento 7 días** desde ese momento, reinicia la hora de envío de la pregunta (afecta a la métrica de latencia anónima), consume el límite por IP y, con un proveedor de IA, podría reformular el texto. No regenera recomendaciones ni el código.
+- **Riesgo:** si la familia respondió **parte** de sus dilemas y luego se reanuda, `preparar_retorno` vuelve a poner la cola completa y **se repetirían preguntas familiares ya respondidas**. Hay que **preservar el progreso familiar desde el backend**, es decir, continuar solo con los dilemas pendientes.
+- **Dependencias contractuales:** la idempotencia de `resume` corresponde a 04.4.6.4, y la continuidad del progreso familiar, a 04.4.7.
+- **Decisión:** el reintento de una reanudación incierta sigue siendo **exclusivamente manual** y solo existe en el laboratorio. **El defecto de progreso familiar debe resolverse antes de activar públicamente el recorrido de reanudación familiar.**
+
+**Bloqueos restantes:** 04.4.6.3 (sincronizar tras un 409 conociendo solo el ID, y confirmar o recuperar un envío incierto) y 04.4.6.4 (idempotencia de los POST, historial de conversación al reanudar y texto adicional) requieren acuerdo con el backend. La integración familiar es 04.4.7.

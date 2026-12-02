@@ -55,8 +55,10 @@ describe('Onboarding', () => {
     expect(window.location.hash).toBe(stepHash('experiencia'))
     const next = screen.getByRole('button', { name: /Continuar/ })
     expect(next.hasAttribute('disabled') || next.getAttribute('aria-disabled') === 'true').toBe(true)
-    expect((screen.getByRole('radio', { name: /Con mi familia, ahora/ }) as HTMLInputElement).disabled).toBe(true)
-    expect((screen.getByRole('radio', { name: /mi familia después/ }) as HTMLInputElement).disabled).toBe(true)
+    // Los modos familiares no disponibles ya no se muestran; se explica que la familia acompaña después.
+    expect(screen.getAllByRole('radio')).toHaveLength(1)
+    expect(screen.queryByRole('radio', { name: /familia/ })).toBeNull()
+    expect(screen.getByText(/Tu familia puede acompañarte después/)).toBeTruthy()
     await user.click(screen.getByRole('radio', { name: /Solo yo/ }))
     await user.click(screen.getByRole('button', { name: /Continuar/ }))
 

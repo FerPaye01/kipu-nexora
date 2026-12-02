@@ -638,6 +638,90 @@ Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en 
 
 - El laboratorio `#/dev/orientacion-real` y el cliente HTTP no aparecen en `dist`, comprobado buscando sus textos y rutas: no forman parte del recorrido productivo. El **recorrido público sigue deshabilitado**: `gatewayProduccion()` devuelve `null` y el laboratorio solo existe en desarrollo.
 
+## Reanudación y restauración 04.4.6.1–04.4.6.2 · 02/12/2026
+- **Subdivisión de 04.4.6:** .1 reanudación con código y .2 restauración del estado (implementadas); .3 recuperación ante 409 y envíos inciertos y .4 idempotencia, historial y texto adicional (pendientes de coordinación contractual). Detalle en `orientation.md` §18.
+- **Archivos nuevos:** `ui/CodigoRetornoPanel.tsx`, `ui/RetomarForm.tsx`, `model/retorno.ts` y `Reanudacion.test.tsx`.
+- **Archivos modificados:**
+  - `gateway/httpGateway.ts`: opción `inicioRetomar`, el patrón del código, traducción de los errores de `resume` y `codigoRetorno` en el turno.
+  - `gateway/OrientationGateway.ts`: añade `codigo_no_encontrado` y `reanudacion_incierta`.
+  - `model/vista.ts`: añade `codigoRetorno`.
+  - `ui/EstadoPaneles.tsx`: validación en fase de error, «Volver» y textos.
+  - `OrientationPage.tsx`: panel del código y `onSalir` en el panel de error.
+  - `dev/DevOrientacionRealPage.tsx`: sección «Retomar con código».
+  - `orientation.md` §18 y `plan-frontend.md`.
+- **Contrato confirmado:** el código sigue `^[A-HJ-NP-Z2-9]{6}$`; la solicitud es `{ codigo_retorno }` y la respuesta, un `TurnoRespuesta`. El 404 no distingue inexistente de vencido. Reanudar **no es de solo lectura** (prepara el retorno, puede pasar a dilemas de familia y guarda una versión nueva; un conflicto devuelve 409). No hay contradicciones que bloqueen.
+- **Pruebas:** `Reanudacion.test.tsx` con 27 pruebas: validación del código, formulario (etiqueta, error, Enter, envío único), serialización, restauración de sesión, pregunta, perfil, resultados y código, continuidad con el `session_id` reanudado, formato inválido sin envío, 404 sin exponer el código, 4 casos inciertos con un único intento, 429, ninguna conversación ni declaración inventada, copia correcta y fallida, prioridad del aviso, 404 con «Volver», reintento manual y cancelación al desmontar.
+- **Lotes afectados:** `shared/api` 53/53, `orientation` 177/177 y `perfil` 30/30. `api:check`, typecheck, lint, build, `npm ls --all` y `git diff --check` correctos. La suite acumulada estimada es de 372 pruebas (345 + 27), sin ejecución integral en este bloque.
+- **Bundle:** `index` pasa de 495,82 a 495,83 kB y `OrientationPage` de 32,87 a 35,31 kB (incluye el panel del código, que forma parte de la experiencia real). El laboratorio, el formulario y la llamada a `resume` no aparecen en `dist`.
+- **Integración controlada con FastAPI** (9 solicitudes, prueba temporal eliminada): el perfil demo P01 llega a `S7_compartir`, donde «después» genera un código real. Al retomar con él se conserva el **mismo `session_id`**, `ready` S7, 3 recomendaciones, presupuesto 800 y el mismo código, y se continúa con `S7_familia_gusto_vs_facilidad` (dilemas de familia, 04.4.7). Un código inexistente devuelve `codigo_no_encontrado`.
+- **Verificación de reanudación repetida** (9 solicitudes en vivo y lectura del backend): las respuestas fueron idénticas, pero es comportamiento **observado**, no idempotencia contractual. Cada `resume` extiende el vencimiento, sube la versión, reinicia la hora de envío de la pregunta y consume el límite por IP. **Riesgo:** tras un avance familiar parcial, reanudar repite dilemas ya respondidos, así que hay que preservar el progreso familiar desde el backend (04.4.6.4 y 04.4.7). Debe resolverse **antes de activar públicamente** la reanudación familiar. El reintento sigue siendo solo manual y solo en el laboratorio. Detalle en `orientation.md` §18.
+- **Pendiente de validación manual.** Sin commit, push ni merge; producción desactivada.
+
+## Perfil real y Modo Familia MVP 04.4.7 / 07 · 02/12/2026
+- **Código de retorno:** el backend lo emite (comprobado en vivo), pero el panel quedaba **debajo** de las tarjetas y del bloque de retos. Ahora va arriba, en cuanto llega. Solo se emite con «después» en `S7_compartir`, «guardar código» en S8, una pausa por riesgo o el modo `familia_diferida`.
+- **Perfil real:** fluye por `updated_profile` → adaptador → `TurnoVista.perfil` → «Tu perfil», sin cambios adicionales.
+- **Modo Familia (MVP):**
+  - Tercera pestaña «Para tu familia» (`FamiliaPanel`) con `family_comparison_note` y, por alternativa, duración, inversión estimada, estado económico, requisitos, salidas laborales y consejo recibidos. No se redacta ni se calcula nada.
+  - `TurnoVista.notaFamilia` la llena el gateway.
+  - Transición «Turno de la familia» mientras llega un dilema `S7_familia_*`, que el backend decide.
+  - Cierre «¡Terminaste tu orientación!» cuando el backend termina sin pregunta.
+- No se corrige desde React el reinicio del progreso familiar parcial: sigue pendiente del backend (04.4.6.4 y 04.4.7).
+- **Pruebas:** `Familia.test.tsx` (7). Los archivos de orientación pasan uno por uno: Familia 7, PerfilEnOrientacion 10, RetosEnResultados 10, Reanudacion 27, OrientationController 19 y HttpGateway 20. En la ejecución conjunta, el equipo tenía unos 0,9 GB libres y hubo timeouts del entorno.
+  - Se dio a las pruebas de integración del Modo Familia 20 s de margen y 5 s a una espera diferida.
+  - Typecheck, lint, build y `git diff --check` correctos.
+- **Bundle:** `index` 495,84 kB. `OrientationPage` pasa de 35,31 a 56,67 kB, porque el panel familiar incluye las cabeceras de carrera; candidato a carga diferida. El laboratorio no aparece en `dist`.
+- **Código de retorno (corrección validada con E2E en Edge):** prueba real en Edge sin interfaz mediante DevTools Protocol, contra Vite y FastAPI. Se emite al elegir «Sí, después (te doy un código)» en `S7_compartir`: FastAPI lo devuelve y el adaptador, el controlador y el panel lo conservan. **Causa:** el panel quedaba fuera de la vista (y = 1.320 px en una página de 6.778 px) porque el foco iba a la pregunta siguiente. **Corrección:** al llegar un código nuevo, el panel se desplaza al centro y recibe el foco. En el E2E queda dentro de la vista y con el foco, sin errores de consola. Es una validación automatizada en navegador real, **no una validación manual del usuario**.
+- El recorrido público sigue desactivado.
+
+## Integración del explorador de recomendaciones (fase 06) · 02/12/2026
+- Se incorporó por cherry-pick el commit de Codex `eabc8cb` (8 archivos de `features/carreras`), sin conflictos, como `ca533d8`.
+- **Integración:** `ResultadosPanel` carga `RecomendacionesExplorador` de forma diferida, con Suspense, siguiendo su README. Se conservan la integridad de resultados, los avisos, NEXI Challenges, el perfil, la pestaña familiar, el código de retorno, el foco y los estados de bloqueo. Las tres pruebas de integración pasan a buscar los nombres de carrera como `h4`, el nivel que usa el explorador.
+- **Pruebas por archivo:** Carreras 16, RetosEnResultados 10, PerfilEnOrientacion 10, HttpGateway 20, Familia 7, Reanudacion 27, Recommendations 14 y ResultadosEspeciales 21: **125/125**. Typecheck, lint, build y `git diff --check` correctos.
+- **Bundle:** `index` pasa de 495,84 a 497,48 kB y el explorador queda en un chunk diferido de 61,10 kB.
+- **E2E en Edge real con P01** (DevTools Protocol): tres carreras reales, detalle abierto con datos del backend y comparación de tres (4 columnas y 8 filas), sin errores de consola.
+- **Limitación:** el cierre con Escape no se pudo confirmar en el navegador sin interfaz porque el foco no queda dentro del diálogo en esa ventana. Está cubierto por las pruebas de Codex y queda para la revisión manual.
+
+## Cierre de integración y activación pública · 02/12/2026
+
+- **Contrato (backend 6f275ba):** el 409 `pregunta_desfasada` trae `detalle.turno`, que el OpenAPI no describe (ni el servido ni el versionado). Se trata como extensión explícita y validada, y la discrepancia está documentada en `frontend/contracts/README.md`. La resincronización ocurre solo con el turno íntegro de la misma sesión y sin historial inventado. El POST incierto sigue sin reintentarse. Se probó con un 409 real del backend local (S1_descripcion).
+- **Texto libre:** se usa `message` solo con `texto_corto` y `respuesta` en las demás preguntas. Omitir solo es posible si la pregunta lo permite (ya lo cumplía el adaptador).
+- **Activación:** `gatewayProduccion()` crea el HttpGateway real con `VITE_API_BASE_URL`. Si falta o no es válida, el CTA final queda deshabilitado.
+  - Recorrido: Landing → Onboarding (solo «Solo yo») → S0_aviso real.
+  - Disponibles: recomendaciones, explorador, detalle, comparador, perfil con gráficos, Modo Familia y NEXI Challenges (ya no solo en desarrollo).
+  - Reiniciar con Salir → Landing crea una sesión anónima nueva. Si el backend está caído se muestra «No pudimos conectar», sin fixtures.
+  - Los laboratorios y perfiles ficticios siguen solo en desarrollo; se verificó que el build no los incluye.
+- **Retomar con código no se ofrece en público:** el panel se sustituye por «Retomar más tarde aún no está disponible». Como el backend incluye el código también en `agent_message`, el gateway público lo retira de ese texto.
+- **DetalleCarrera:** E2E en un navegador real con teclado.
+  - Al abrir con Enter, el foco entra en el diálogo.
+  - Tab y Shift+Tab quedan contenidos.
+  - Escape cierra y el foco vuelve al disparador.
+  - No hizo falta corregir código: el fallo previo venía del headless sin emulación de foco.
+- **E2E público (build de producción + backend real, Edge headless):** 16 turnos hasta 3 recomendaciones reales, con 0 errores de consola. El backend solo admite CORS desde `localhost:5173`, así que el E2E usó una instancia de prueba con la seguridad web desactivada.
+
+## NEXI Challenges en la orientación (`S3_reto`) y onboarding simplificado · 02/12/2026
+
+- La etapa `S3_reto` reutiliza los retos y sus reflexiones; el mapeo solo usa lo declarado (ver `docs/features/challenges.md`). Se envía una única respuesta por el controlador existente, y omitir envía `codigos: []`.
+- El onboarding muestra solo «Solo yo» y avisa de que la familia acompaña después con el resumen familiar. El contrato interno `EXPERIENCIAS` no cambia.
+- El mapa de autoconocimiento muestra las elecciones aceptadas de `S3_reto` con la procedencia «De tus retos».
+- **Mapeo aprobado:** disfrute ≥ 4 o «repetiría: sí» funciona como criterio de preferencia declarada, no como evaluación psicométrica. El valor del disfrute nunca se envía. Solo viajan códigos, y cada código del reto entra como un gusto declarado con las etiquetas fijas del banco. No hay pesos derivados del disfrute.
+- **E2E real (FastAPI `cc58df5`, servidor de desarrollo en `localhost:5173`, Edge headless con la seguridad web activa, 41 peticiones `/turn`, todas 200):**
+  - **Onboarding:** muestra solo «Solo yo» y la nota familiar.
+  - **Ruta completa:** S0 → S1 → S2 → S3 (… S3_preocupacion → **S3_reto**) → 3 dilemas S4 → S6_feedback → 3 recomendaciones.
+  - **Reto y envío:** se jugó «Tu primer emprendimiento» con la reflexión Mucho + Crear + Decidir. La revisión mostró `emprende_primer`, `crear` y `decidir`; se desmarcó `decidir`. Un triple clic produjo un solo POST, `{pregunta_id:'S3_reto', codigos:['emprende_primer','crear']}`.
+  - **Interfaz posterior:**
+    - El mapa muestra «De tus retos».
+    - El detalle, el comparador (3 columnas) y Modo Familia funcionan.
+    - Bajo los resultados aparece «Vuelve a jugar» con su aclaración.
+  - **Otras rutas:**
+    - Omitir envía `codigos: []` y la sesión termina en 3 recomendaciones.
+    - La ruta corta (S2 «Ahora no…») no incluye `S3_reto` y termina en 3 recomendaciones.
+  - **Consola:** sin errores de CORS ni de la aplicación. Solo hubo un 404 de `/favicon.ico` (`index.html` no declara icono; es previo) y avisos de Recharts por gráficos montados en pestañas ocultas.
+- **Consumo en el motor (experimento controlado por API, mismas respuestas):**
+  - Con `['emprende_primer','crear']`, `updated_profile.intereses` pasa de `[]` a `[creatividad, emprender, negocios]` y las recomendaciones son Gastronomía, Administración de Empresas e Ingeniería Industrial.
+  - Con `[]` son Desarrollo de Software, Redes y Computación en la Nube e Ingeniería de Sistemas.
+  - En el backend, `flujo.py` suma `efectos.etiquetas` a `perfil.etiquetas` y `motor.puntuar` las usa vía `afinidad`.
+  - **Limitación del backend:** `updated_profile.intereses` se trunca a 10 etiquetas ordenadas, así que con perfiles ricos las nuevas pueden no verse aunque sí puntúen.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - OpenAPI disponible en el backend según confirmación del usuario; queda revisar y exportar el contrato para 04.4, acordar el generador y conectar el adaptador tipado. No generar tipos manualmente.

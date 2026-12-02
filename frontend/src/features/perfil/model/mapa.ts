@@ -9,6 +9,8 @@ export const PREGUNTAS_DECLARABLES: Record<string, DeclaracionVista['categoria']
   S4_gusto_vs_viabilidad: 'prioridad',
   S4_facilidad_vs_viabilidad: 'prioridad',
   S3_preocupacion: 'preocupacion',
+  // Etapa de retos: actividades que el estudiante declaró disfrutar (reflexión cerrada), aceptadas por el backend.
+  S3_reto: 'experiencia',
 }
 
 /** Convierte una respuesta ACEPTADA en declaración: solo códigos de opciones cerradas, nunca texto libre. */
@@ -25,18 +27,18 @@ export function registrarDeclaracion(lista: DeclaracionVista[], d: DeclaracionVi
 }
 
 /** `texto`: lo que eligió o declaró el estudiante; `contexto`: la pregunta original (solo en elecciones de la sesión). */
-export type ItemMapa = { clave: string; texto: string; origen: 'perfil' | 'sesion'; contexto?: string }
+export type ItemMapa = { clave: string; texto: string; origen: 'perfil' | 'sesion' | 'experiencia'; contexto?: string }
 export type MapaAutoconocimiento = Record<'fortalezas' | 'intereses' | 'prioridades' | 'preocupaciones', ItemMapa[]>
 
 /** Cuatro cuadrantes con información declarada y trazable; sin inferencias ni ponderaciones. */
 export function construirMapa(perfil: PerfilVista | null, declaraciones: DeclaracionVista[]): MapaAutoconocimiento {
-  const deSesion = (categoria: DeclaracionVista['categoria']) =>
+  const deSesion = (categoria: DeclaracionVista['categoria'], origen: 'sesion' | 'experiencia' = 'sesion') =>
     declaraciones.filter(d => d.categoria === categoria)
-      .flatMap(d => d.etiquetas.map(texto => ({ clave: `${d.preguntaId}:${texto}`, texto, origen: 'sesion' as const, contexto: d.pregunta })))
+      .flatMap(d => d.etiquetas.map(texto => ({ clave: `${d.preguntaId}:${texto}`, texto, origen, contexto: d.pregunta })))
   const dePerfil = (lista: readonly string[], campo: string) => lista.map((texto, i) => ({ clave: `${campo}:${i}:${texto}`, texto, origen: 'perfil' as const }))
   return {
     fortalezas: dePerfil(perfil?.fortalezas ?? [], 'fortalezas'),
-    intereses: dePerfil(perfil?.intereses ?? [], 'intereses'),
+    intereses: [...dePerfil(perfil?.intereses ?? [], 'intereses'), ...deSesion('experiencia', 'experiencia')],
     prioridades: deSesion('prioridad'),
     preocupaciones: deSesion('preocupacion'),
   }

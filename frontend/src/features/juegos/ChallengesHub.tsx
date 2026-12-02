@@ -12,7 +12,7 @@ import { Reflexion } from './ui/Reflexion'
 import { RetoArte } from './ui/RetoArte'
 import { RetoCard } from './ui/RetoCard'
 
-type Props = { catalogo?: readonly RetoMeta[]; adapter?: ChallengesAdapter }
+type Props = { catalogo?: readonly RetoMeta[]; adapter?: ChallengesAdapter; intro?: ReactNode }
 const ETIQUETAS_GUSTO: Record<string, string> = Object.fromEntries(GUSTOS_RETO.map(g => [g.codigo, g.etiqueta]))
 const adapterLocal = new LocalChallengesAdapter()
 
@@ -33,7 +33,7 @@ function Titulo({ children }: { children: ReactNode }) {
 }
 
 /** NEXI Challenges (propuesta): selector, detalle, juego, reflexión y resumen. Todo en memoria, sin red ni puntajes. */
-export function ChallengesHub({ catalogo = RETOS, adapter = adapterLocal }: Props) {
+export function ChallengesHub({ catalogo = RETOS, adapter = adapterLocal, intro }: Props) {
   const [estado, dispatch] = useReducer(flujoRetos, ESTADO_RETOS)
   const componentes = useMemo(() => new Map<RetoId, ComponentType<RetoProps>>(
     catalogo.filter(retoJugable).map(r => [r.id, lazy(r.cargar!)])), [catalogo])
@@ -55,7 +55,7 @@ export function ChallengesHub({ catalogo = RETOS, adapter = adapterLocal }: Prop
           <NexiAvatar state="descubrimiento" caption={false} />
           <div>
             <Titulo>Elige un minireto</Titulo>
-            <p className="mt-2 text-muted">Es solo para explorar: <strong className="text-foreground">no cambia tus opciones</strong> ni mide tus capacidades.</p>
+            <p className="mt-2 text-muted">{intro ?? <>Es solo para explorar: <strong className="text-foreground">no cambia tus opciones</strong> ni mide tus capacidades.</>}</p>
           </div>
         </div>
         <ul className="mt-8 grid gap-5 md:grid-cols-3">
