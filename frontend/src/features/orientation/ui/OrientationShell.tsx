@@ -24,10 +24,12 @@ type Props = {
   antesDePregunta?: ReactNode
   /** Oculta (sin desmontar) la pregunta vigente, p. ej. mientras se ve «Tu perfil»; conserva su selección. */
   ocultarPregunta?: boolean
+  /** Cambia con cada turno aceptado: reinicia la selección aunque la pregunta repita su ID. */
+  claveTurno?: number
 }
 
 /** Presentación inmersiva: NEXI, progreso, conversación y área interactiva. No conoce gateway ni contrato. */
-export function OrientationShell({ turno, mensajes, onAnswer, disabled, acciones, banner, antesDePregunta, ocultarPregunta = false }: Props) {
+export function OrientationShell({ turno, mensajes, onAnswer, disabled, acciones, banner, antesDePregunta, ocultarPregunta = false, claveTurno = 0 }: Props) {
   const etapa = turno?.etapa ?? 'S0'
   const pregunta = preguntaActiva(turno)
   const nexi = turno?.aviso ? 'acompañamiento' : nexiPara(etapa, pregunta?.id)
@@ -61,7 +63,7 @@ export function OrientationShell({ turno, mensajes, onAnswer, disabled, acciones
           {antesDePregunta}
           {turno && pregunta && (
             <div hidden={ocultarPregunta} className="rounded-xl border border-border bg-surface/90 p-5 shadow-soft backdrop-blur sm:p-8">
-              <QuestionRenderer key={pregunta.id} pregunta={pregunta} onAnswer={onAnswer}
+              <QuestionRenderer key={`${pregunta.id}:${claveTurno}`} pregunta={pregunta} onAnswer={onAnswer}
                 disabled={disabled} carrerasFeedback={carrerasDelTurno(turno)} />
             </div>
           )}

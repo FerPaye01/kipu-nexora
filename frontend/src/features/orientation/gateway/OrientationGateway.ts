@@ -5,9 +5,15 @@ import type { PreguntaVista, RespuestaVista, TurnoVista } from '../model/vista'
 export type ErrorOrientacion =
   | { tipo: 'red' } // sin conexión, tiempo agotado o 5xx
   | { tipo: 'sesion_no_encontrada'; mensaje?: string }
-  | { tipo: 'pregunta_desfasada'; pendiente: PreguntaVista | null; mensaje?: string }
+  /** 409. HTTP solo entrega el ID pendiente (`preguntaPendienteId`); `pendiente` completa solo en el recorrido simulado. */
+  | { tipo: 'pregunta_desfasada'; pendiente: PreguntaVista | null; preguntaPendienteId?: string | null; mensaje?: string }
   | { tipo: 'validacion'; mensaje?: string }
   | { tipo: 'demasiadas_solicitudes'; mensaje?: string }
+  /**
+   * POST de respuesta enviado sin confirmación (red, tiempo agotado, 5xx o respuesta ilegible): el backend pudo
+   * haberlo procesado. No se reintenta ni se reenvía; la recuperación corresponde a 04.4.6.
+   */
+  | { tipo: 'incierto'; mensaje?: string }
 
 export class GatewayError extends Error {
   readonly detalle: ErrorOrientacion

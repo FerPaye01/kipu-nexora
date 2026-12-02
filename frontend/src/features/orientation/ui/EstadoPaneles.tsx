@@ -14,7 +14,9 @@ export function NexiPensando({ lento }: { lento: boolean }) {
   )
 }
 
-const textos: Record<Exclude<ErrorOrientacion['tipo'], 'pregunta_desfasada' | 'validacion'>, string> = {
+const textos: Record<Exclude<ErrorOrientacion['tipo'], 'validacion'>, string> = {
+  pregunta_desfasada: 'Tu sesión se desincronizó: el servidor espera otra pregunta. Para continuar con seguridad, empieza de nuevo.',
+  incierto: 'No sabemos si tu última respuesta llegó al servidor. Para no duplicarla, no la reenviaremos. Puedes empezar de nuevo.',
   red: 'No pudimos conectar. Revisa tu conexión e inténtalo otra vez.',
   sesion_no_encontrada: 'La sesión venció o se reinició el servidor.',
   demasiadas_solicitudes: 'Vamos muy rápido; espera un momento antes de reintentar.',
@@ -22,8 +24,9 @@ const textos: Record<Exclude<ErrorOrientacion['tipo'], 'pregunta_desfasada' | 'v
 
 /** Errores que detienen el flujo (orientation.md §9). 409 no llega aquí y 422 se muestra junto a la pregunta. */
 export function ErrorPanel({ error, onReintentar, onReiniciar }: { error: ErrorOrientacion; onReintentar: () => void; onReiniciar: () => void }) {
-  if (error.tipo === 'pregunta_desfasada' || error.tipo === 'validacion') return null
-  const reiniciar = error.tipo === 'sesion_no_encontrada'
+  // 409 con pregunta completa (recorrido simulado) se resuelve sin panel; 422 se muestra junto a la pregunta.
+  if ((error.tipo === 'pregunta_desfasada' && error.pendiente) || error.tipo === 'validacion') return null
+  const reiniciar = error.tipo === 'sesion_no_encontrada' || error.tipo === 'pregunta_desfasada' || error.tipo === 'incierto'
   return (
     <div role="alert" tabIndex={-1} className="rounded-xl border border-danger bg-surface p-5">
       <p className="font-semibold">{('mensaje' in error && error.mensaje) || textos[error.tipo]}</p>

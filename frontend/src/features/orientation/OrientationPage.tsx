@@ -67,6 +67,7 @@ export default function OrientationPage({ gateway, modo, onSalir, banner, tiempo
     <OrientationShell turno={estado.turno} mensajes={estado.mensajes} onAnswer={responder}
       disabled={estado.fase !== 'pregunta' && estado.fase !== 'listo'} acciones={acciones} banner={banner}
       ocultarPregunta={conPestanas && pestana === 'perfil'}
+      claveTurno={estado.turnosRecibidos}
       antesDePregunta={<div ref={special} className="space-y-5">
         {enviando && <NexiPensando lento={estado.lento} />}
         {estado.fase === 'error' && estado.error && <ErrorPanel error={estado.error} onReintentar={reintentar} onReiniciar={reiniciar} />}

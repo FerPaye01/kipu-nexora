@@ -23,10 +23,12 @@ export type EstadoOrientacion = {
   lento: boolean
   /** Elecciones cerradas aceptadas (S3_ambicion, S3_preocupacion, S4_*), solo en memoria, para el perfil (05.2). */
   declaraciones: DeclaracionVista[]
+  /** Turnos aceptados: identifica cada pregunta recibida aunque repita el ID (p. ej. `S6_feedback`). */
+  turnosRecibidos: number
 }
 
 export const ESTADO_INICIAL: EstadoOrientacion = {
-  fase: 'inactivo', sessionId: null, turno: null, mensajes: [], pendiente: null, error: null, peticion: 0, lento: false, declaraciones: [],
+  fase: 'inactivo', sessionId: null, turno: null, mensajes: [], pendiente: null, error: null, peticion: 0, lento: false, declaraciones: [], turnosRecibidos: 0,
 }
 
 export type Accion =
@@ -57,6 +59,8 @@ export function reducer(estado: EstadoOrientacion, accion: Accion): EstadoOrient
       }
     case 'REINTENTAR':
       if (estado.fase !== 'error' || !estado.pendiente) return estado
+      // Sin reenvío ciego: un envío incierto o una sesión desincronizada solo admiten empezar de nuevo.
+      if (estado.error?.tipo === 'incierto' || estado.error?.tipo === 'pregunta_desfasada') return estado
       // Mismo envío; el mensaje del estudiante ya está en el historial y no se duplica.
       return { ...estado, fase: estado.pendiente.tipo === 'iniciar' ? 'iniciando' : 'enviando', error: null, lento: false, peticion: accion.peticion }
     case 'LENTO':
@@ -70,6 +74,7 @@ export function reducer(estado: EstadoOrientacion, accion: Accion): EstadoOrient
       return {
         ...estado, sessionId, turno, pendiente: null, error: null, lento: false,
         declaraciones: registrarDeclaracion(estado.declaraciones, aceptada),
+        turnosRecibidos: estado.turnosRecibidos + 1,
         fase: turno.status === 'ready' ? 'listo' : 'pregunta',
         mensajes: [...estado.mensajes, { id: `nexi-${accion.peticion}`, emisor: 'nexi', texto: turno.mensajeNexi }],
       }
@@ -77,6 +82,8 @@ export function reducer(estado: EstadoOrientacion, accion: Accion): EstadoOrient
     case 'FALLO': {
       if (accion.peticion !== estado.peticion || !ocupado(estado.fase)) return estado
       const { error } = accion
+      // 409 vía HTTP: solo hay ID pendiente; no se reconstruye la pregunta ni se permite seguir respondiendo la desfasada.
+      if (error.tipo === 'pregunta_desfasada' && !error.pendiente) return { ...estado, fase: 'error', error, lento: false }
       if (error.tipo === 'pregunta_desfasada' && estado.turno) {
         // Sin error visible: se dibuja la pregunta pendiente y se retira la respuesta no aceptada.
         return {
