@@ -673,6 +673,14 @@ Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en 
 - **Código de retorno (corrección validada con E2E en Edge):** prueba real en Edge sin interfaz mediante DevTools Protocol, contra Vite y FastAPI. Se emite al elegir «Sí, después (te doy un código)» en `S7_compartir`: FastAPI lo devuelve y el adaptador, el controlador y el panel lo conservan. **Causa:** el panel quedaba fuera de la vista (y = 1.320 px en una página de 6.778 px) porque el foco iba a la pregunta siguiente. **Corrección:** al llegar un código nuevo, el panel se desplaza al centro y recibe el foco. En el E2E queda dentro de la vista y con el foco, sin errores de consola. Es una validación automatizada en navegador real, **no una validación manual del usuario**.
 - El recorrido público sigue desactivado.
 
+## Integración del explorador de recomendaciones (fase 06) · 02/12/2026
+- Se incorporó por cherry-pick el commit de Codex `eabc8cb` (8 archivos de `features/carreras`), sin conflictos, como `ca533d8`.
+- **Integración:** `ResultadosPanel` carga `RecomendacionesExplorador` de forma diferida, con Suspense, siguiendo su README. Se conservan la integridad de resultados, los avisos, NEXI Challenges, el perfil, la pestaña familiar, el código de retorno, el foco y los estados de bloqueo. Las tres pruebas de integración pasan a buscar los nombres de carrera como `h4`, el nivel que usa el explorador.
+- **Pruebas por archivo:** Carreras 16, RetosEnResultados 10, PerfilEnOrientacion 10, HttpGateway 20, Familia 7, Reanudacion 27, Recommendations 14 y ResultadosEspeciales 21: **125/125**. Typecheck, lint, build y `git diff --check` correctos.
+- **Bundle:** `index` pasa de 495,84 a 497,48 kB y el explorador queda en un chunk diferido de 61,10 kB.
+- **E2E en Edge real con P01** (DevTools Protocol): tres carreras reales, detalle abierto con datos del backend y comparación de tres (4 columnas y 8 filas), sin errores de consola.
+- **Limitación:** el cierre con Escape no se pudo confirmar en el navegador sin interfaz porque el foco no queda dentro del diálogo en esa ventana. Está cubierto por las pruebas de Codex y queda para la revisión manual.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - OpenAPI disponible en el backend según confirmación del usuario; queda revisar y exportar el contrato para 04.4, acordar el generador y conectar el adaptador tipado. No generar tipos manualmente.

@@ -38,7 +38,7 @@ describe('Selector bajo resultados válidos', () => {
     const boton = await verRetos()
     const titulo = screen.getByRole('heading', { level: 3, name: /NEXI Challenges/ })
     expect(screen.getByText(/jugar no modifica tus recomendaciones/)).toBeTruthy()
-    const ultimaTarjeta = screen.getByRole('heading', { level: 2, name: 'Estructura test-c' })
+    const ultimaTarjeta = screen.getByRole('heading', { level: 4, name: 'Estructura test-c' })
     expect(ultimaTarjeta.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(within(screen.getByRole('list', { name: 'Retos disponibles' })).getAllByRole('listitem').map(li => li.textContent?.trim()))
       .toEqual(['Conecta la solución', 'Diseña tu espacio', 'Tu primer emprendimiento'])
@@ -70,7 +70,7 @@ describe('Selector bajo resultados válidos', () => {
 
     await user.click(screen.getByRole('button', { name: /Cerrar retos/ }))
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /Ver retos/ })))
-    expect(screen.getAllByRole('heading', { level: 2, name: /^Estructura test-/ })).toHaveLength(3)
+    expect(screen.getAllByRole('heading', { level: 4, name: /^Estructura test-/ })).toHaveLength(3)
     expect((screen.getByRole('radio', { name: /Listo, sigamos/ }) as HTMLInputElement).checked).toBe(true)
     expect(screen.getByRole('log').childElementCount).toBe(mensajes)
     expect(g.iniciar).toHaveBeenCalledTimes(1)

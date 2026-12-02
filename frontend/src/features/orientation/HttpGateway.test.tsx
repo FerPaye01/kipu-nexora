@@ -182,7 +182,7 @@ describe('Integración con el controlador existente (OrientationPage + gateway H
     await user.click(screen.getByRole('button', { name: /^Enviar/ }))
     // Continuidad: se envía el session_id del último turno aceptado (los ejemplos oficiales provienen de sesiones distintas).
     expect(cuerpos()[2]).toEqual({ session_id: recomendaciones.session_id, respuesta: { pregunta_id: 'S6_feedback', codigos: ['me_interesa'], career_id: primera.career_id } })
-    await screen.findByRole('heading', { level: 2, name: 'Nombre actualizado por el backend' })
+    await screen.findByRole('heading', { level: 4, name: 'Nombre actualizado por el backend' })
     await waitFor(() => expect((screen.getByRole('radio', { name: 'Me interesa' }) as HTMLInputElement).checked).toBe(false))
   })
 

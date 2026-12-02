@@ -82,7 +82,7 @@ describe('Pestañas de resultados', () => {
     expect(screen.getByText('Te interesa: tecnología, programar y videojuegos.')).toBeTruthy()
 
     await user.click(pestana('Tus opciones'))
-    expect(screen.getAllByRole('heading', { level: 2, name: /^Estructura test-/ })).toHaveLength(3)
+    expect(screen.getAllByRole('heading', { level: 4, name: /^Estructura test-/ })).toHaveLength(3)
     expect((screen.getByRole('radio', { name: /Listo, sigamos/ }) as HTMLInputElement).checked).toBe(true)
     expect(screen.getByRole('log').childElementCount).toBe(mensajes)
     await user.click(pestana('Tu perfil'))

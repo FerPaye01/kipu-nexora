@@ -3,7 +3,9 @@ import { Button } from '@heroui/react'
 import { RotateCcw } from 'lucide-react'
 import { integridadResultados } from '../model/resultados'
 import type { RecomendacionVista } from '../model/recomendacion'
-import { RecommendationCard } from './RecommendationCard'
+
+// Fase 06 (Codex): explorador con detalle y comparador, cargado de forma diferida dentro de resultados válidos.
+const RecomendacionesExplorador = lazy(() => import('@/features/carreras/RecomendacionesExplorador'))
 
 // NEXI Challenges (04.5.5): solo en desarrollo hasta acordar la integración (challenges.md §7); en producción no se incluye.
 const RetosEnResultados = import.meta.env.DEV ? lazy(() => import('@/features/juegos/RetosEnResultados')) : null
@@ -24,7 +26,9 @@ export function ResultadosPanel({ recomendaciones, onReiniciar, disabled = false
   return <section className="space-y-5">
     <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold">Caminos para explorar</h2>
     <p role="status">Alternativas recibidas. Estas opciones no deciden por ti.</p>
-    <div className="grid gap-5">{recomendaciones!.map(r => <RecommendationCard key={r.id} recomendacion={r} />)}</div>
+    <Suspense fallback={<p role="status">Preparando tus alternativas…</p>}>
+      <RecomendacionesExplorador recomendaciones={recomendaciones!} disabled={disabled} />
+    </Suspense>
     {/* Solo con resultados válidos: los estados ausentes, inválidos o incompletos salen antes y el aviso de riesgo sustituye este panel. */}
     {RetosEnResultados && <Suspense fallback={null}><RetosEnResultados disabled={disabled} /></Suspense>}
   </section>
