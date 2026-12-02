@@ -364,6 +364,26 @@ preguntas:
       - {codigo: "ciudad", etiqueta: "Tener que mudarme de ciudad", efectos: {banderas: [aviso_sede]}}
       - {codigo: "nada", etiqueta: "Nada en especial"}
 
+  - id: S3_reto
+    estado: S3
+    tipo: opcion_multiple
+    tipo_banco: aspiraciones
+    alimenta: gustos
+    fuente: "NEXI Challenges: reflexión cerrada del estudiante, solo suma gustos (aprobado el 02-12)"
+    texto: "¿Qué retos de NEXI disfrutaste y qué te gustó más de ellos?"
+    ayuda: "Marca lo que aplique. Si no jugaste, puedes saltarla."
+    min_selecciones: 1
+    max_selecciones: 7
+    permite_saltar: true
+    opciones:
+      - {codigo: "logica_conecta", etiqueta: "Conecta la solución", efectos: {etiquetas: [resolver_problemas, analizar]}}
+      - {codigo: "espacial_disena", etiqueta: "Diseña tu espacio", efectos: {etiquetas: [diseno, construccion]}}
+      - {codigo: "emprende_primer", etiqueta: "Tu primer emprendimiento", efectos: {etiquetas: [emprender, negocios]}}
+      - {codigo: "resolver", etiqueta: "Resolver", efectos: {etiquetas: [resolver_problemas]}}
+      - {codigo: "crear", etiqueta: "Crear", efectos: {etiquetas: [creatividad]}}
+      - {codigo: "decidir", etiqueta: "Decidir", efectos: {etiquetas: [liderar]}}
+      - {codigo: "planificar", etiqueta: "Planificar", efectos: {etiquetas: [organizar]}}
+
   # ------------------------------------------------------------------
   # S4 · Dilemas de pesos (comparación por pares; logica §3.6)
   # ------------------------------------------------------------------
@@ -566,10 +586,10 @@ rutas:
   prioridad: [corta, conflicto, exploracion, informacion, directa]
   por_defecto: directa
   planes:
-    exploracion: [S3_dia_ideal, S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion]
-    informacion: [S3_areas, S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion]
-    conflicto: [S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion]
-    directa: [S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion]
+    exploracion: [S3_dia_ideal, S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion, S3_reto]
+    informacion: [S3_areas, S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion, S3_reto]
+    conflicto: [S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion, S3_reto]
+    directa: [S3_gustos_swipe, S3_notas, S3_ambicion, S3_presupuesto, S3_preocupacion, S3_reto]
     corta: [S3_gustos_swipe, S3_presupuesto]
   reglas:
     - {condicion: bandera_dinero, accion: mover_al_inicio, pregunta: S3_presupuesto}

@@ -156,3 +156,12 @@ Si entran varias carreras a la vez, se dice "Entran {a} y {b}." sin la razón co
 |---|---|---|
 | `mi_carrera` · "Ver más información en Mi Carrera (MTPE)" | https://micarrera.trabajo.gob.pe | Plataforma oficial del MTPE (test vocacional, carreras, becas) |
 | `sovio` · "Pedir orientación gratuita en SOVIO (MTPE)" | No hay una página propia de SOVIO. Se entra por el módulo "Apoyo vocacional" de https://micarrera.trabajo.gob.pe | Contacto oficial: orientacionvocacional@trabajo.gob.pe (carta de servicios del MTPE). No se inventó ninguna dirección |
+
+## NEXI Challenges antes de recomendar (02-12)
+
+| # | Qué | Marca | Dónde |
+|---|---|---|---|
+| R.1 | **Pregunta nueva `S3_reto`** (`opcion_multiple`, se puede saltar) al final del plan S3 de exploración, información, conflicto y directa (no en `corta`, que es la ruta de pocas preguntas). Pedido de Miguel: que los retos sean evidencia de intereses antes de recomendar | Aprobada (02-12) | `backend/data/banco-preguntas.yaml` |
+| R.2 | **Traducción a gustos:** `logica_conecta` → resolver problemas, analizar · `espacial_disena` → diseño, construcción · `emprende_primer` → emprender, negocios · `resolver` → resolver problemas · `crear` → creatividad · `decidir` → liderar · `planificar` → organizar. Solo suma gustos (G), nunca capacidad: no se evalúa ni se penaliza | Aprobada (02-12) | `backend/data/banco-preguntas.yaml` |
+| R.3 | El frontend decide cuándo un reto "le gustó" (por ejemplo, disfrute ≥ 4 o "lo repetiría: sí") y envía solo códigos. Texto de la pregunta: "¿Qué retos de NEXI disfrutaste y qué te gustó más de ellos?" | Interpretación | `docs/api-contract.md` (sección `S3_reto`) |
+| R.4 | No cambia el contrato ni `/openapi.json`: usa tipos y campos existentes. El banco pasa de 30 a 31 preguntas | Verificado (02-12) | — |

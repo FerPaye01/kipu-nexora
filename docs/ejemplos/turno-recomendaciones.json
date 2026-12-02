@@ -1,8 +1,8 @@
 {
-  "session_id": "f9f3a7e1-83cf-494f-955e-93f26985062c",
+  "session_id": "1bcf57a3-add4-451b-bc13-f7061d0ec094",
   "status": "ready",
   "estado": "S5",
-  "profile_completeness": 67,
+  "profile_completeness": 83,
   "updated_profile": {
     "edad": 16,
     "grado": "5.° de secundaria",
@@ -23,7 +23,7 @@
     },
     "presupuesto_mensual_soles": 800,
     "preferencia": "Empezar a trabajar pronto (unos 3 años de estudio)",
-    "preocupacion": ""
+    "preocupacion": "Que sea muy cara"
   },
   "agent_message": "Con lo que me contaste, estas 3 opciones del catálogo oficial encajan contigo:",
   "pregunta": {

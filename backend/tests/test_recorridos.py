@@ -391,3 +391,31 @@ def test_familia_diferida_con_codigo_de_retorno(ctx):
 def test_nota_comparativa(pesos_f, nota):
     pesos_e = {"gusto": 0.4, "capacidad": 0.3, "viabilidad": 0.3}
     assert familia.nota_comparativa(pesos_e, pesos_f) == nota
+
+
+# ---------- NEXI Challenges (S3_reto, aprobado el 02-12) ----------
+
+
+def test_reto_suma_gustos_antes_de_recomendar(ctx):
+    sesion = flujo.nueva_sesion(ctx)
+    vistas = recorrer(
+        ctx,
+        sesion,
+        {"S2_dificultad": ("ya_tengo_idea",), "S3_reto": ("espacial_disena", "crear")},
+        hasta="S6_feedback",
+    )
+    s3 = [pid for pid in ids(vistas) if pid.startswith("S3_")]
+    assert s3[-1] == "S3_reto"  # al final de S3, antes de los dilemas
+    assert {"diseno", "construccion", "creatividad"} <= sesion.perfil.etiquetas
+    assert sesion.puntos is not None  # luego vinieron los dilemas y la recomendación
+
+
+def test_reto_se_puede_saltar_y_no_aparece_en_la_ruta_corta(ctx):
+    sesion = flujo.nueva_sesion(ctx)
+    recorrer(ctx, sesion, {"S2_dificultad": ("no_conozco_carreras",)}, hasta="S3_reto")
+    flujo.responder(sesion, Respuesta("S3_reto"), ctx)  # saltar: codigos []
+    assert sesion.cola[0] != "S3_reto"
+
+    corta = flujo.nueva_sesion(ctx)
+    vistas = recorrer(ctx, corta, {"S2_dificultad": ("ahora_no",)})
+    assert "S3_reto" not in ids(vistas)

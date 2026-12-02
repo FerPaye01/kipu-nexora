@@ -152,6 +152,24 @@ Cursos oficiales (los 7 del catálogo): Matemática, Comunicación, Ciencia y Te
 
 Códigos de `rango_presupuesto` (decididos el 29-11; ver `logica-orientacion.md` §3.3): `hasta_700`, `700_1200`, `1200_1800`, `mas_1800`, `no_se`. El backend usa el límite bajo de cada rango.
 
+#### Pregunta `S3_reto` (NEXI Challenges, aprobada el 02-12)
+
+Los NEXI Challenges forman parte de la exploración **antes** de recomendar. No cambia el contrato: es una pregunta más del banco, de tipo `opcion_multiple`, que llega al final de S3 (antes de los dilemas) en todas las rutas salvo `corta`.
+
+- Cuando llega `pregunta.id == "S3_reto"`, el frontend muestra los retos y, con la reflexión del estudiante, responde `respuesta: { pregunta_id: "S3_reto", codigos: [...] }`. Si no jugó, la salta con `codigos: []`.
+- Códigos: el id de cada reto que **le gustó** (`logica_conecta`, `espacial_disena`, `emprende_primer`) y sus respuestas a "¿Qué te gustó más?" (`resolver`, `crear`, `decidir`, `planificar`). El frontend decide cuándo un reto cuenta como "le gustó" (por ejemplo, disfrute ≥ 4 o "lo repetiría: sí"). `nada_especial` no se envía.
+- En el motor, cada código **solo suma gustos** (G), nunca capacidad: no hay puntajes ni penalizaciones.
+
+| Código | Suma estas etiquetas |
+|---|---|
+| `logica_conecta` | `resolver_problemas`, `analizar` |
+| `espacial_disena` | `diseno`, `construccion` |
+| `emprende_primer` | `emprender`, `negocios` |
+| `resolver` | `resolver_problemas` |
+| `crear` | `creatividad` |
+| `decidir` | `liderar` |
+| `planificar` | `organizar` |
+
 #### `Recomendacion`
 
 Igual que v0.1, más:

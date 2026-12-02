@@ -13,7 +13,7 @@ BANCO = BACKEND_DIR / "data" / "banco-preguntas.yaml"
 
 def test_banco_v1_es_valido(banco):
     assert banco.version == "1.0"
-    assert len(banco.preguntas) == 30
+    assert len(banco.preguntas) == 31
     assert banco.preguntas["S6_feedback"].opcion("continuar").requiere_carrera is False
     assert banco.preguntas["S6_feedback"].opcion("muy_cara").requiere_carrera is True
 
