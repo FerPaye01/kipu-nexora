@@ -99,6 +99,40 @@ python scripts/reporte_agregado.py --supabase     # desde la tabla eventos
 python scripts/reporte_agregado.py -o reporte.md  # a un archivo
 ```
 
+## Despliegue en Render (producción)
+
+El backend está publicado en **https://kipu-nexora.onrender.com** (documentación en `/docs`, API en `/api/v1`). El frontend se publica en Vercel.
+
+| Campo en Render | Valor |
+|---|---|
+| Tipo | Web Service, plan gratuito |
+| Rama | `feat/agent-core` (pasa a `main` después del pull request) |
+| Root Directory | `backend` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn main:app --app-dir src --host 0.0.0.0 --port $PORT --no-access-log` |
+| Health Check Path | `/api/v1/health` |
+
+Variables de entorno (las claves, en el panel de Render; nunca en el repo):
+
+```dotenv
+PYTHON_VERSION=3.12
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=...
+GEMINI_MODEL=gemini-3.1-flash-lite
+IA_REFORMULAR=false
+SESIONES_BACKEND=supabase
+SUPABASE_URL=https://<proyecto>.supabase.co
+SUPABASE_SECRET_KEY=...
+FRONTEND_ORIGIN=https://<dominio-vercel>,http://localhost:5173
+```
+
+En Vercel, el frontend solo necesita `VITE_API_BASE_URL=https://kipu-nexora.onrender.com/api/v1`.
+
+- **Cada push a la rama** se despliega solo. Si falta una variable o un dato tiene errores, el servicio no arranca y el log dice qué falta.
+- **Arranque en frío:** el plan gratuito duerme el servicio cuando no se usa y la primera petición tarda unos 50 s. Antes de una demo, abrir `/api/v1/health` unos minutos antes.
+- **Sesiones:** con Supabase sobreviven a los reinicios de Render; en memoria se perderían.
+- **CORS:** si el navegador bloquea las peticiones, falta el dominio de Vercel en `FRONTEND_ORIGIN`.
+
 ## Contrato de API
 
 v0.2 en [`docs/api-contract.md`](../docs/api-contract.md): `GET /health`, `GET /profiles`, `POST /orientation/turn` y `POST /orientation/resume`. La fuente de verdad son los modelos Pydantic (`adapters/inbound/http/esquemas.py`) y `/openapi.json`.
