@@ -25,8 +25,8 @@ describe('CarreraImagen', () => {
   })
 
   it('pendiente: fallback por área, sin imagen', () => {
-    const { container } = render(<CarreraImagen careerId="C11" />)
-    expect(cabecera(container).dataset).toMatchObject({ imagenEstado: 'pendiente', area: 'Salud' })
+    const { container } = render(<CarreraImagen careerId="C16" />)
+    expect(cabecera(container).dataset).toMatchObject({ imagenEstado: 'pendiente', area: 'Negocios' })
     expect(container.querySelector('img')).toBeNull()
     expect(container.querySelector('svg')).not.toBeNull()
   })
@@ -61,7 +61,7 @@ describe('RecommendationCard con cabecera visual (regresión)', () => {
   })
 
   it('id sin imagen mantiene la tarjeta con fallback', () => {
-    const { container } = render(<RecommendationCard recomendacion={{ id: 'C11' }} />)
+    const { container } = render(<RecommendationCard recomendacion={{ id: 'C16' }} />)
     expect(cabecera(container).dataset.imagenEstado).toBe('pendiente')
     expect(screen.getAllByText('Dato no disponible').length).toBeGreaterThan(0)
   })
@@ -76,10 +76,10 @@ describe('RecommendationCard con cabecera visual (regresión)', () => {
 describe('Laboratorio: galería de recursos visuales', () => {
   it('muestra las 40 carreras oficiales, el recuento real y ambos fallbacks genéricos', () => {
     const { container } = render(<GaleriaCarreras />)
-    expect(screen.getByText('6 de 40 ilustraciones disponibles; el resto usa el fallback por área.')).toBeTruthy()
+    expect(screen.getByText('21 de 40 ilustraciones disponibles; el resto usa el fallback por área.')).toBeTruthy()
     const estados = [...container.querySelectorAll<HTMLElement>('[data-imagen-estado]')].map(e => e.dataset.imagenEstado)
-    expect(estados.filter(e => e === 'disponible')).toHaveLength(7) // 6 reales + el caso de error antes de fallar
-    expect(estados.filter(e => e === 'pendiente')).toHaveLength(34)
+    expect(estados.filter(e => e === 'disponible')).toHaveLength(22) // 21 reales + el caso de error antes de fallar
+    expect(estados.filter(e => e === 'pendiente')).toHaveLength(19)
     expect(estados.filter(e => e === 'desconocida')).toHaveLength(1)
   })
 })
