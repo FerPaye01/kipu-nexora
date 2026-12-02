@@ -43,6 +43,8 @@ kipu-nexora/
 - [`docs/api-contract.md`](docs/api-contract.md): contrato de API entre frontend y backend.
 - [`docs/adr/`](docs/adr/): decisiones de arquitectura.
 
+Documentación compartida: [instrucciones operativas](AGENTS.md), [especificación maestra](docs/spec-master.md), [plan frontend](docs/plan-frontend.md) y [progreso frontend](docs/frontend-progress.md).
+
 Es **un solo repositorio de git** (no submódulos): un PR puede tocar backend y frontend a la vez.
 
 ---
@@ -68,7 +70,7 @@ Tres roles internos de IA: **ProfilerAgent** (conversa y completa el perfil), **
 | Backend | Python + FastAPI |
 | Proveedor de IA | Configurable: **Gemini** u **OpenRouter** ([ADR 0002](docs/adr/0002-proveedor-de-ia.md)) |
 | Catálogo | CSV validado en memoria |
-| Frontend | por definir por el equipo de frontend |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, HeroUI, React Bits, Motion, Lucide React y Recharts; versiones pendientes de comprobar ([ADR 0006](docs/adr/0006-stack-frontend.md)) |
 
 ---
 

@@ -1,0 +1,42 @@
+import { lazy, Suspense } from 'react'
+import type { CarreraFeedbackVista, PreguntaVista, RespuestaVista } from '../model/vista'
+import { Dilemma, GradesTable, MultiChoice, Scale5, ShortText, SingleChoice } from './ChoiceQuestions'
+import { FeedbackCards } from './FeedbackCards'
+
+// El swipe (gestos y animaciones) se descarga solo cuando llega una pregunta de ese tipo.
+const SwipeDeck = lazy(() => import('./SwipeDeck'))
+
+type Props = {
+  pregunta: PreguntaVista
+  onAnswer: (respuesta: RespuestaVista) => void
+  disabled?: boolean
+  carrerasFeedback?: CarreraFeedbackVista[]
+}
+
+/** Elige el renderizador según `tipo` (switch exhaustivo). Un tipo desconocido muestra un error controlado. */
+export function QuestionRenderer({ pregunta, onAnswer, disabled, carrerasFeedback = [] }: Props) {
+  // Quien lo usa debe pasar `key={pregunta.id}` para reiniciar el estado local al cambiar de pregunta.
+  const props = { pregunta, onAnswer, disabled }
+  switch (pregunta.tipo) {
+    case 'opcion_unica':
+    case 'rango_presupuesto':
+      return <SingleChoice {...props} />
+    case 'opcion_multiple': return <MultiChoice {...props} />
+    case 'escala_5': return <Scale5 {...props} />
+    case 'notas_cursos': return <GradesTable {...props} />
+    case 'dilema': return <Dilemma {...props} />
+    case 'texto_corto': return <ShortText {...props} />
+    case 'feedback': return <FeedbackCards {...props} carreras={carrerasFeedback} />
+    case 'swipe':
+      return <Suspense fallback={<p role="status" className="text-muted">Cargando tarjetas…</p>}><SwipeDeck {...props} /></Suspense>
+    default: {
+      const desconocido: never = pregunta.tipo
+      return (
+        <div role="alert" className="rounded-lg border border-danger p-4">
+          <p className="font-semibold">Esta pregunta no se puede mostrar.</p>
+          <p className="mt-1 text-sm text-muted">Tipo no reconocido: {String(desconocido)}</p>
+        </div>
+      )
+    }
+  }
+}

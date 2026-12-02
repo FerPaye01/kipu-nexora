@@ -1,0 +1,69 @@
+{
+  "session_id": "c84dec81-6b31-4902-8572-e27fcb5f8843",
+  "status": "questioning",
+  "estado": "S0",
+  "profile_completeness": 0,
+  "updated_profile": {
+    "edad": null,
+    "grado": null,
+    "intereses": [],
+    "fortalezas": [],
+    "notas": {},
+    "presupuesto_mensual_soles": null,
+    "preferencia": "",
+    "preocupacion": ""
+  },
+  "agent_message": "Lo que cuentas es importante y no tienes que pasarlo solo o sola. ¿Qué quieres hacer ahora?",
+  "pregunta": {
+    "id": "R_continuar",
+    "tipo": "opcion_unica",
+    "texto": "Lo que cuentas es importante y no tienes que pasarlo solo o sola. ¿Qué quieres hacer ahora?",
+    "ayuda": null,
+    "opciones": [
+      {
+        "codigo": "seguir",
+        "etiqueta": "Seguir con la orientación",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "no_hablar",
+        "etiqueta": "No quiero hablar de esto",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "pausar",
+        "etiqueta": "Prefiero parar por ahora",
+        "descripcion": null,
+        "requiere_carrera": false
+      }
+    ],
+    "min_selecciones": 1,
+    "max_selecciones": 1,
+    "permite_saltar": false,
+    "permite_texto": false
+  },
+  "quick_replies": [
+    "Seguir con la orientación",
+    "No quiero hablar de esto",
+    "Prefiero parar por ahora"
+  ],
+  "recommendations": [],
+  "family_comparison_note": null,
+  "aviso": {
+    "tipo": "riesgo",
+    "texto": "Gracias por contarlo. Si te sientes en peligro o muy mal, puedes llamar gratis:",
+    "lineas": [
+      {
+        "nombre": "Línea 113, opción 5",
+        "descripcion": "Salud mental (MINSA). Gratuita, las 24 horas."
+      },
+      {
+        "nombre": "Línea 100",
+        "descripcion": "Violencia familiar (MIMP). Gratuita."
+      }
+    ]
+  },
+  "codigo_retorno": null
+}
