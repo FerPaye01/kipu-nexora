@@ -58,7 +58,7 @@ export function ChallengesHub({ catalogo = RETOS, adapter = adapterLocal, intro 
             <p className="mt-2 text-muted">{intro ?? <>Es solo para explorar: <strong className="text-foreground">no cambia tus opciones</strong> ni mide tus capacidades.</>}</p>
           </div>
         </div>
-        <ul className="mt-8 grid gap-5 md:grid-cols-3">
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {catalogo.map(r => <li key={r.id}><RetoCard reto={r} onElegir={() => dispatch({ tipo: 'ELEGIR', reto: r })} /></li>)}
         </ul>
         {estado.resultados.length > 0 && <p className="mt-6 text-sm text-muted">Retos probados en esta sesión: {estado.resultados.length}.</p>}

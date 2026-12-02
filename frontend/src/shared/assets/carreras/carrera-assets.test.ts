@@ -30,9 +30,10 @@ describe('Manifiesto de recursos visuales de carreras', () => {
     }
   })
 
-  it('piloto 04.5.4: seis ilustraciones disponibles (C01–C04, C27, C28); el resto pendiente con su área para el fallback', () => {
+  it('21 ilustraciones disponibles (piloto 04.5.4 + lote del equipo); el resto pendiente con su área para el fallback', () => {
     const disponibles = CAREER_IDS.filter(id => resolverImagenCarrera(id).estado === 'disponible')
-    expect(disponibles).toEqual(['C01', 'C02', 'C03', 'C04', 'C27', 'C28'])
+    expect(disponibles).toEqual(['C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C08', 'C09', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15',
+      'C27', 'C28', 'C29', 'C30', 'C31', 'C34'])
     for (const id of disponibles) expect(resolverImagenCarrera(id)).toMatchObject({ src: expect.stringMatching(/\.webp/), area: CARRERAS_VISUALES[id].area })
     for (const id of CAREER_IDS.filter(i => !disponibles.includes(i)))
       expect(resolverImagenCarrera(id)).toEqual({ estado: 'pendiente', careerId: id, area: CARRERAS_VISUALES[id].area })

@@ -722,6 +722,45 @@ Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en 
   - En el backend, `flujo.py` suma `efectos.etiquetas` a `perfil.etiquetas` y `motor.puntuar` las usa vía `afinidad`.
   - **Limitación del backend:** `updated_profile.intereses` se trunca a 10 etiquetas ordenadas, así que con perfiles ricos las nuevas pueden no verse aunque sí puntúen.
 
+## NEXI Challenges inmersivo (QA-02) · 02/12/2026
+
+- **Experiencia:** `RetosInmersivos` (`frontend/src/features/juegos/ui/`) es un diálogo HeroUI a pantalla completa (`size="full"`). No usa ruta propia ni la API Fullscreen. Reutiliza `ChallengesHub` y los tres retos, y lo abren la etapa `S3_reto` y «Vuelve a jugar» bajo los resultados.
+- **En el chat:** queda una invitación compacta con un botón destacado. «Lo que compartiremos», la revisión, «Enviar» y «Saltar» siguen dentro de la orientación.
+- **Cerrar:** con «Volver a…» o con Escape. Cerrar no envía respuestas, no omite la pregunta y no avanza el flujo.
+- **Resultados:** viven en `RetosPregunta`, así que cerrar y reabrir conserva las reflexiones y los retos probados («Ya probaste N»). Un reto a medio jugar se reinicia al reabrir.
+- **Accesibilidad:** React Aria gestiona el foco inicial (el título del selector), el foco contenido, el bloqueo del scroll de fondo y el retorno del foco al botón que abrió el diálogo.
+- **Escape en «Diseña tu espacio»:** con un mueble elegido, Escape solo cancela la selección (`stopPropagation`). Es el único cambio dentro de un reto.
+- **Tarjetas por fila:** 1 en móvil, 2 en tablet (`sm`) y 3 en escritorio (`lg`), sin desbordamiento horizontal. Se usan los temas y tokens existentes.
+- **Validación:**
+  - Manual QA-02: 11/11.
+  - E2E con FastAPI real a 1280, 820 y 390 px, en claro y oscuro: 0 peticiones al cerrar y un solo envío de `S3_reto`.
+
+## Ilustraciones de carreras y cierre del frontend · 02/12/2026
+
+- **Cobertura definitiva: 21 de 40.**
+  - Disponibles: C01–C15, C27–C31 y C34.
+  - 19 carreras usan el fallback por área: C16–C26, C32, C33 y C35–C40.
+  - Se integraron 15 ilustraciones del lote del equipo: 1 353 KB a 1200 × 670, sin recorte adicional y con carga diferida.
+  - Las fotografías de stock y las asociaciones incorrectas se excluyeron (ver `docs/features/carrera-assets.md`). No se generarán más imágenes.
+- **Validación visual con FastAPI real, recorrido público por la ruta corta:**
+  - Tarjeta y detalle de C34 «Enfermería Técnica» con ilustración nueva, y de C38 «Logística y Operaciones» con fallback.
+  - En temas claro y oscuro, sin imágenes rotas y con 0 errores de consola.
+  - La galería del laboratorio carga 21/21.
+- **Pruebas:**
+  - Suite completa, un archivo por invocación con `--maxWorkers=1`: **424/424 en 30 archivos**.
+  - `CarreraImagen.test.tsx` se actualizó a la cobertura 21/40, con C16 como ejemplo de carrera pendiente.
+  - `RetosEnResultados.test.tsx` pasó 10/10 en tres corridas consecutivas.
+- **Estáticas:** typecheck, lint, `api:check`, build y `git diff --check` pasan.
+- **Limitaciones definitivas:**
+  - 19 carreras sin ilustración; usan el fallback.
+  - La procedencia de las ilustraciones (herramienta, fecha y términos) queda pendiente del equipo en `frontend/public/licenses/carreras-ilustraciones.md`.
+  - 404 de `/favicon.ico`.
+  - Avisos de Recharts por gráficos montados en pestañas ocultas.
+  - Un reto a medio jugar se reinicia si se cierra el diálogo.
+  - El backend trunca `updated_profile.intereses` a 10.
+  - Retomar con código sigue deshabilitado en el recorrido público.
+  - La suite completa en un solo proceso no es viable con la memoria disponible; se ejecuta por archivo.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - OpenAPI disponible en el backend según confirmación del usuario; queda revisar y exportar el contrato para 04.4, acordar el generador y conectar el adaptador tipado. No generar tipos manualmente.

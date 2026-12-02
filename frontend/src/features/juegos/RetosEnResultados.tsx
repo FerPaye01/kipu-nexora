@@ -1,23 +1,18 @@
-import { lazy, Suspense, useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 import { Button } from '@heroui/react'
-import { Gamepad2, X } from 'lucide-react'
+import { Gamepad2 } from 'lucide-react'
 import { NexiAvatar } from '@/shared/ui/NexiAvatar'
 import { RETOS } from './catalogo'
-
-// El contenedor y cada reto se descargan solo al abrir el selector (04.5.5).
-const ChallengesHub = lazy(() => import('./ChallengesHub').then(m => ({ default: m.ChallengesHub })))
+import { RetosInmersivos } from './ui/RetosInmersivos'
 
 /**
  * NEXI Challenges bajo resultados VÁLIDOS (recommendations.md §10). Opcional y local:
- * se despliega en el mismo lugar, sin desmontar recomendaciones, historial ni la pregunta pendiente,
+ * se abre a pantalla completa (RetosInmersivos), sin desmontar recomendaciones, historial ni la pregunta pendiente,
  * y no envía turnos ni modifica la orientación. Al cerrar, el foco vuelve al botón que lo abrió.
  */
 export default function RetosEnResultados({ disabled = false, repaso = false }: { disabled?: boolean; repaso?: boolean }) {
   const [abierto, setAbierto] = useState(false)
-  const disparador = useRef<HTMLButtonElement>(null)
-  const panelId = useId()
   const tituloId = useId()
-  const cerrar = () => { setAbierto(false); requestAnimationFrame(() => disparador.current?.focus()) }
 
   return (
     <section aria-labelledby={tituloId} className="overflow-hidden rounded-xl border border-border bg-surface text-foreground shadow-soft">
@@ -35,20 +30,12 @@ export default function RetosEnResultados({ disabled = false, repaso = false }: 
               </li>
             })}
           </ul>
-          {abierto
-            ? <Button variant="outline" className="rounded-full" onPress={cerrar} aria-controls={panelId}><X aria-hidden="true" /> Cerrar retos y volver a mis opciones</Button>
-            : <Button ref={disparador} className="rounded-full" isDisabled={disabled} onPress={() => setAbierto(true)} aria-expanded={false} aria-controls={panelId}>
-                <Gamepad2 aria-hidden="true" /> Ver retos
-              </Button>}
+          <Button size="lg" className="rounded-full font-semibold" isDisabled={disabled} onPress={() => setAbierto(true)} aria-haspopup="dialog">
+            <Gamepad2 aria-hidden="true" /> Ver retos
+          </Button>
         </div>
       </div>
-      {abierto && (
-        <div id={panelId} className="border-t border-border p-5 sm:p-8">
-          <Suspense fallback={<p role="status" className="text-muted">Cargando retos…</p>}>
-            <ChallengesHub />
-          </Suspense>
-        </div>
-      )}
+      <RetosInmersivos abierto={abierto} onCerrar={() => setAbierto(false)} volverLabel="Volver a mis opciones" />
     </section>
   )
 }

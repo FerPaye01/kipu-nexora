@@ -183,4 +183,5 @@ interface ChallengesAdapter { registrar(resultado: ResultadoReto): Promise<void>
 - **Bajo resultados:** si la etapa ya ocurrió, el selector pasa a «Vuelve a jugar», con el aviso de que lo compartido ya se envió y de que jugar no modifica las recomendaciones.
 - **Mapa de autoconocimiento:** las elecciones de `S3_reto` aceptadas por el backend entran en «intereses» con la procedencia «De tus retos» y la etiqueta que envía el backend.
 - **E2E real:** validado contra FastAPI `cc58df5` (ver `docs/frontend-progress.md`). Las elecciones aceptadas alimentan `perfil.etiquetas` y la afinidad del motor. El umbral de disfrute no se envía ni pondera.
+- **Pantalla completa (QA-02):** la etapa y «Vuelve a jugar» abren `RetosInmersivos`, un diálogo HeroUI a pantalla completa que reutiliza `ChallengesHub`. Cerrarlo no envía ni avanza nada. La revisión y el envío siguen en la orientación.
 - **Backend:** la pregunta está definida en `feat/agent-core` (`cc58df5`), con el mismo esquema y los mismos siete códigos. El ejemplo oficial está copiado sin editar en `frontend/contracts/cc58df5/examples/turno-reto.json`. El OpenAPI no cambia.

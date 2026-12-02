@@ -1,6 +1,8 @@
 # Catálogo de recursos visuales de carreras (04.5.4)
 
-> **Estado:** piloto 04.5.4 integrado. **6 de 40 ilustraciones disponibles** (C01–C04, C27 y C28) y 34 pendientes. `RecommendationCard` las muestra por `career_id` mediante `CarreraImagen`.
+> **Estado:** **21 de 40 ilustraciones disponibles** y 19 pendientes, que usan el fallback por área. Disponibles: C01–C15, C27–C31 y C34. Pendientes: C16–C26, C32, C33 y C35–C40. Ver la sección «Lote del equipo · 02/12/2026».
+>
+> Anterior: piloto 04.5.4 con 6 ilustraciones (C01–C04, C27 y C28). `RecommendationCard` las muestra por `career_id` mediante `CarreraImagen`.
 
 ## Piloto 04.5.4 · 30/11/2026
 
@@ -24,6 +26,17 @@
   - Una carrera pendiente usa un fallback por área: degradado con tokens y el icono del área.
   - Un id desconocido o un error de carga usan el fallback genérico.
 - **Laboratorio:** la opción «Recursos visuales de las 40 carreras» de `#/dev/recomendaciones` muestra el catálogo oficial (no son recomendaciones), el recuento de disponibles y ambos fallbacks genéricos.
+
+## Lote del equipo · 02/12/2026
+
+- **Fuente:** `NEXORA-ilustraciones-optimizadas.zip`, procesado fuera del repositorio, ni el ZIP ni los descartes entran en Git. Formato WebP con calidad 85, máximo 1200 px y sin recorte; los archivos incorporados miden 1200 × 670.
+- **Integradas (15):**
+  - C05–C15, C29, C30 y C34: su nombre y su contenido coinciden con el catálogo.
+  - C31: el original se llamaba `c31-ingenieria-industrial`, con otra numeración. Se asignó por su contenido, una línea de automatización.
+- **Descartadas:**
+  - `c32`, `c33` y `c35`: su contenido no corresponde a la carrera de su número en el catálogo.
+  - Las 35 fotografías de `por-verificar/`: procedencia y licencia desconocidas, otro estilo, marcas comerciales y personas identificables. Ver `frontend/public/licenses/carreras-ilustraciones.md`.
+- **Mecanismo:** `carrera-assets.ts` no cambia. La glob detecta los archivos por su nombre de manifiesto y las imágenes se cargan con `loading="lazy"`.
 
 ## Fuente y reglas
 
