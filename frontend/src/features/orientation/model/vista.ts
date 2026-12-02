@@ -4,6 +4,7 @@
  */
 import type { RecomendacionVista } from './recomendacion'
 import type { AvisoVista } from './resultados'
+import type { PerfilVista } from '@/features/perfil/model/perfil'
 
 export const TIPOS_PREGUNTA = [
   'opcion_unica', 'opcion_multiple', 'escala_5', 'rango_presupuesto', 'notas_cursos',
@@ -63,6 +64,8 @@ export type TurnoVista = {
   /** Presentación interna: campos derivados de recommendations y aviso, no DTO. */
   recomendaciones?: RecomendacionVista[] | null
   aviso?: AvisoVista | null
+  /** Perfil vocacional (fase 05): lo llenará el adaptador de 04.4 desde `updated_profile`. */
+  perfil?: PerfilVista | null
   /** Marca obligatoria de los datos de ejemplo. */
   __fixture?: true
 }

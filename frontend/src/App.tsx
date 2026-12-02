@@ -14,6 +14,8 @@ const DevOrientationPage = import.meta.env.DEV ? lazy(() => import('@/features/o
 // NEXI Challenges (propuesta, 04.6.1): solo desarrollo.
 const DevRetosPage = import.meta.env.DEV ? lazy(() => import('@/features/juegos/dev/DevRetosPage')) : null
 const DevRecommendationsPage = import.meta.env.DEV ? lazy(() => import('@/features/orientation/dev/DevRecommendationsPage')) : null
+// Perfil vocacional con fixtures P01–P10 (05.2): solo desarrollo.
+const DevPerfilPage = import.meta.env.DEV ? lazy(() => import('@/features/perfil/dev/DevPerfilPage')) : null
 const OrientationPage = lazy(() => import('@/features/orientation/OrientationPage'))
 
 const ORIENTACION_HASH = '#/orientacion'
@@ -30,6 +32,7 @@ export default function App() {
   if (DevOrientationPage && hash === '#/dev/orientacion') return <Suspense fallback={null}><DevOrientationPage /></Suspense>
   if (DevRetosPage && hash === '#/dev/retos') return <Suspense fallback={null}><DevRetosPage /></Suspense>
   if (DevRecommendationsPage && hash === '#/dev/recomendaciones') return <Suspense fallback={<p role="status">Cargando tarjeta…</p>}><DevRecommendationsPage /></Suspense>
+  if (DevPerfilPage && hash === '#/dev/perfil') return <Suspense fallback={null}><DevPerfilPage /></Suspense>
   if (hash === ORIENTACION_HASH) {
     if (!gateway || !inicio) return <SinSesion onEmpezar={empezarDeNuevo} />
     return (

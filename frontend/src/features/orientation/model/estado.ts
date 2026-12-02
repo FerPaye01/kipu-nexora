@@ -1,5 +1,7 @@
 import type { ErrorOrientacion, ResultadoTurno } from '../gateway/OrientationGateway'
 import type { MensajeVista, RespuestaVista, TurnoVista } from './vista'
+import type { DeclaracionVista } from '@/features/perfil/model/perfil'
+import { declaracionDe, registrarDeclaracion } from '@/features/perfil/model/mapa'
 
 /** Estado de la sesión de orientación. Vive solo en memoria (orientation.md §6). */
 export type Fase = 'inactivo' | 'iniciando' | 'pregunta' | 'enviando' | 'listo' | 'error'
@@ -19,10 +21,12 @@ export type EstadoOrientacion = {
   /** Id de la petición vigente: las respuestas de peticiones anteriores se descartan. */
   peticion: number
   lento: boolean
+  /** Elecciones cerradas aceptadas (S3_ambicion, S3_preocupacion, S4_*), solo en memoria, para el perfil (05.2). */
+  declaraciones: DeclaracionVista[]
 }
 
 export const ESTADO_INICIAL: EstadoOrientacion = {
-  fase: 'inactivo', sessionId: null, turno: null, mensajes: [], pendiente: null, error: null, peticion: 0, lento: false,
+  fase: 'inactivo', sessionId: null, turno: null, mensajes: [], pendiente: null, error: null, peticion: 0, lento: false, declaraciones: [],
 }
 
 export type Accion =
@@ -60,8 +64,12 @@ export function reducer(estado: EstadoOrientacion, accion: Accion): EstadoOrient
     case 'EXITO': {
       if (accion.peticion !== estado.peticion || !ocupado(estado.fase)) return estado // respuesta obsoleta
       const { sessionId, turno } = accion.resultado
+      // Solo cuando el backend acepta la respuesta se registra la elección declarada.
+      const aceptada = estado.pendiente?.tipo === 'responder' && estado.turno?.pregunta
+        ? declaracionDe(estado.turno.pregunta, estado.pendiente.respuesta) : null
       return {
         ...estado, sessionId, turno, pendiente: null, error: null, lento: false,
+        declaraciones: registrarDeclaracion(estado.declaraciones, aceptada),
         fase: turno.status === 'ready' ? 'listo' : 'pregunta',
         mensajes: [...estado.mensajes, { id: `nexi-${accion.peticion}`, emisor: 'nexi', texto: turno.mensajeNexi }],
       }

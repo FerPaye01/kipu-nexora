@@ -70,11 +70,12 @@ La pantalla usa Button de HeroUI, clases Tailwind, entrada Motion e iconos Lucid
 | HeroUI React / estilos | 3.2.8 |
 | Motion | 14.14.0 |
 | Lucide React | 1.84.0 |
+| Recharts / react-is | 3.10.1 / 19.3.1 (fase 05.3) |
 | ESLint / typescript-eslint | 10.16.0 / 8.74.0 |
 
 Versiones directas exactas en `package.json`; resolución completa en `package-lock.json`. Se consultaron `engines`, `peerDependencies` y metadatos opcionales con `npm view` antes de instalar. HeroUI requiere React 19+ y Tailwind 4+; npm resuelve sus peers React Aria. TypeScript 5.9.3 satisface el rango `>=4.8.4 <6.1.0` de typescript-eslint, a diferencia de TypeScript 7. No se activan los peers opcionales del compilador React de Vite ni Remix de Motion.
 
-React Bits se incorporará selectivamente por componente cuando exista una necesidad de interacción: revisar fuente oficial, licencia, dependencias, accesibilidad y movimiento reducido antes de copiar código; evitar duplicaciones con Motion. No se instala un paquete genérico. Recharts se difiere hasta la fase 05; ambos permanecen en el stack aprobado.
+React Bits se incorporará selectivamente por componente cuando exista una necesidad de interacción: revisar fuente oficial, licencia, dependencias, accesibilidad y movimiento reducido antes de copiar código; evitar duplicaciones con Motion. No se instala un paquete genérico. Recharts se instaló en 05.3 (3.10.1, publicado hace más de dos semanas; la serie 3.11 no cumplía esa antigüedad) junto con su peer `react-is@19.3.1`, alineado con React, sin `--force` ni `--legacy-peer-deps`. Se carga solo en chunks diferidos del perfil.
 
 `.env.example` solo incluye la URL pública prevista para la futura API; no hace falta copiarlo para esta pantalla. No añadir claves a `VITE_*`. La exclusión raíz cubre `node_modules/`, `dist/` y archivos `.env*`, salvo `.env.example`; la exclusión local cubre caché TypeScript.
 
