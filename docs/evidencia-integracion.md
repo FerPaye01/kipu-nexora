@@ -43,3 +43,23 @@ Rama `prueba-integracion`: une `feat/agent-core` (backend) y `feat/fullstack-int
 1. **Espera de hasta ~8 s por turno con Gemini** ("NEXI está pensando…"), por la reformulación. Refuerza la recomendación de `IA_REFORMULAR=false` para la demo.
 2. **Reformulación sin signos de pregunta:** S1_confianza llegó como "Qué tan seguro te sientes… Cuéntame qué tan capaz te sientes de tomar esa decisión." Una guarda posible: si el texto base tiene "?", el nuevo también debe tenerlo.
 3. **Agregados menores de la IA**, por ejemplo "¡Cuéntanos tus planes!" en el swipe. No cambian el sentido.
+
+## Casos límite en la interfaz (02-12-2026, tarde)
+
+Rama `prueba-integracion` actualizada con `feat/agent-core` (`f8cddc2`) y `feat/fullstack-integration` (`b9f3ae4`). Entrada por la puerta pública (portada → onboarding → `#/orientacion`), con Gemini y `IA_REFORMULAR=false`. Grabación: `nexora_casos_limite_ui.gif`. Antes se corrieron 20 casos límite por la API (20/20 correctos).
+
+| Caso | Resultado |
+|---|---|
+| Entrada pública | "Comenzar orientación" habilitado; el paso 3 ya solo ofrece "Solo yo", con la familia al final ✅ |
+| Texto con nombre, DNI y celular | Gemini extrae los gustos; ni el DNI, ni el celular, ni el nombre quedan en el registro del backend; el navegador solo guarda el estado del onboarding y el tema ✅ |
+| Frase de riesgo en "¿Qué carrera tienes en mente?" | Tarjeta "Podemos hacer una pausa" con Línea 113 opción 5 y Línea 100, y luego las opciones seguir, no hablar o parar ✅ |
+| "Prefiero parar por ahora" | La pregunta pendiente vuelve. El frontend oculta el código ("no disponible en esta versión") porque la reanudación pública seguía apagada ⚠️ |
+| Saltar todo lo que se puede | 3 opciones con el aviso de primer paso; los tres porqués usan el texto de respaldo ✅ |
+| `S3_reto` | Integrado en el frontend: "3 miniretos de pocos minutos", aviso de que no son exámenes. Salir de un reto sin reflexión desactiva "Enviar" y deja "Saltar" ✅ |
+| **Recargar la página (F5) a mitad del flujo** | **Se pierde la orientación:** "No hay una sesión activa… no se puede recuperar en esta versión". En el backend la sesión sigue viva ❌ |
+
+### Observaciones
+- **Recarga (F5):** es el hallazgo más importante. Un estudiante recarga la página o el celular recarga la pestaña, y pierde todo. Hace falta que el frontend guarde el `session_id` (por ejemplo, en `sessionStorage`) y que pueda pedir el turno vigente al volver.
+- **Código al pausar:** ya se puede mostrar, porque la reanudación quedó validada con Supabase real.
+- **Texto engañoso:** después de recomendar, la tarjeta de retos dice "Lo que compartiste en la etapa de retos ya se envió" aunque se haya saltado esa etapa.
+- **Porqués repetidos:** si se salta todo, las 3 tarjetas tienen el mismo porqué de respaldo. Es honesto, pero repetitivo.
