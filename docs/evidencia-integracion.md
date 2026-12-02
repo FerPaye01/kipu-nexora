@@ -63,3 +63,22 @@ Rama `prueba-integracion` actualizada con `feat/agent-core` (`f8cddc2`) y `feat/
 - **Código al pausar:** ya se puede mostrar, porque la reanudación quedó validada con Supabase real.
 - **Texto engañoso:** después de recomendar, la tarjeta de retos dice "Lo que compartiste en la etapa de retos ya se envió" aunque se haya saltado esa etapa.
 - **Porqués repetidos:** si se salta todo, las 3 tarjetas tienen el mismo porqué de respaldo. Es honesto, pero repetitivo.
+
+## Pruebas de perfiles en producción (02-12-2026, noche)
+
+Vercel + Render + Supabase, con Gemini. Los perfiles B, C y D se recorrieron en la interfaz y también por la API: dieron las mismas 3 carreras. El desglose sale de las sesiones guardadas en Supabase.
+
+| Perfil | Respuestas clave | Pesos (gusto/capacidad/viabilidad) | Recomendó | Lectura |
+|---|---|---|---|---|
+| A · Salud con poco dinero | salud y ayudar, AD en Ciencia y Comunicación, C en Matemática, menos de S/ 700, formarme más, costo | 0,60 / 0,20 / 0,20 | Enfermería (0,944), Enfermería Técnica (0,914), Medicina Humana (0,894) | ✅ Coherente |
+| B · Artista | dibujar, diseño y creatividad, AD en Arte, C en Matemática, más de S/ 1,800, formarme más, reto "Diseña tu espacio" | 0,60 / 0,20 / 0,20 | Diseño Gráfico (0,967), Arquitectura (0,844), Marketing Digital y Publicidad (0,787) | ✅ Coherente; la C en Matemática solo baja la capacidad de Arquitectura |
+| C · Tecnología con apuro | tecnología y programar, A en Matemática, S/ 700–1,200, trabajar pronto, tiempo y costo | 0,30 / 0,20 / 0,50 | Diseño y Desarrollo Web (0,792), Desarrollo de Software (0,685), Ingeniería de Sistemas (0,580) | ⚠️ Ver punto 2 |
+| D · Indeciso (salta todo) | "No sé qué me gusta", sin notas, presupuesto y ambición "No sé", dilemas "Me da igual" | 0,33 / 0,33 / 0,33 | Desarrollo de Software, Redes y Computación en la Nube, Ingeniería de Sistemas (0,407) | ⚠️ Ver punto 1 |
+
+### Pendientes para decidir (sin cambios en el código por ahora)
+1. **Empate total cuando no hay datos (perfil D).** Las carreras empatan en 0,407 y el desempate por mayor V, luego menor duración y luego id deja primero a las técnicas con id más bajo (C27, C28). Por eso alguien que no dijo nada recibe "tecnología". Va con el aviso de "primer paso", pero la elección es arbitraria. **Propuesta:** con empate total, elegir 3 carreras de áreas distintas.
+2. **La mezcla técnica y universitaria contra "trabajar pronto" (perfil C).** La regla del paso 4 (si hay restricción, mezclar tipos) mete Ingeniería de Sistemas (5 años, 0,580) y deja afuera a Soporte de TI (3 años, 0,675), aunque el estudiante pidió trabajar pronto. En el perfil A pasa lo inverso: entra una técnica de 3 años con "formarme más". **Pregunta para el equipo:** ¿la mezcla debe respetar la ambición declarada?
+
+### Para el frontend
+- **S6 · Feedback:** al enviar "Quiero quitar X", el backend cambia la carrera y Nexi lo explica en el chat, pero ese mensaje queda arriba, fuera de la vista. Parece que "no pasó nada" o que las tarjetas solo se regeneraron. Conviene mostrar la respuesta de Nexi junto a la tarjeta de S6 o llevar la vista hasta ella.
+- Al correr toda la suite, `RetosEnResultados.test.tsx` falla por tiempo en 1 de 424 pruebas; sola pasa 10/10.
