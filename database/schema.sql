@@ -1,8 +1,10 @@
--- ESQUEMA OFICIAL DE BASE DE DATOS - KIPU LABS / NEXORA AI
+-- ============================================================================
+-- ESQUEMA FINAL DE BASE DE DATOS - KIPU LABS / NEXORA AI
 -- Hackathon HACK[CIS] UNI 2026 - Track Educación (Manantial)
 -- Motor: PostgreSQL 15+ (Supabase) | Privacidad por Diseño (Zero-PII)
+-- ============================================================================
 
--- 1. SESIONES ANÓNIMAS DEL MOTOR AGÉNTICO (plan-backend.md §6.7)
+-- 1. PERSISTENCIA DE SESIONES ANÓNIMAS (Backend FastAPI - plan-backend.md §6.7)
 CREATE TABLE IF NOT EXISTS sesiones (
   id UUID PRIMARY KEY,
   codigo_retorno TEXT UNIQUE,
@@ -32,7 +34,7 @@ CREATE TABLE IF NOT EXISTS eventos (
 
 CREATE INDEX IF NOT EXISTS idx_eventos_pregunta_id ON eventos (pregunta_id);
 
--- 3. CATÁLOGO OFICIAL DE CARRERAS (40 registros oficiales Manantial)
+-- 3. CATÁLOGO OFICIAL DE CARRERAS (40 registros oficiales Manantial C01 - C40)
 CREATE TABLE IF NOT EXISTS carreras (
   id VARCHAR(10) PRIMARY KEY,
   nombre TEXT NOT NULL,
@@ -52,7 +54,7 @@ CREATE TABLE IF NOT EXISTS carreras (
   costo_es_referencial BOOLEAN DEFAULT false
 );
 
--- 4. BANCO DE PRUEBAS OFICIAL (Perfiles Ficticios P01 - P10)
+-- 4. BANCO DE PRUEBAS OFICIAL (10 Perfiles Ficticios P01 - P10)
 CREATE TABLE IF NOT EXISTS perfiles_ficticios (
   id VARCHAR(10) PRIMARY KEY,
   edad INT NOT NULL,
@@ -73,15 +75,24 @@ CREATE TABLE IF NOT EXISTS perfiles_ficticios (
   preocupacion TEXT NOT NULL
 );
 
--- SEGURIDAD (ROW LEVEL SECURITY)
+-- ============================================================================
+-- SEGURIDAD (ROW LEVEL SECURITY & PERMISOS DE SERVICIO)
+-- ============================================================================
 ALTER TABLE sesiones ENABLE ROW LEVEL SECURITY;
 ALTER TABLE eventos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE carreras ENABLE ROW LEVEL SECURITY;
 ALTER TABLE perfiles_ficticios ENABLE ROW LEVEL SECURITY;
 
--- Tablas maestras de solo lectura pública para autocompletado demo y consultas
+-- Tablas maestras de solo lectura pública (para autocompletado demo en Frontend)
+DROP POLICY IF EXISTS "Publico_carreras" ON carreras;
 CREATE POLICY "Publico_carreras" ON carreras FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Publico_perfiles" ON perfiles_ficticios;
 CREATE POLICY "Publico_perfiles" ON perfiles_ficticios FOR SELECT USING (true);
 
 -- Sin políticas públicas en 'sesiones' y 'eventos':
--- Solo el backend FastAPI accede mediante SUPABASE_SECRET_KEY (Zero-PII).
+-- Solo el backend FastAPI accede mediante SUPABASE_SECRET_KEY (rol service_role).
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.sesiones TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.eventos TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE public.eventos_id_seq TO service_role;
