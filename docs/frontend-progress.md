@@ -1,7 +1,8 @@
 # Progreso frontend · NEXORA-AI
 
 ## Estado actual
-- Fecha: 01/12/2026, hora de Lima.
+- Fecha: 02/12/2026, hora de Lima.
+- Actualización 04.4: diagnóstico 04.4.1 completado; 04.4.2 (tipos) y 04.4.3 (adaptadores puros) implementados sin activar producción. 04.4 continúa abierta; siguiente bloque 04.4.4 requiere autorización. El historial inferior conserva la situación de cada cierre anterior.
 - Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Fase 03 (Onboarding) completada en 03.4. Fase 04 en curso: 04.1, 04.2, 04.3 y 04.6 completadas (NEXI Challenges cerrada como implementación local validada); 04.4 sigue abierta y pendiente de integración; 04.5.1 especificada, 04.5.2 completada como tarjeta aislada y 04.5.3 implementada localmente (avisos y estados especiales, conformidad visual 9/9) 04.5 cerrada localmente (40/40 comprobaciones manuales y 203/203 pruebas). Siguen pendientes 04.4 y la integración real; backend disponible y validado independientemente según actualización del 01/12/2026. Fase 05 en curso: 05.1, 05.2 y 05.3 completadas (05.3 validada manualmente, 16/16); 05.4 completada técnicamente y validada manualmente (7/7, sin observaciones); 05.5 pendiente de autorización. Los datos reales dependen de 04.4.
 - Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
 - Catálogo temporal del Design System en `frontend/`; sin Landing Page ni solicitudes al backend.
@@ -566,6 +567,77 @@ Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en 
 - Propuesta, sin staging ni commits: (1) `feat(frontend): add vocational profile, charts and self-knowledge map` con código, pruebas, fixtures, dependencias/lockfile y README; (2) `docs(frontend): close 05.4 and record backend readiness` con los tres documentos SDD. Los cambios de subfases comparten archivos: evitar reconstruir artificialmente checkpoints intermedios.
 - Comprobación de esta intervención: revisión de estado/alcance y `git diff --check`. Solo se editaron los tres documentos solicitados; no se modificó código funcional, dependencias ni backend.
 
+## Cliente HTTP 04.4.4 · 02/12/2026
+- Se preservaron los cambios locales de Codex (04.4.2–04.4.3) sin modificarlos: contrato, ejemplos, generador, tipos y adaptadores.
+- **Archivos nuevos en `src/shared/api/`:**
+  - `config.ts`: normaliza y valida `VITE_API_BASE_URL` (http/https absoluta, sin credenciales, parámetros ni fragmento). Elimina un `/api/v1` final para no duplicarlo y la lee solo bajo demanda.
+  - `validacion.ts`: combinadores tipados contra los tipos generados (`Validador<Contrato[...]>`) para `Salud`, `PerfilDemo[]`, `TurnoRespuesta` (con `Perfil` estricto, `Pregunta`, `Opcion`, `Recomendacion`, `Aviso`) y `ErrorRespuesta`. Comprueban campos obligatorios, enumeraciones, nulabilidad, enteros y rangos, longitudes, máximos de lista y UUID v4. Construyen objetos nuevos solo con campos contractuales y rechazan claves extra donde el contrato fija `additionalProperties: false`. Sin `any`; la única conversión está en el combinador `objeto`, tras validar cada clave.
+  - `errores.ts`: `ApiError`, con los tipos `http`, `red`, `timeout`, `cancelada`, `respuesta_invalida` y `configuracion`, más `procesamientoIncierto` en POST tras el envío.
+  - `cliente.ts`: `crearClienteApi` con `salud`, `perfiles`, `turno` y `retomar`.
+- **Decisiones:**
+  - Un único intento por operación, sin reintentos.
+  - Timeout centralizado de 30 s, igual que `TIEMPOS.limiteMs` (orientation.md §9).
+  - Cancelación externa mediante `AbortSignal`, con temporizador y listener limpiados en `finally`.
+  - `credentials: 'omit'` y `cache: 'no-store'`. `Content-Type` solo en POST.
+  - Del 409 se conserva **únicamente** `pregunta_pendiente` (validado con el patrón del contrato) y del 422 **solo** `campos` (`campo` y `motivo`). El resto de `detalle` y los cuerpos no contractuales se descartan, y los errores de validación informan la ruta del campo, nunca su valor.
+  - El 400, 404, 413, 429, 500 y otros 5xx conservan status, código y mensaje si el cuerpo es contractual; si no, se usa un mensaje propio con código nulo.
+- **Proyección de `patternProperties`:** revisada; no debilita el contrato (ver `frontend/contracts/README.md`).
+- **Pruebas:** `cliente.test.ts` con 53 pruebas: URL, GET y POST, serialización, los seis ejemplos oficiales, presupuesto 0, null y fuera de rango, respuestas inválidas, JSON inválido o vacío, 400–503, 409 con ID pendiente, 422 saneado, red, timeout, cancelación, señal previa, sin reintentos, limpieza y sin peticiones al importar.
+- **Comprobación con el backend vivo** (`127.0.0.1:8000`, solo lectura, sin crear sesiones): `GET /health` (contrato 0.2, proveedor reglas) y `GET /profiles` (P01–P10) pasan la validación con el cliente real, mediante una prueba temporal eliminada después.
+- **Validación:** pruebas focalizadas 82/82 (53 del cliente y 29 del adaptador de Codex), `api:check` sin diferencias, typecheck, lint, build, `npm ls --all` y `git diff --check` correctos. Bundle: `index` sigue en 495,82 kB; el cliente aún no se importa desde la app y no aparece en `dist`.
+- **Sin cambios:** UI, `gatewayProduccion()` (sigue en `null`), recorrido real, backend, dependencias y fixtures en producción. 04.4.5 queda pendiente de autorización.
+- **Pendientes con el backend:** la recuperación tras un 409 (solo llega el ID), la idempotencia de los POST, la semántica del texto adicional y el historial de reanudación.
+
+## Gateway vocacional real 04.4.5 · 02/12/2026
+- **Archivos nuevos:**
+  - `orientation/gateway/httpGateway.ts`.
+  - `orientation/dev/DevOrientacionRealPage.tsx` (`#/dev/orientacion-real`, solo en desarrollo).
+  - `orientation/HttpGateway.test.tsx`.
+- **Archivos modificados, con cambios mínimos:**
+  - `gateway/OrientationGateway.ts`: añade `incierto` y `preguntaPendienteId` al 409.
+  - `model/estado.ts`: 409 sin pregunta → desincronización; bloqueo de `REINTENTAR` para `incierto` y desincronización; `turnosRecibidos`.
+  - `ui/EstadoPaneles.tsx`: textos y botón «Empezar de nuevo».
+  - `ui/OrientationShell.tsx` y `OrientationPage.tsx`: `claveTurno` para reiniciar la selección.
+  - `App.tsx`: ruta del laboratorio.
+  - `orientation.md` §17 y `plan-frontend.md`.
+- **Funcionamiento:** el detalle está en `orientation.md` §17.
+  - El gateway reutiliza el cliente, los tipos y los adaptadores, y conserva el `session_id` entregado por el controlador.
+  - Solo responde a la última pregunta recibida.
+  - Un 409 bloquea la sesión hasta reiniciarla, sin reconstruir la pregunta.
+  - Un POST de respuesta sin confirmación pasa a `incierto`, sin reintento, y conserva `envioIncierto` (sesión y pregunta) para 04.4.6.
+  - El controlador gobierna el tiempo (30 s) y el cliente del gateway usa 35 s como red de seguridad.
+- **Concurrencia** (controlador existente, verificado): un único envío activo, doble clic bloqueado, respuestas tardías descartadas por `peticion`, cancelación al reiniciar o salir, prioridad del aviso, recomendaciones actualizadas tras el feedback y selección limpia cuando la pregunta repite su ID.
+- **Pruebas:** `HttpGateway.test.tsx` con 20 pruebas: contrato de `iniciar` y `responder`, continuidad de sesión, rechazo de respuestas a otra pregunta, demo P01, coordinación de tiempos, sin importaciones de fixtures ni respaldo, 409 con bloqueo, 4 casos de `incierto`, 422, 404 y 429, doble envío, feedback con el mismo ID, paneles de desincronización e incierto sin «Reintentar», aviso real y error de conexión.
+- **Lotes afectados:** `shared/api` 53/53, `orientation` 150/150 y `perfil` 30/30. `api:check` sin diferencias; typecheck, lint, build, `npm ls --all` y `git diff --check` correctos. No se repitió la suite completa.
+- **Bundle:** `index` sigue en 495,82 kB y `OrientationPage` pasa de 32,28 a 32,87 kB. El laboratorio y el cliente no aparecen en `dist`.
+- **Integración controlada con FastAPI** (`127.0.0.1:8000`, 4 POST, prueba temporal eliminada):
+  - Sesión nueva → `S0_aviso`; respuesta → misma sesión, `S1_descripcion`.
+  - Perfil demo P01 → `ready` S5 con 3 recomendaciones válidas, presupuesto 800 y `S6_feedback`.
+  - Feedback «continuar» → S7.
+- No se activó producción ni se tocó el backend, las dependencias o la UI pública.
+
+### Validación manual de 04.4.5
+- El usuario aprobó **8 de 8** comprobaciones manuales, sin observaciones: (1) conexión con FastAPI, (2) nueva sesión vocacional, (3) interacciones vocacionales, (4) recomendaciones y perfil, (5) feedback, (6) reinicio de sesión, (7) consola y solicitudes HTTP y (8) backend desconectado. Es una evidencia manual, independiente de las pruebas automatizadas.
+- **04.4.5 completada.** 04.4 avanza con **cinco de ocho subfases aprobadas** (04.4.1–04.4.5).
+
+### Validación integral del checkpoint 04.4.1–04.4.5 · 02/12/2026
+- **Suite completa del frontend** en una sola ejecución (`vitest run --maxWorkers=1`): **25 archivos y 345 pruebas aprobadas**, sin fallos ni caídas de workers. Coincide con la estimación de 345.
+- `npm run api:check` sin diferencias. Typecheck de la app y de node, lint, build, `npm ls --all` y `git diff --check` correctos.
+- **Bundles:**
+
+  | Chunk | Tamaño (gzip) | Carga |
+  |---|---|---|
+  | `index` | 495,82 kB (162,12) | Inicial |
+  | `OrientationPage` | 32,87 kB (10,25) | Diferida |
+  | `ResultadosPanel` | 21,21 kB | Diferida |
+  | `PerfilPanel` | 12,79 kB | Diferida |
+  | Recharts (`CartesianChart`) | 353,91 kB (103,01) | Diferida |
+  | `PresupuestoChart` | 25,58 kB | Diferida |
+  | `NotasChart` | 15,43 kB | Diferida |
+  | `SwipeDeck` | 5,30 kB | Diferida |
+
+- El laboratorio `#/dev/orientacion-real` y el cliente HTTP no aparecen en `dist`, comprobado buscando sus textos y rutas: no forman parte del recorrido productivo. El **recorrido público sigue deshabilitado**: `gatewayProduccion()` devuelve `null` y el laboratorio solo existe en desarrollo.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - OpenAPI disponible en el backend según confirmación del usuario; queda revisar y exportar el contrato para 04.4, acordar el generador y conectar el adaptador tipado. No generar tipos manualmente.
@@ -578,7 +650,23 @@ Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en 
   - Optimización posterior del bundle (CSS de HeroUI ~490 kB; el aviso de chunk JS se resolvió en 02.1).
 - Heredados de fase 02: conectar el CTA «Empezar a explorar» al onboarding (fase 03) y completar el registro de origen de las ilustraciones de NEXI (herramienta y términos).
 - Fase 03: acordar con backend la repetición de `S0_aviso` (ver `docs/features/onboarding.md` §11).
-- Fase 04: aprobar el generador de tipos OpenAPI (dependencia de desarrollo), verificar la ruta de marcado de las Líneas 113 y 100 y llegar a un acuerdo contractual para NEXI Challenges (propuesta).
+- Fase 04: generador OpenAPI aprobado e incorporado en 04.4.2; siguen pendientes verificar la ruta de marcado de las Líneas 113 y 100 y el acuerdo contractual para NEXI Challenges (propuesta).
 
 ## Siguiente tarea
-Preparar los commits de checkpoint propuestos, solo tras autorización explícita. Luego, según autorización, abordar 05.5 (validación integral y foco de llegada) o 04.4 (integración real con el backend disponible). Revisar contrato/OpenAPI, generación de tipos, URL/CORS, metadata de feedback y origen de los campos del perfil. No implementar ninguna de estas fases en el cierre documental. Las 34 ilustraciones siguen como pendiente no bloqueante. Sin commit, push, merge, rebase ni stash.
+04.4.4: cliente HTTP y frontera de validación runtime, únicamente tras autorización. Los checkpoints 05.1–05.4 ya están publicados en 93e8986; 05.5 sigue fuera de esta intervención. Coordinar recuperación 409, reanudación, idempotencia y texto adicional antes de habilitar el recorrido real. Las 34 ilustraciones siguen como pendiente no bloqueante.
+
+## Integración incremental 04.4.1–04.4.3 · 02/12/2026
+
+- Inicio verificado en feat/fullstack-integration, HEAD 93e8986 y árbol limpio. Checkpoints 05.1–05.4 publicados; 243 pruebas previas y 35 validaciones manuales conservadas como evidencia histórica, no reejecutadas en su totalidad aquí.
+- 04.4.1 completada según diagnóstico HTTP S0–S8 confirmado: backend d301f24, reglas y memoria; OpenAPI servido y versionado coinciden; sesión, continuidad, preguntas cerradas, perfil, questioning/ready, recomendaciones, feedback, retorno, reanudación y CORS comprobados. Backend 199/199, Ruff y pip check son validaciones independientes anteriores. No se verifican Gemini, OpenRouter ni Supabase.
+- 04.4.2 completada: OpenAPI y seis ejemplos oficiales copiados sin cambios desde d301f24 a frontend/contracts/d301f24; igualdad byte a byte comprobada con Git. Tipos en src/shared/api/tipos.ts mediante openapi-typescript@7.4.4 exacto (peer TypeScript ^5.x, compatible con 5.9.3). Instalación estricta: 25 paquetes añadidos, cero vulnerabilidades reportadas. Lockfile: ninguna entrada preexistente modificada salvo metadatos raíz de la nueva dependencia.
+- Generación/comprobación: npm run api:generate y npm run api:check. Proyección automática de patternProperties de notas por limitación comprobada de 7.4.4; no se editan tipos ni copia contractual. Defaults opcionales conservados. Procedimiento y reconciliación futura en frontend/contracts/README.md.
+- 04.4.3 completada: adaptador puro de solicitudes, preguntas/opciones, requiere_carrera, swipe, notas, presupuesto (0/null), recomendaciones/procedencia, perfil y avisos. Conserva orden, permisos y límites; feedback se deriva del turno nuevo. No incluye demografía en PerfilVista ni inventa historial, fortalezas, prioridades o preocupaciones. Nota familiar/código de retorno quedan como metadatos sin consumo UI.
+- Texto corto usa solo message; texto adicional con selección cerrada queda rechazado y pendiente de acuerdo. Solicitudes construidas con propiedades explícitas; sin reconstrucción de preguntas mediante fixtures.
+- Sin cambios visuales, cliente HTTP, gateway real ni fallback de producción. Generador y ejemplos solo para desarrollo/pruebas; adaptador sin imports activos en la aplicación.
+- Validación final: 60/60 pruebas en un lote de tres archivos con --maxWorkers=1: adaptador.test.ts (29 nuevas), ResultadosEspeciales.test.tsx y PerfilEnOrientacion.test.tsx. No se repitió la suite completa. Primera ejecución detectó una ruta de fixtures incorrecta y typecheck detectó la limitación del generador y ajustes de los tests; corregidos antes del lote final y build.
+- npm run build aprobado (incluye typecheck); npm run lint aprobado; npm run api:check reproducible; npm ls --all --json sin problemas. Build: principal 495.82 kB, PerfilPanel 12.79 kB, iguales a los tamaños registrados en 05.4; CSS 501.87 kB. Tipos sin runtime y generador fuera del bundle.
+- git diff --check aprobado; solo avisos de normalización LF/CRLF. Estado final limitado a documentación, dependencia/lockfile, copia contractual, generador, tipos y adaptadores/pruebas.
+- Siguientes bloques: 04.4.4 cliente HTTP; 04.4.5 gateway; 04.4.6 recuperación/reanudación; 04.4.7 perfil/familia; 04.4.8 validación integral/activación.
+- Pendientes con backend: 409 solo entrega ID de pregunta pendiente; idempotencia no garantizada; acordar recuperación/reanudación y texto adicional. La validación runtime de respuestas externas corresponde a 04.4.4: los tipos no validan JSON. Reconciliar documentación narrativa coordinadamente.
+- 04.4 continúa abierta; datos reales del perfil condicionados a su integración. 05.5 fuera de alcance. Sin commit, push, merge ni cambios en backend/worktree independiente.

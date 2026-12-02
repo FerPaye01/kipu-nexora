@@ -3,6 +3,23 @@
 ## Alcance y método
 Aplicar SDD: especificar, planificar, implementar, verificar y documentar. Contexto en [spec-master](spec-master.md); estado real en [frontend-progress](frontend-progress.md). Este plan no acredita implementación.
 
+## Integración incremental 04.4 · actualización 02/12/2026
+
+| Bloque | Alcance | Estado |
+|---|---|---|
+| 04.4.1 | Diagnóstico contractual y HTTP S0–S8 | Completado; backend `d301f24`, proveedor reglas y sesiones en memoria |
+| 04.4.2 | Generación reproducible de tipos OpenAPI | Implementada; copia provisional fijada a `d301f24`, generador 7.4.4 |
+| 04.4.3 | Adaptadores puros de transporte | Implementados y aislados del recorrido activo |
+| 04.4.4 | Cliente HTTP | Implementado: Fetch nativo, validación runtime, errores tipados, timeout y cancelación; sin consumo desde la UI |
+| 04.4.5 | Gateway vocacional real | **Completada** (validación manual 8/8): `httpGateway.ts` y laboratorio `#/dev/orientacion-real` solo en desarrollo. El recorrido público sigue deshabilitado |
+| 04.4.6 | Recuperación y reanudación | Pendiente de sincronización 409, reanudación e idempotencia |
+| 04.4.7 | Integración de perfil y familia | Pendiente; no reconstruir historial ausente |
+| 04.4.8 | Validación integral y activación | Pendiente; sin activación de producción anticipada |
+
+Procedimiento, proyección de `patternProperties`, ubicación provisional y reconciliación: [contrato frontend](../frontend/contracts/README.md). Los tipos se generan en `src/shared/api/tipos.ts`; no se editan manualmente. La integración 04.4 continúa abierta y los datos reales del perfil siguen condicionados a su cierre. El diagnóstico confirmó OpenAPI servido/versionado coincidente, CORS, sesión, recomendaciones, feedback y retorno; no equivale a integrar la UI.
+
+Dependencias con backend: 409 solo entrega el identificador de pregunta pendiente (no el objeto recuperable); no existe garantía de idempotencia; acordar recuperación/reanudación y semántica de texto adicional. `requiere_carrera` proviene de OpenAPI, aunque la documentación narrativa frontend necesita reconciliación posterior. No modificar unilateralmente el contrato ni habilitar proveedores externos.
+
 ## Stack aprobado
 | Tecnología | Uso |
 |---|---|
@@ -51,7 +68,7 @@ FODA, juegos y becas sujetos a datos y soporte confirmado del backend. Su carpet
 ## Verificación y pendientes
 Ejecutar pruebas focalizadas por bloque y validación global al cerrar fases. Registrar comandos, resultados reales y limitaciones en el progreso. En documentación: alcance, enlaces locales, `git diff --check` y `git status -sb`. En código futuro: tipado, build y pruebas de comportamiento según lo implementado.
 
-Contrato v0.2 aceptado por backend, pendiente de revisión frontend, especialmente `swipe`. OpenAPI está disponible en el backend según confirmación del usuario del 01/12/2026; queda su revisión/exportación y generación de tipos para 04.4, sin suplirlo con tipos manuales. No alterar arquitectura o contrato unilateralmente ni hacer commit, push o merge sin autorización.
+Contrato v0.2 revisado en 04.4.1 y tipos generados en 04.4.2 desde OpenAPI de `d301f24`. Swipe y metadata de feedback se adaptan sin alterar el contrato; quedan los acuerdos de recuperación, reanudación, idempotencia y texto adicional. No alterar arquitectura o contrato unilateralmente ni hacer commit, push o merge sin autorización.
 
 Fundamentos visuales de fase 01: [Design System](design-system.md), tokens y catálogo temporal implementados en bloque 01.2; revisión manual pendiente.
 

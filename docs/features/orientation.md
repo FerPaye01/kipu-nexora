@@ -49,7 +49,7 @@ features/orientation/
     estado.ts                reducer de la sesión de orientación
   gateway/
     OrientationGateway.ts    interfaz: iniciar(modo), responder(sessionId, cuerpo)
-    httpGateway.ts           fetch a VITE_API_URL (04.4)
+    httpGateway.ts           gateway real sobre shared/api/cliente.ts (04.4.5)
   ui/
     ConversationLog, StageProgress, QuestionRenderer, RiskNotice,
     RecommendationCards, LoadingNexi, ErrorPanel
@@ -239,3 +239,36 @@ Los mensajes siguen el formato `{ error: { codigo, mensaje, detalle } }`. Si el 
 `TurnoVista` incorpora modelos internos de aviso y recomendaciones. `preguntaActiva` aplica la misma prioridad en Shell y controlador: con aviso solo admite la pregunta contractual R_ (sin feedback); con ready no conforme bloquea las preguntas. Un ready válido puede continuar con feedback u otra pregunta, sin cierre automático.
 `RiskNotice` y `ResultadosPanel` reutilizan el controlador, renderizadores, cancelación y paneles de error. Foco al aviso/resultados/error, anuncios breves, NEXI en acompañamiento y salida local si falta la pregunta de protocolo. No se crean opciones de salida contractuales.
 El recorrido simulado que acaba en ready vacío ahora muestra resultados ausentes, no éxito. Los fixtures negativos de `#/dev/recomendaciones` permanecen excluidos de producción. Ejemplos completos de aviso, tres recomendaciones reales y acuerdo de metadata de feedback siguen pendientes de Oscar. Detalle y límites en [recommendations.md §14](recommendations.md#14-avisos-y-estados-especiales-0453--30112026); 04.4 no se cierra.
+
+## 17. Gateway vocacional real (04.4.5) · 02/12/2026
+
+> **Completada:** validación manual 8/8 sin observaciones. 04.4 lleva cinco de ocho subfases aprobadas. El recorrido público sigue deshabilitado (`gatewayProduccion()` devuelve `null`).
+
+- **`gateway/httpGateway.ts`** implementa `OrientationGateway` reutilizando el cliente HTTP (04.4.4), los tipos generados y los adaptadores puros (04.4.3). El controlador, los renderizadores y las validaciones de integridad no cambian.
+  - `iniciar` envía `{ session_id: null, modo }`, o `{ session_id: null, current_profile }` para el perfil demo P01, sin `id` ni `ciudad`.
+  - `responder` solo admite respuestas a la **última pregunta recibida** y construye el cuerpo con `solicitudDesdeRespuesta`. Si la respuesta no corresponde, devuelve un error local y no envía nada.
+  - Conserva fuera del turno visible la nota familiar y el código de retorno (04.4.6–7).
+- **Traducción de errores** (`ApiError` → `ErrorOrientacion`):
+
+  | Caso | Resultado |
+  |---|---|
+  | 409 `pregunta_desfasada` | `pregunta_desfasada` sin pregunta reconstruida y con `preguntaPendienteId`. El gateway queda **bloqueado** hasta iniciar otra sesión, y no se pasa el mensaje del backend («Sigamos con la actual»), porque no hay continuación |
+  | 404 `sesion_no_encontrada` | `sesion_no_encontrada` |
+  | 429 | `demasiadas_solicitudes` |
+  | 400, 413 y 422 | `validacion` |
+  | POST de respuesta sin confirmación: red, tiempo agotado, 5xx o 200 ilegible | **`incierto`** |
+  | Mismo tipo de fallo en `iniciar` | `red` (reintento manual = nueva sesión) |
+
+- **Controlador** (cambios mínimos):
+  - Un 409 sin pregunta completa pasa a `fase: 'error'`, con el panel «Tu sesión se desincronizó…» y solo «Empezar de nuevo».
+  - `incierto` muestra «No sabemos si tu última respuesta llegó…», sin «Reintentar».
+  - `REINTENTAR` se ignora para `incierto` y `pregunta_desfasada`. Se conservan el `pendiente` y el `session_id` para la futura recuperación.
+  - El recorrido simulado mantiene su 409 con pregunta completa.
+- **Selecciones obsoletas:** `turnosRecibidos` aumenta solo con `EXITO`, y el renderizador usa `key = id:turnosRecibidos`. Una pregunta que repite su ID (`S6_feedback`) empieza limpia, mientras que un 409 o un 422 conservan la selección.
+- **Tiempo:** manda el controlador (aviso a los 10 s y corte a los 30 s, que en un POST de respuesta se traduce en `incierto`). El cliente del gateway usa 35 s (`MARGEN_CLIENTE_MS`) solo como red de seguridad, sin carreras.
+- **Laboratorio `#/dev/orientacion-real`**, solo en desarrollo:
+  - Usa `VITE_API_BASE_URL` o, si falta, `http://127.0.0.1:8000`, y lo indica en pantalla.
+  - Comprueba `GET /health` y ofrece «Nueva sesión» y «Perfil demo P01».
+  - Muestra errores reales, sin fixtures ni respuestas simuladas.
+  - No aparece en la navegación pública, no cambia la landing ni el CTA, y `gatewayProduccion()` sigue en `null`.
+- **Pendiente (04.4.6–04.4.8):** recuperación tras un 409 y tras un envío incierto, reanudación, idempotencia, texto adicional, perfil y familia con datos reales, y activación.

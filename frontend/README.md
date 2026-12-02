@@ -79,4 +79,8 @@ React Bits se incorporará selectivamente por componente cuando exista una neces
 
 `.env.example` solo incluye la URL pública prevista para la futura API; no hace falta copiarlo para esta pantalla. No añadir claves a `VITE_*`. La exclusión raíz cubre `node_modules/`, `dist/` y archivos `.env*`, salvo `.env.example`; la exclusión local cubre caché TypeScript.
 
-Referencias comprobadas: [HeroUI](https://heroui.com/en/docs/react/getting-started/quick-start), [HeroUI con Vite](https://heroui.com/en/docs/react/getting-started/frameworks), [Vite](https://vite.dev/guide/). El contrato y OpenAPI siguen pendientes según el registro de progreso.
+Referencias comprobadas: [HeroUI](https://heroui.com/en/docs/react/getting-started/quick-start), [HeroUI con Vite](https://heroui.com/en/docs/react/getting-started/frameworks), [Vite](https://vite.dev/guide/). La integración sigue pendiente según el registro de progreso.
+
+## Tipos y adaptadores de integración 04.4
+
+`npm run api:generate` genera tipos con `openapi-typescript@7.4.4`; `npm run api:check` comprueba reproducibilidad sin escribir. Fuente provisional fijada al backend `d301f24`, detalles y límites en [contracts/README.md](contracts/README.md). Los adaptadores puros aún no conectan el gateway de producción.
