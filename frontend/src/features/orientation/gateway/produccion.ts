@@ -1,10 +1,14 @@
+import { configDesdeEntorno } from '@/shared/api/config'
+import { HttpGateway } from './httpGateway'
 import type { OrientationGateway } from './OrientationGateway'
 
 /**
- * Gateway de producción. Devuelve null hasta 04.4 (HttpGateway con tipos generados de OpenAPI):
- * mientras sea null, «Comenzar orientación» sigue deshabilitado y no existe orientación en producción.
- * Nunca debe devolver el FixtureGateway.
+ * Gateway de producción: el HttpGateway real con el origen de `VITE_API_BASE_URL` (pública, sin secretos).
+ * Si la variable falta o no es válida, devuelve null: «Comenzar orientación» queda deshabilitado.
+ * Retomar con código no se ofrece en público (ver `ocultarCodigoRetorno`).
+ * Nunca devuelve el FixtureGateway ni datos de demostración. Leer la configuración no hace peticiones.
  */
 export function gatewayProduccion(): OrientationGateway | null {
-  return null
+  const config = configDesdeEntorno()
+  return config.ok ? HttpGateway.desdeOrigen(config.origen, { ocultarCodigoRetorno: true }) : null
 }

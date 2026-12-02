@@ -681,6 +681,23 @@ Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en 
 - **E2E en Edge real con P01** (DevTools Protocol): tres carreras reales, detalle abierto con datos del backend y comparación de tres (4 columnas y 8 filas), sin errores de consola.
 - **Limitación:** el cierre con Escape no se pudo confirmar en el navegador sin interfaz porque el foco no queda dentro del diálogo en esa ventana. Está cubierto por las pruebas de Codex y queda para la revisión manual.
 
+## Cierre de integración y activación pública · 02/12/2026
+
+- **Contrato (backend 6f275ba):** el 409 `pregunta_desfasada` trae `detalle.turno`, que el OpenAPI no describe (ni el servido ni el versionado). Se trata como extensión explícita y validada, y la discrepancia está documentada en `frontend/contracts/README.md`. La resincronización ocurre solo con el turno íntegro de la misma sesión y sin historial inventado. El POST incierto sigue sin reintentarse. Se probó con un 409 real del backend local (S1_descripcion).
+- **Texto libre:** se usa `message` solo con `texto_corto` y `respuesta` en las demás preguntas. Omitir solo es posible si la pregunta lo permite (ya lo cumplía el adaptador).
+- **Activación:** `gatewayProduccion()` crea el HttpGateway real con `VITE_API_BASE_URL`. Si falta o no es válida, el CTA final queda deshabilitado.
+  - Recorrido: Landing → Onboarding (solo «Solo yo») → S0_aviso real.
+  - Disponibles: recomendaciones, explorador, detalle, comparador, perfil con gráficos, Modo Familia y NEXI Challenges (ya no solo en desarrollo).
+  - Reiniciar con Salir → Landing crea una sesión anónima nueva. Si el backend está caído se muestra «No pudimos conectar», sin fixtures.
+  - Los laboratorios y perfiles ficticios siguen solo en desarrollo; se verificó que el build no los incluye.
+- **Retomar con código no se ofrece en público:** el panel se sustituye por «Retomar más tarde aún no está disponible». Como el backend incluye el código también en `agent_message`, el gateway público lo retira de ese texto.
+- **DetalleCarrera:** E2E en un navegador real con teclado.
+  - Al abrir con Enter, el foco entra en el diálogo.
+  - Tab y Shift+Tab quedan contenidos.
+  - Escape cierra y el foco vuelve al disparador.
+  - No hizo falta corregir código: el fallo previo venía del headless sin emulación de foco.
+- **E2E público (build de producción + backend real, Edge headless):** 16 turnos hasta 3 recomendaciones reales, con 0 errores de consola. El backend solo admite CORS desde `localhost:5173`, así que el E2E usó una instancia de prueba con la seguridad web desactivada.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - OpenAPI disponible en el backend según confirmación del usuario; queda revisar y exportar el contrato para 04.4, acordar el generador y conectar el adaptador tipado. No generar tipos manualmente.

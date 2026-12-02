@@ -10,7 +10,7 @@ import { AvisoValidacion, ErrorPanel, NexiPensando } from './ui/EstadoPaneles'
 import { integridadResultados, preguntaActiva } from './model/resultados'
 import { PestanasResultados, type Pestana } from './ui/PestanasResultados'
 import { RiskNotice } from './ui/RiskNotice'
-import { CodigoRetornoPanel } from './ui/CodigoRetornoPanel'
+import { CodigoRetornoPanel, RetornoNoDisponible } from './ui/CodigoRetornoPanel'
 import { FamiliaPanel } from './ui/FamiliaPanel'
 import { CierreExperiencia, TransicionFamilia } from './ui/TransicionesFamilia'
 import { esPreguntaFamiliar } from './model/familia'
@@ -23,11 +23,13 @@ type Props = {
   modo: Modo
   onSalir: () => void
   banner?: ReactNode
+  /** false en el recorrido público: el código de retorno no se ofrece porque retomar no está habilitado ahí. */
+  codigosRetorno?: boolean
   tiempos?: typeof TIEMPOS
 }
 
 /** Contenedor de la orientación: conecta el controlador en memoria con la interfaz. */
-export default function OrientationPage({ gateway, modo, onSalir, banner, tiempos }: Props) {
+export default function OrientationPage({ gateway, modo, onSalir, banner, tiempos, codigosRetorno = true }: Props) {
   const { estado, iniciar, responder, reintentar, reiniciar, limpiar } = useOrientacion(gateway, modo, tiempos)
   const special = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function OrientationPage({ gateway, modo, onSalir, banner, tiempo
         {estado.fase === 'error' && estado.error && <ErrorPanel error={estado.error} onReintentar={reintentar} onReiniciar={reiniciar} onSalir={salir} />}
         {(estado.fase === 'pregunta' || estado.fase === 'listo') && estado.error?.tipo === 'validacion' && <AvisoValidacion mensaje={estado.error.mensaje} />}
         {/* 04.4.6.1: visible arriba en cuanto el backend entrega un código (antes quedaba bajo las tarjetas). */}
-        {estado.turno?.codigoRetorno && <CodigoRetornoPanel codigo={estado.turno.codigoRetorno} />}
+        {estado.turno?.codigoRetorno && (codigosRetorno ? <CodigoRetornoPanel codigo={estado.turno.codigoRetorno} /> : <RetornoNoDisponible />)}
         {!estado.turno?.aviso && esPreguntaFamiliar(preguntaActiva(estado.turno)?.id) && <TransicionFamilia />}
         {conPestanas && estado.fase === 'listo' && !estado.turno?.pregunta && <CierreExperiencia onReiniciar={reiniciar} />}
         {estado.turno?.aviso ? <>

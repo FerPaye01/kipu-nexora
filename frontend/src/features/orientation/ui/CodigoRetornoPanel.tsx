@@ -46,3 +46,16 @@ export function CodigoRetornoPanel({ codigo }: { codigo: string }) {
     </section>
   )
 }
+
+/**
+ * Recorrido público: retomar con código no está habilitado, porque reanudar puede reiniciar el avance familiar
+ * parcial (pendiente del backend). El código no se muestra, para no ofrecer una continuidad que no se puede usar.
+ */
+export function RetornoNoDisponible() {
+  return (
+    <section aria-label="Retomar más tarde" className="rounded-xl border border-border bg-surface p-5 text-foreground">
+      <h2 className="flex items-center gap-2 font-semibold"><KeyRound aria-hidden="true" className="size-5 text-primary" /> Retomar más tarde aún no está disponible</h2>
+      <p className="mt-2 text-sm text-muted">En esta versión tu avance vive solo en esta pestaña. Si la cierras, podrás empezar de nuevo cuando quieras.</p>
+    </section>
+  )
+}

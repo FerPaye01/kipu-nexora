@@ -7,8 +7,9 @@ import type { RecomendacionVista } from '../model/recomendacion'
 // Fase 06 (Codex): explorador con detalle y comparador, cargado de forma diferida dentro de resultados válidos.
 const RecomendacionesExplorador = lazy(() => import('@/features/carreras/RecomendacionesExplorador'))
 
-// NEXI Challenges (04.5.5): solo en desarrollo hasta acordar la integración (challenges.md §7); en producción no se incluye.
-const RetosEnResultados = import.meta.env.DEV ? lazy(() => import('@/features/juegos/RetosEnResultados')) : null
+// NEXI Challenges (04.5.5): activados en el recorrido público (cierre de integración). Opcionales, sin peticiones ni
+// persistencia, y no modifican las recomendaciones.
+const RetosEnResultados = lazy(() => import('@/features/juegos/RetosEnResultados'))
 
 export function ResultadosPanel({ recomendaciones, onReiniciar, disabled = false }: {
   recomendaciones?: RecomendacionVista[] | null; onReiniciar: () => void; disabled?: boolean
@@ -30,6 +31,6 @@ export function ResultadosPanel({ recomendaciones, onReiniciar, disabled = false
       <RecomendacionesExplorador recomendaciones={recomendaciones!} disabled={disabled} />
     </Suspense>
     {/* Solo con resultados válidos: los estados ausentes, inválidos o incompletos salen antes y el aviso de riesgo sustituye este panel. */}
-    {RetosEnResultados && <Suspense fallback={null}><RetosEnResultados disabled={disabled} /></Suspense>}
+    <Suspense fallback={null}><RetosEnResultados disabled={disabled} /></Suspense>
   </section>
 }

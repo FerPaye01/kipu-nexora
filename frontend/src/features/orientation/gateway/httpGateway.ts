@@ -46,6 +46,18 @@ export type MetadatosSesion = {
   envioIncierto: { sessionId: string; preguntaId: string } | null
 }
 
+export type OpcionesGateway = {
+  inicioDemo?: InicioDemo
+  inicioRetomar?: InicioRetomar
+  /**
+   * Recorrido público: retomar con código no está habilitado. El backend incluye el código también dentro de
+   * `agent_message`; se retira de ese texto (sin reescribir el resto) y la interfaz explica que no está disponible.
+   */
+  ocultarCodigoRetorno?: boolean
+}
+
+export const TEXTO_CODIGO_OCULTO = '(no disponible en esta versión)'
+
 export class HttpGateway implements OrientationGateway {
   private pregunta: PreguntaVista | null = null
   private desincronizada = false
@@ -53,15 +65,17 @@ export class HttpGateway implements OrientationGateway {
   private readonly api: ClienteApi
   private readonly inicioDemo: InicioDemo | null
   private readonly inicioRetomar: InicioRetomar | null
+  private readonly ocultarCodigoRetorno: boolean
 
-  constructor(api: ClienteApi, opciones: { inicioDemo?: InicioDemo; inicioRetomar?: InicioRetomar } = {}) {
+  constructor(api: ClienteApi, opciones: OpcionesGateway = {}) {
     this.api = api
     this.inicioDemo = opciones.inicioDemo ?? null
     this.inicioRetomar = opciones.inicioRetomar ?? null
+    this.ocultarCodigoRetorno = opciones.ocultarCodigoRetorno ?? false
   }
 
   /** Crea el gateway desde un origen ya normalizado (`config.ts`), coordinando el timeout con el controlador. */
-  static desdeOrigen(origen: string, opciones: { inicioDemo?: InicioDemo; inicioRetomar?: InicioRetomar; fetch?: typeof fetch } = {}) {
+  static desdeOrigen(origen: string, opciones: OpcionesGateway & { fetch?: typeof fetch } = {}) {
     return new HttpGateway(crearClienteApi({ origen, fetch: opciones.fetch, tiempoLimiteMs: TIEMPOS.limiteMs + MARGEN_CLIENTE_MS }), opciones)
   }
 
@@ -119,7 +133,8 @@ export class HttpGateway implements OrientationGateway {
     this.pregunta = turno.pregunta
     this.meta = { ...this.meta, notaFamilia, codigoRetorno, envioIncierto: null }
     // El código de retorno solo se presenta si el backend lo entrega (04.4.6.1).
-    return { sessionId, turno: { ...turno, codigoRetorno, notaFamilia } }
+    const mensajeNexi = this.ocultarCodigoRetorno && codigoRetorno ? turno.mensajeNexi.split(codigoRetorno).join(TEXTO_CODIGO_OCULTO) : turno.mensajeNexi
+    return { sessionId, turno: { ...turno, mensajeNexi, codigoRetorno, notaFamilia } }
   }
 
   /** Errores de `resume`: 404 no distingue inexistente de vencido; el resto no confirma si se reanudó. */
