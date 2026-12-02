@@ -26,3 +26,12 @@ Cuando `docs/openapi.json` esté integrado y revisado, comparar su contenido con
 La solicitud se construye con una lista explícita de propiedades. Texto corto usa únicamente `message`; omisión usa respuesta vacía autorizada; texto adicional con selección cerrada se rechaza hasta acordar su semántica. Notas mantienen `no_se` en la solicitud; el perfil solo muestra notas declaradas que devuelve el backend. Feedback usa `requiere_carrera` y las recomendaciones del turno actual; su pertenencia y validez final siguen bajo autoridad backend.
 
 Desde 04.4.4, el cliente HTTP (`src/shared/api/cliente.ts`) valida en tiempo de ejecución cada respuesta (`validacion.ts`) antes de entregarla a los adaptadores. Sigue sin haber gateway real ni recuperación 409. No se reintentan turnos automáticamente; idempotencia, sincronización tras 409 y reanudación pendiente requieren coordinación contractual.
+
+## Extensión 409 con turno vigente (backend 6f275ba)
+
+- `6f275ba` (commit `71e8c5d`) agrega `error.detalle.turno` al 409 `pregunta_desfasada`: el `TurnoRespuesta` vigente completo. Ejemplo copiado sin editar en `6f275ba/examples/error-409.json`.
+- **Discrepancia:** ni `docs/openapi.json` de 6f275ba ni el `/openapi.json` servido lo describen. Ambos son idénticos a `d301f24/openapi.json`, donde `ErrorDetalle.detalle` es un objeto libre. La copia contractual no se altera y los tipos generados no cambian.
+- **Extensión explícita** en `src/shared/api/validacion.ts` (`vErrorRespuesta`): `turno` se conserva solo si el código es `pregunta_desfasada`, valida íntegro con `vTurnoRespuesta` y su `pregunta.id` coincide con `pregunta_pendiente`. En cualquier otro caso se descarta.
+- **Gateway:** adopta el turno solo si su `session_id` es el de la sesión en curso. No reintenta el envío rechazado. El controlador retira la respuesta no aceptada y no añade historial. Sin turno válido, el 409 mantiene el bloqueo anterior: hay que empezar de nuevo.
+- El POST incierto (red, tiempo agotado, 5xx o respuesta ilegible) sigue sin reintento: el 409 no implica idempotencia general.
+- **Pendiente del backend:** declarar `detalle.turno` en el OpenAPI para retirar esta extensión.

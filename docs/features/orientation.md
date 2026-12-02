@@ -253,6 +253,7 @@ El recorrido simulado que acaba en ready vacío ahora muestra resultados ausente
   | Caso | Resultado |
   |---|---|
   | 409 `pregunta_desfasada` | `pregunta_desfasada` sin pregunta reconstruida y con `preguntaPendienteId`. El gateway queda **bloqueado** hasta iniciar otra sesión, y no se pasa el mensaje del backend («Sigamos con la actual»), porque no hay continuación |
+  | 409 con `detalle.turno` (6f275ba) | Extensión explícita y validada, no descrita en el OpenAPI (ver `frontend/contracts/README.md`). El turno vigente íntegro **de la misma sesión** se adopta tal cual: pregunta, etapa y resultados. Se retira la respuesta rechazada, no se añade historial y no se reintenta. `turnosRecibidos` aumenta para dibujar limpia la pregunta vigente. Si no hay turno válido, se mantiene el bloqueo |
   | 404 `sesion_no_encontrada` | `sesion_no_encontrada` |
   | 429 | `demasiadas_solicitudes` |
   | 400, 413 y 422 | `validacion` |

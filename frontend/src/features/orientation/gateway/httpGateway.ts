@@ -3,7 +3,8 @@
  *
  * - Conserva la última pregunta recibida del backend: solo admite respuestas a ESA pregunta y construye la
  *   solicitud con `solicitudDesdeRespuesta` (contrato v0.2). No reconstruye preguntas ni decide el flujo.
- * - 409: guarda el ID pendiente y bloquea nuevos envíos hasta iniciar otra sesión (sin recuperación simulada).
+ * - 409: si el backend entrega el turno vigente (extensión validada, 6f275ba) de ESTA sesión, se adopta tal cual y
+ *   se sigue con su pregunta. Si no, guarda el ID pendiente y bloquea nuevos envíos hasta iniciar otra sesión.
  * - POST de respuesta sin confirmación (red, tiempo agotado, cancelación por tiempo, 5xx o respuesta ilegible):
  *   error `incierto`; no se reintenta. La recuperación y reanudación corresponden a 04.4.6.
  * - Tiempo: manda el controlador (`TIEMPOS.limiteMs`); el cliente usa un margen mayor solo como red de seguridad.
@@ -107,7 +108,7 @@ export class HttpGateway implements OrientationGateway {
     try {
       return this.aceptar(await this.api.turno(solicitud, { signal }))
     } catch (e) {
-      const error = this.traducir(e, 'responder')
+      const error = this.traducir(e, 'responder', sessionId)
       if (error.tipo === 'incierto') this.meta = { ...this.meta, envioIncierto: { sessionId, preguntaId: pregunta.id } }
       throw new GatewayError(error)
     }
@@ -132,11 +133,18 @@ export class HttpGateway implements OrientationGateway {
     return { tipo: 'reanudacion_incierta' }
   }
 
-  private traducir(e: unknown, operacion: 'iniciar' | 'responder'): ErrorOrientacion {
+  private traducir(e: unknown, operacion: 'iniciar' | 'responder', sessionId?: string): ErrorOrientacion {
     if (!(e instanceof ApiError)) return operacion === 'responder' ? { tipo: 'incierto' } : { tipo: 'red' }
     const { tipo, status, codigo, mensaje } = e.datos
     if (tipo === 'http') {
       if (status === 409 && codigo === 'pregunta_desfasada') {
+        const turno = e.turnoVigente
+        if (operacion === 'responder' && turno && turno.session_id === sessionId) {
+          // Resincronización: el turno vigente pasa a ser la única pregunta admitida. No se reintenta el envío.
+          const vigente = this.aceptar(turno)
+          this.meta = { ...this.meta, preguntaPendienteId: e.preguntaPendiente }
+          return { tipo: 'pregunta_desfasada', pendiente: vigente.turno.pregunta, preguntaPendienteId: e.preguntaPendiente, vigente }
+        }
         this.desincronizada = true
         this.meta = { ...this.meta, preguntaPendienteId: e.preguntaPendiente }
         // El mensaje del backend sugiere continuar; aquí no hay continuación posible: se usa el texto de la interfaz.

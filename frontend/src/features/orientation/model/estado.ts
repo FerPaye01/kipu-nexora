@@ -82,8 +82,19 @@ export function reducer(estado: EstadoOrientacion, accion: Accion): EstadoOrient
     case 'FALLO': {
       if (accion.peticion !== estado.peticion || !ocupado(estado.fase)) return estado
       const { error } = accion
-      // 409 vía HTTP: solo hay ID pendiente; no se reconstruye la pregunta ni se permite seguir respondiendo la desfasada.
-      if (error.tipo === 'pregunta_desfasada' && !error.pendiente) return { ...estado, fase: 'error', error, lento: false }
+      // 409 con turno vigente validado de la misma sesión: se adopta completo (pregunta, etapa, resultados) y se
+      // retira la respuesta no aceptada. No se añade historial: ese turno ya se había mostrado antes.
+      if (error.tipo === 'pregunta_desfasada' && error.vigente && estado.turno && error.vigente.sessionId === estado.sessionId) {
+        const turno = error.vigente.turno
+        return {
+          ...estado, turno, error: null, lento: false, pendiente: null,
+          fase: turno.status === 'ready' ? 'listo' : 'pregunta',
+          mensajes: sinMensaje(estado.mensajes, estado.pendiente),
+          turnosRecibidos: estado.turnosRecibidos + 1,
+        }
+      }
+      // 409 vía HTTP sin turno: solo hay ID pendiente; no se reconstruye la pregunta ni se sigue respondiendo la desfasada.
+      if (error.tipo === 'pregunta_desfasada' && (!error.pendiente || error.vigente)) return { ...estado, fase: 'error', error, lento: false }
       if (error.tipo === 'pregunta_desfasada' && estado.turno) {
         // Sin error visible: se dibuja la pregunta pendiente y se retira la respuesta no aceptada.
         return {

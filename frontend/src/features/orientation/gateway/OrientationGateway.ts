@@ -5,8 +5,11 @@ import type { PreguntaVista, RespuestaVista, TurnoVista } from '../model/vista'
 export type ErrorOrientacion =
   | { tipo: 'red' } // sin conexión, tiempo agotado o 5xx
   | { tipo: 'sesion_no_encontrada'; mensaje?: string }
-  /** 409. HTTP solo entrega el ID pendiente (`preguntaPendienteId`); `pendiente` completa solo en el recorrido simulado. */
-  | { tipo: 'pregunta_desfasada'; pendiente: PreguntaVista | null; preguntaPendienteId?: string | null; mensaje?: string }
+  /**
+   * 409. `vigente`: turno actual completo entregado por el backend (extensión validada de 6f275ba) para
+   * resincronizar sin reconstruir nada. Sin `vigente` ni `pendiente`, la sesión queda bloqueada (empezar de nuevo).
+   */
+  | { tipo: 'pregunta_desfasada'; pendiente: PreguntaVista | null; preguntaPendienteId?: string | null; mensaje?: string; vigente?: ResultadoTurno }
   | { tipo: 'validacion'; mensaje?: string }
   | { tipo: 'demasiadas_solicitudes'; mensaje?: string }
   /**

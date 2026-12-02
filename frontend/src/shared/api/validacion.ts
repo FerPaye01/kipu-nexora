@@ -192,8 +192,13 @@ export const vTurnoRespuesta: Validador<Contrato['TurnoRespuesta']> = objeto({
 /**
  * Error contractual. `detalle` es un objeto libre en el contrato: aquí SOLO se conservan los datos necesarios
  * (`pregunta_pendiente` del 409 y `campos` del 422), sin copiar el resto del cuerpo.
+ *
+ * Extensión explícita (backend 6f275ba, `docs/ejemplos/error-409.json`): el 409 `pregunta_desfasada` incluye
+ * `detalle.turno`, el `TurnoRespuesta` vigente completo. El OpenAPI (servido y versionado) NO lo describe:
+ * `ErrorDetalle.detalle` sigue siendo un objeto libre. Se acepta solo si valida íntegro como `TurnoRespuesta` y su
+ * pregunta coincide con `pregunta_pendiente`; si no, se descarta y el 409 se trata como antes (sin recuperación).
  */
-export type DetalleSeguro = { preguntaPendiente?: string; campos?: { campo: string; motivo: string }[] }
+export type DetalleSeguro = { preguntaPendiente?: string; campos?: { campo: string; motivo: string }[]; turno?: Contrato['TurnoRespuesta'] }
 export type ErrorContractual = { codigo: string; mensaje: string; detalle: DetalleSeguro }
 
 const vCampos = arreglo(objeto({ campo: cadena({ max: 200 }), motivo: cadena({ max: 300 }) }), { max: 50 })
@@ -209,6 +214,10 @@ export const vErrorRespuesta: Validador<ErrorContractual> = (v, ruta) => {
     if (pendiente.ok) detalle.preguntaPendiente = pendiente.valor
     const campos = vCampos(crudo.campos, '')
     if (campos.ok) detalle.campos = campos.valor
+    if (base.valor.error.codigo === 'pregunta_desfasada' && crudo.turno !== undefined && detalle.preguntaPendiente) {
+      const turno = vTurnoRespuesta(crudo.turno, '')
+      if (turno.ok && turno.valor.pregunta?.id === detalle.preguntaPendiente) detalle.turno = turno.valor
+    }
   }
   return bien({ codigo: base.valor.error.codigo, mensaje: base.valor.error.mensaje, detalle })
 }
