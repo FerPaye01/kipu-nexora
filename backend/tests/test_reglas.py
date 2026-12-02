@@ -209,6 +209,8 @@ def test_ambicion_desde_preferencia(preferencia, ambicion):
         ("no poder pagar pensión", {"costo"}),
         ("la presión familiar por estudiar medicina", {"familia"}),
         ("elegir mal y perder dinero", {"equivocarme"}),
+        ("que la universidad sea muy cara", {"costo"}),  # P01 (palabra completa)
+        ("tengo buen carácter", set()),  # "cara" dentro de otra palabra no cuenta
     ],
 )
 def test_preocupaciones_desde_texto(preocupacion, codigos):
@@ -302,9 +304,9 @@ def test_hipotesis_excluida_en_s6_sale(catalogo):
 
 def test_completitud(perfiles):
     assert motor.completitud(Perfil(), dilemas_completos=False) == 0
-    # P01: gustos, notas, presupuesto y ambición; su preocupación no da código.
-    assert motor.completitud(perfiles["P01"], dilemas_completos=False) == 67
-    assert motor.completitud(perfiles["P01"], dilemas_completos=True) == 83
+    # P01: gustos, notas, presupuesto, ambición y preocupación ("muy cara" → costo).
+    assert motor.completitud(perfiles["P01"], dilemas_completos=False) == 83
+    assert motor.completitud(perfiles["P01"], dilemas_completos=True) == 100
 
 
 @pytest.mark.parametrize(

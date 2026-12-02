@@ -35,7 +35,7 @@ Si algo de aquí no les convence, se cambia en el archivo indicado y se actualiz
 | 1.9 | Nuevo archivo `domain/demo.py` para pasar un perfil de demo al perfil del motor (§7.1); el puerto del catálogo suma `vocabulario()` y `cursos()` | Interpretación | `domain/demo.py`, `domain/puertos.py` |
 | 1.10 | Listas en los textos: "a, b y c", y "e" antes de un sonido i ("datos e investigar") | Interpretación | `domain/explicaciones.py` |
 
-**Pendiente de decidir:** la preocupación de P01 dice "muy **cara**", pero la lista de palabras de §7.1 dice "caro", así que no se detecta como `costo`. Hoy no cambia su resultado (P01 ya tiene restricción por "trabajar pronto"). Si el equipo quiere, se agrega "cara" a la lista.
+**Resuelto (02-12):** se agregó "cara" como palabra completa a las preocupaciones por costo (ver D.1).
 
 ## Fase 2 · Banco y flujo
 
@@ -142,3 +142,17 @@ Si entran varias carreras a la vez, se dice "Entran {a} y {b}." sin la razón co
 **Resultado con Gemini real (`gemini-3.1-flash-lite`, 02-12), 24 preguntas:** 14 pasaron, 2 se descartaron (agregaban "universidad") y 8 dieron tiempo agotado o error del servidor (con `IA_TIMEOUT_SEGUNDOS=6`), así que quedó el texto del banco. Entre las que pasaron hay algunas flojas: a S7_compartir le faltan tildes (el texto base no tenía ninguna, así que la guarda no aplica) y S7_familia_gusto_vs_viabilidad le habla al estudiante cuando la pregunta es para la familia. **Recomendación para la demo:** `IA_REFORMULAR=false` (la IA sigue extrayendo gustos del texto libre). La reformulación queda para mejorar después.
 
 **Pedidos de Miguel que siguen abiertos:** recuperar las elecciones anteriores al retomar (un `historial` de `{pregunta_id, codigos}`; cambia el contrato, a decidir) y si se devuelven las `fortalezas` (hoy no: el plan no las usa).
+
+## Decisiones del equipo (02-12)
+
+| # | Qué | Marca | Dónde |
+|---|---|---|---|
+| D.1 | **"cara" cuenta como preocupación por costo**, buscada como palabra completa (no salta con "carácter" ni "caramelo"). P01 ("que la universidad sea muy cara") ahora tiene `costo`. Puede fallar con "cara" de rostro o con groserías: **mejora futura**, que la IA verifique el sentido | Aprobada (02-12) | `domain/demo.py` |
+| D.2 | **La lista de riesgo queda como está para la v1** (completa para el tiempo disponible y abierta a mejoras). Falsas alarmas conocidas: "abuso" ("abuso de confianza") y "cortarme" ("cortarme el pelo"). No son graves, porque ante una alarma Nexi pregunta, no concluye | Aprobada (02-12) | `data/riesgo-palabras.yaml` |
+| D.3 | **Línea 113, opción 5:** la ficha oficial ([gob.pe/555](https://www.gob.pe/555)) la lista en el menú principal ("Opción 5: Salud mental"), gratuita y 24 h. Un sitio no oficial dice que primero se marca la 3; manda la fuente oficial. Se deja el texto del banco | Verificado (02-12) | `data/banco-preguntas.yaml` (avisos) |
+
+### Enlaces para el cierre (S8), los muestra el frontend
+| Opción de S8 | Enlace oficial | Nota |
+|---|---|---|
+| `mi_carrera` · "Ver más información en Mi Carrera (MTPE)" | https://micarrera.trabajo.gob.pe | Plataforma oficial del MTPE (test vocacional, carreras, becas) |
+| `sovio` · "Pedir orientación gratuita en SOVIO (MTPE)" | No hay una página propia de SOVIO. Se entra por el módulo "Apoyo vocacional" de https://micarrera.trabajo.gob.pe | Contacto oficial: orientacionvocacional@trabajo.gob.pe (carta de servicios del MTPE). No se inventó ninguna dirección |

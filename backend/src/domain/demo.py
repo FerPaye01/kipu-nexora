@@ -7,6 +7,7 @@ subcadena en texto normalizado (minúsculas, sin tildes).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 
 from domain.catalogo import normalizar
@@ -35,13 +36,23 @@ def ambicion_desde_preferencia(preferencia: str) -> Ambicion:
     return "no_se"
 
 
+# Palabras completas (aprobado el 02-12): "cara" sola, para no confundirla con
+# "carácter" o "caramelo". Puede seguir fallando con "cara" de rostro: que la IA
+# verifique el sentido queda como mejora futura.
+PALABRAS_COMPLETAS_PREOCUPACION: dict[str, tuple[str, ...]] = {"costo": ("cara",)}
+
+
 def preocupaciones_desde_texto(preocupacion: str) -> set[str]:
     texto = normalizar(preocupacion)
-    return {
+    codigos = {
         codigo
         for codigo, palabras in PALABRAS_PREOCUPACION.items()
         if any(palabra in texto for palabra in palabras)
     }
+    for codigo, palabras in PALABRAS_COMPLETAS_PREOCUPACION.items():
+        if any(re.search(rf"(?<![a-z]){p}(?![a-z])", texto) for p in palabras):
+            codigos.add(codigo)
+    return codigos
 
 
 def perfil_desde_datos(
