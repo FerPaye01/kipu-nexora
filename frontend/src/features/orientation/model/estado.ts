@@ -2,6 +2,7 @@ import type { ErrorOrientacion, ResultadoTurno } from '../gateway/OrientationGat
 import type { MensajeVista, RespuestaVista, TurnoVista } from './vista'
 import type { DeclaracionVista } from '@/features/perfil/model/perfil'
 import { declaracionDe, registrarDeclaracion } from '@/features/perfil/model/mapa'
+import { PREGUNTA_RETOS } from '@/features/juegos/s3Reto'
 
 /** Estado de la sesión de orientación. Vive solo en memoria (orientation.md §6). */
 export type Fase = 'inactivo' | 'iniciando' | 'pregunta' | 'enviando' | 'listo' | 'error'
@@ -25,10 +26,12 @@ export type EstadoOrientacion = {
   declaraciones: DeclaracionVista[]
   /** Turnos aceptados: identifica cada pregunta recibida aunque repita el ID (p. ej. `S6_feedback`). */
   turnosRecibidos: number
+  /** La etapa de retos (`S3_reto`) ya se presentó en esta sesión (para no repetir el selector bajo resultados). */
+  etapaRetos: boolean
 }
 
 export const ESTADO_INICIAL: EstadoOrientacion = {
-  fase: 'inactivo', sessionId: null, turno: null, mensajes: [], pendiente: null, error: null, peticion: 0, lento: false, declaraciones: [], turnosRecibidos: 0,
+  fase: 'inactivo', sessionId: null, turno: null, mensajes: [], pendiente: null, error: null, peticion: 0, lento: false, declaraciones: [], turnosRecibidos: 0, etapaRetos: false,
 }
 
 export type Accion =
@@ -75,6 +78,7 @@ export function reducer(estado: EstadoOrientacion, accion: Accion): EstadoOrient
         ...estado, sessionId, turno, pendiente: null, error: null, lento: false,
         declaraciones: registrarDeclaracion(estado.declaraciones, aceptada),
         turnosRecibidos: estado.turnosRecibidos + 1,
+        etapaRetos: estado.etapaRetos || turno.pregunta?.id === PREGUNTA_RETOS,
         fase: turno.status === 'ready' ? 'listo' : 'pregunta',
         mensajes: [...estado.mensajes, { id: `nexi-${accion.peticion}`, emisor: 'nexi', texto: turno.mensajeNexi }],
       }
@@ -91,6 +95,7 @@ export function reducer(estado: EstadoOrientacion, accion: Accion): EstadoOrient
           fase: turno.status === 'ready' ? 'listo' : 'pregunta',
           mensajes: sinMensaje(estado.mensajes, estado.pendiente),
           turnosRecibidos: estado.turnosRecibidos + 1,
+          etapaRetos: estado.etapaRetos || turno.pregunta?.id === PREGUNTA_RETOS,
         }
       }
       // 409 vía HTTP sin turno: solo hay ID pendiente; no se reconstruye la pregunta ni se sigue respondiendo la desfasada.

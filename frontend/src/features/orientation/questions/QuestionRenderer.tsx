@@ -2,9 +2,12 @@ import { lazy, Suspense } from 'react'
 import type { CarreraFeedbackVista, PreguntaVista, RespuestaVista } from '../model/vista'
 import { Dilemma, GradesTable, MultiChoice, Scale5, ShortText, SingleChoice } from './ChoiceQuestions'
 import { FeedbackCards } from './FeedbackCards'
+import { esPreguntaRetos } from '@/features/juegos/s3Reto'
 
 // El swipe (gestos y animaciones) se descarga solo cuando llega una pregunta de ese tipo.
 const SwipeDeck = lazy(() => import('./SwipeDeck'))
+// Etapa de retos (`S3_reto`): los retos se descargan solo cuando llega esa pregunta.
+const RetosPregunta = lazy(() => import('./RetosPregunta'))
 
 type Props = {
   pregunta: PreguntaVista
@@ -17,6 +20,7 @@ type Props = {
 export function QuestionRenderer({ pregunta, onAnswer, disabled, carrerasFeedback = [] }: Props) {
   // Quien lo usa debe pasar `key={pregunta.id}` para reiniciar el estado local al cambiar de pregunta.
   const props = { pregunta, onAnswer, disabled }
+  if (esPreguntaRetos(pregunta)) return <Suspense fallback={<p role="status" className="text-muted">Cargando retos…</p>}><RetosPregunta {...props} /></Suspense>
   switch (pregunta.tipo) {
     case 'opcion_unica':
     case 'rango_presupuesto':

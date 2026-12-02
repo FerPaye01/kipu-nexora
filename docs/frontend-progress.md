@@ -698,6 +698,30 @@ Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en 
   - No hizo falta corregir código: el fallo previo venía del headless sin emulación de foco.
 - **E2E público (build de producción + backend real, Edge headless):** 16 turnos hasta 3 recomendaciones reales, con 0 errores de consola. El backend solo admite CORS desde `localhost:5173`, así que el E2E usó una instancia de prueba con la seguridad web desactivada.
 
+## NEXI Challenges en la orientación (`S3_reto`) y onboarding simplificado · 02/12/2026
+
+- La etapa `S3_reto` reutiliza los retos y sus reflexiones; el mapeo solo usa lo declarado (ver `docs/features/challenges.md`). Se envía una única respuesta por el controlador existente, y omitir envía `codigos: []`.
+- El onboarding muestra solo «Solo yo» y avisa de que la familia acompaña después con el resumen familiar. El contrato interno `EXPERIENCIAS` no cambia.
+- El mapa de autoconocimiento muestra las elecciones aceptadas de `S3_reto` con la procedencia «De tus retos».
+- **Mapeo aprobado:** disfrute ≥ 4 o «repetiría: sí» funciona como criterio de preferencia declarada, no como evaluación psicométrica. El valor del disfrute nunca se envía. Solo viajan códigos, y cada código del reto entra como un gusto declarado con las etiquetas fijas del banco. No hay pesos derivados del disfrute.
+- **E2E real (FastAPI `cc58df5`, servidor de desarrollo en `localhost:5173`, Edge headless con la seguridad web activa, 41 peticiones `/turn`, todas 200):**
+  - **Onboarding:** muestra solo «Solo yo» y la nota familiar.
+  - **Ruta completa:** S0 → S1 → S2 → S3 (… S3_preocupacion → **S3_reto**) → 3 dilemas S4 → S6_feedback → 3 recomendaciones.
+  - **Reto y envío:** se jugó «Tu primer emprendimiento» con la reflexión Mucho + Crear + Decidir. La revisión mostró `emprende_primer`, `crear` y `decidir`; se desmarcó `decidir`. Un triple clic produjo un solo POST, `{pregunta_id:'S3_reto', codigos:['emprende_primer','crear']}`.
+  - **Interfaz posterior:**
+    - El mapa muestra «De tus retos».
+    - El detalle, el comparador (3 columnas) y Modo Familia funcionan.
+    - Bajo los resultados aparece «Vuelve a jugar» con su aclaración.
+  - **Otras rutas:**
+    - Omitir envía `codigos: []` y la sesión termina en 3 recomendaciones.
+    - La ruta corta (S2 «Ahora no…») no incluye `S3_reto` y termina en 3 recomendaciones.
+  - **Consola:** sin errores de CORS ni de la aplicación. Solo hubo un 404 de `/favicon.ico` (`index.html` no declara icono; es previo) y avisos de Recharts por gráficos montados en pestañas ocultas.
+- **Consumo en el motor (experimento controlado por API, mismas respuestas):**
+  - Con `['emprende_primer','crear']`, `updated_profile.intereses` pasa de `[]` a `[creatividad, emprender, negocios]` y las recomendaciones son Gastronomía, Administración de Empresas e Ingeniería Industrial.
+  - Con `[]` son Desarrollo de Software, Redes y Computación en la Nube e Ingeniería de Sistemas.
+  - En el backend, `flujo.py` suma `efectos.etiquetas` a `perfil.etiquetas` y `motor.puntuar` las usa vía `afinidad`.
+  - **Limitación del backend:** `updated_profile.intereses` se trunca a 10 etiquetas ordenadas, así que con perfiles ricos las nuevas pueden no verse aunque sí puntúen.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - OpenAPI disponible en el backend según confirmación del usuario; queda revisar y exportar el contrato para 04.4, acordar el generador y conectar el adaptador tipado. No generar tipos manualmente.

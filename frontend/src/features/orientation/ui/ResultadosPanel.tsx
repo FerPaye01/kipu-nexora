@@ -11,8 +11,10 @@ const RecomendacionesExplorador = lazy(() => import('@/features/carreras/Recomen
 // persistencia, y no modifican las recomendaciones.
 const RetosEnResultados = lazy(() => import('@/features/juegos/RetosEnResultados'))
 
-export function ResultadosPanel({ recomendaciones, onReiniciar, disabled = false }: {
+export function ResultadosPanel({ recomendaciones, onReiniciar, disabled = false, retosYaPresentados = false }: {
   recomendaciones?: RecomendacionVista[] | null; onReiniciar: () => void; disabled?: boolean
+  /** La etapa `S3_reto` ya ocurrió: el selector queda como repaso explícitamente sin efecto. */
+  retosYaPresentados?: boolean
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus() }, [recomendaciones])
@@ -31,6 +33,6 @@ export function ResultadosPanel({ recomendaciones, onReiniciar, disabled = false
       <RecomendacionesExplorador recomendaciones={recomendaciones!} disabled={disabled} />
     </Suspense>
     {/* Solo con resultados válidos: los estados ausentes, inválidos o incompletos salen antes y el aviso de riesgo sustituye este panel. */}
-    <Suspense fallback={null}><RetosEnResultados disabled={disabled} /></Suspense>
+    <Suspense fallback={null}><RetosEnResultados disabled={disabled} repaso={retosYaPresentados} /></Suspense>
   </section>
 }

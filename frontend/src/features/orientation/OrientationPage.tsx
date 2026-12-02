@@ -56,7 +56,7 @@ export default function OrientationPage({ gateway, modo, onSalir, banner, tiempo
     {enviando && <p className="text-sm text-muted">Resultados anteriores; estamos esperando la respuesta actual.</p>}
     <Suspense fallback={<p role="status">Cargando resultados…</p>}>
       <ResultadosPanel recomendaciones={estado.turno.recomendaciones} onReiniciar={reiniciar}
-        disabled={enviando || estado.fase === 'error'} />
+        disabled={enviando || estado.fase === 'error'} retosYaPresentados={estado.etapaRetos} />
     </Suspense>
   </>
   const acciones = confirmarSalida ? (

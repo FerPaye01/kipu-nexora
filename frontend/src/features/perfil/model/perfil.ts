@@ -30,4 +30,4 @@ export type PerfilVista = {
  * Elección cerrada del estudiante durante la orientación, conservada solo en memoria.
  * `preguntaId` es el identificador estable (evita duplicados y permite reemplazar); `pregunta`, el texto original recibido.
  */
-export type DeclaracionVista = { preguntaId: string; pregunta: string; categoria: 'prioridad' | 'preocupacion'; etiquetas: string[] }
+export type DeclaracionVista = { preguntaId: string; pregunta: string; categoria: 'prioridad' | 'preocupacion' | 'experiencia'; etiquetas: string[] }

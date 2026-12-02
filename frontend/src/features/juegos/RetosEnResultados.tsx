@@ -12,7 +12,7 @@ const ChallengesHub = lazy(() => import('./ChallengesHub').then(m => ({ default:
  * se despliega en el mismo lugar, sin desmontar recomendaciones, historial ni la pregunta pendiente,
  * y no envía turnos ni modifica la orientación. Al cerrar, el foco vuelve al botón que lo abrió.
  */
-export default function RetosEnResultados({ disabled = false }: { disabled?: boolean }) {
+export default function RetosEnResultados({ disabled = false, repaso = false }: { disabled?: boolean; repaso?: boolean }) {
   const [abierto, setAbierto] = useState(false)
   const disparador = useRef<HTMLButtonElement>(null)
   const panelId = useId()
@@ -25,8 +25,8 @@ export default function RetosEnResultados({ disabled = false }: { disabled?: boo
         <NexiAvatar state="descubrimiento" size="lg" caption={false} />
         <div className="min-w-0 flex-1 space-y-3">
           <p className="text-sm font-semibold uppercase tracking-wider text-primary">Opcional</p>
-          <h3 id={tituloId} className="text-2xl font-bold">NEXI Challenges · Prueba un minireto</h3>
-          <p className="leading-relaxed">Es solo para explorar: <strong>jugar no modifica tus recomendaciones</strong> ni mide tus capacidades.</p>
+          <h3 id={tituloId} className="text-2xl font-bold">{repaso ? 'NEXI Challenges · Vuelve a jugar' : 'NEXI Challenges · Prueba un minireto'}</h3>
+          <p className="leading-relaxed">{repaso && 'Lo que compartiste en la etapa de retos ya se envió. '}Es solo para explorar: <strong>jugar no modifica tus recomendaciones</strong> ni mide tus capacidades.</p>
           <ul aria-label="Retos disponibles" className="flex flex-wrap gap-2">
             {RETOS.map(r => {
               const Icono = r.icono
