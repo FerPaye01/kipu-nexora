@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from uuid import UUID
 
 from domain import explicaciones, familia, motor, retroalimentacion
 from domain.codigos import nuevo_codigo
@@ -46,6 +47,7 @@ class PreguntaDesfasada(ErrorDeFlujo):
     def __init__(self, pendiente: str | None) -> None:
         super().__init__(f"La pregunta pendiente es {pendiente}")
         self.pendiente = pendiente
+        self.session_id: UUID | None = None  # lo pone la aplicación para armar el 409
 
 
 class RespuestaInvalida(ErrorDeFlujo):

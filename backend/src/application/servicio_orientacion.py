@@ -120,8 +120,17 @@ class ServicioOrientacion:
         return replace(extraccion, riesgo=riesgo)
 
     async def _reformular(self, pregunta: Pregunta | None) -> Pregunta | None:
-        """Solo el texto de la pregunta; nunca las opciones ni el protocolo de riesgo."""
-        if pregunta is None or pregunta.id.startswith("R_"):
+        """Solo el texto de la pregunta; nunca las opciones ni el protocolo de riesgo.
+
+        Tampoco (02-12) S0, con el aviso de privacidad, ni las preguntas de texto
+        libre, que llevan advertencias como "No pongas tu nombre".
+        """
+        if (
+            pregunta is None
+            or pregunta.id.startswith("R_")
+            or pregunta.estado == "S0"
+            or pregunta.permite_texto
+        ):
             return pregunta
         return replace(pregunta, texto=await self._ia.reformular(pregunta.texto))
 
@@ -163,9 +172,25 @@ class ServicioOrientacion:
             sesion = await self._sesiones.obtener(sid)
             if sesion is None:
                 raise SesionNoEncontrada()
-            return await self._procesar(
-                sesion, sesion.version, respuesta, message, perfil_demo
-            )
+            try:
+                return await self._procesar(
+                    sesion, sesion.version, respuesta, message, perfil_demo
+                )
+            except PreguntaDesfasada as error:
+                error.session_id = sid  # el 409 trae el turno vigente
+                raise
+
+    async def vigente(self, sid: UUID) -> ResultadoTurno | None:
+        """El turno actual de una sesión, sin cambiar nada (para el 409).
+
+        Usa el texto base de la pregunta: no llama a la IA en el camino de error.
+        """
+        sesion = await self._sesiones.obtener(sid)
+        if sesion is None:
+            return None
+        pregunta = flujo.pregunta_actual(sesion, self._ctx)
+        mensaje = pregunta.texto if pregunta else MENSAJE_CIERRE
+        return self._resultado(sesion, pregunta, mensaje, False)
 
     async def _procesar(
         self,

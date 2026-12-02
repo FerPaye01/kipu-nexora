@@ -130,3 +130,15 @@ Si entran varias carreras a la vez, se dice "Entran {a} y {b}." sin la razón co
 | C.2 | Cada opción de `pregunta` trae `requiere_carrera`: `true` solo en las opciones de `feedback` que lo piden (todas salvo "Listo, sigamos"); `false` en el resto | Interpretación (del contrato) | `adapters/inbound/http/esquemas.py`, `mapeo.py` |
 | C.3 | Nueva invariante antes de responder: una pregunta `feedback` solo llega con `status = ready` | Interpretación (del contrato) | `adapters/inbound/http/mapeo.py` |
 | C.4 | `docs/ejemplos/` (7 JSON) lo genera el mismo `scripts/exportar_openapi.py` con el backend real; la prueba los valida de forma estricta (ni campos de más ni de menos). `session_id` y los códigos cambian en cada exportación | Interpretación | `scripts/exportar_openapi.py`, `tests/test_contrato.py` |
+
+## Integración con el frontend y Gemini real (02-12)
+
+| # | Qué | Marca | Dónde |
+|---|---|---|---|
+| I.1 | **El 409 trae el turno vigente:** `detalle` lleva `pregunta_pendiente` y `turno` (la misma forma que una respuesta normal), para que el frontend se resincronice. Usa el texto base de la pregunta: en el camino de error no se llama a la IA. Pedido por Miguel | Aprobada (02-12) | `adapters/inbound/http/errores.py`, `application/servicio_orientacion.py` |
+| I.2 | **Reintentos:** si se pierde la respuesta HTTP y el frontend reintenta un turno ya aplicado, recibe 409 con el turno vigente; nunca se procesa dos veces | Aprobada (02-12) | `tests/test_contrato.py` |
+| I.3 | **Guardas extra de la reformulación (opción B):** (1) no se reformulan S0 (aviso de privacidad) ni las preguntas de texto libre (`permite_texto`), que llevan "No pongas tu nombre"; (2) se descarta si el texto base tiene tildes y el nuevo no tiene ninguna; (3) se descarta si agrega un término de estudios que el base no tenía: universidad, instituto, técnico, examen, admisión, pensión o beca | Aprobada (02-12) | `adapters/outbound/ia_reglas.py`, `application/servicio_orientacion.py` |
+
+**Resultado con Gemini real (`gemini-3.1-flash-lite`, 02-12), 24 preguntas:** 14 pasaron, 2 se descartaron (agregaban "universidad") y 8 dieron tiempo agotado o error del servidor (con `IA_TIMEOUT_SEGUNDOS=6`), así que quedó el texto del banco. Entre las que pasaron hay algunas flojas: a S7_compartir le faltan tildes (el texto base no tenía ninguna, así que la guarda no aplica) y S7_familia_gusto_vs_viabilidad le habla al estudiante cuando la pregunta es para la familia. **Recomendación para la demo:** `IA_REFORMULAR=false` (la IA sigue extrayendo gustos del texto libre). La reformulación queda para mejorar después.
+
+**Pedidos de Miguel que siguen abiertos:** recuperar las elecciones anteriores al retomar (un `historial` de `{pregunta_id, codigos}`; cambia el contrato, a decidir) y si se devuelven las `fortalezas` (hoy no: el plan no las usa).

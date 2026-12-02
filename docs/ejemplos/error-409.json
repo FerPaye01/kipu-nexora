@@ -3,7 +3,105 @@
     "codigo": "pregunta_desfasada",
     "mensaje": "Esa pregunta ya no es la pendiente. Sigamos con la actual.",
     "detalle": {
-      "pregunta_pendiente": "S2_dificultad"
+      "pregunta_pendiente": "S2_dificultad",
+      "turno": {
+        "session_id": "46f7c175-2366-41af-8f9d-8347a631d213",
+        "status": "questioning",
+        "estado": "S2",
+        "profile_completeness": 0,
+        "updated_profile": {
+          "edad": null,
+          "grado": null,
+          "intereses": [],
+          "fortalezas": [],
+          "notas": {},
+          "presupuesto_mensual_soles": null,
+          "preferencia": "",
+          "preocupacion": ""
+        },
+        "agent_message": "¿Qué es lo que más te complica ahora?",
+        "pregunta": {
+          "id": "S2_dificultad",
+          "tipo": "opcion_multiple",
+          "texto": "¿Qué es lo que más te complica ahora?",
+          "ayuda": "Puedes elegir hasta 2.",
+          "opciones": [
+            {
+              "codigo": "no_se_que_me_gusta",
+              "etiqueta": "No sé qué me gusta",
+              "descripcion": null,
+              "requiere_carrera": false
+            },
+            {
+              "codigo": "no_conozco_carreras",
+              "etiqueta": "No conozco bien las carreras",
+              "descripcion": null,
+              "requiere_carrera": false
+            },
+            {
+              "codigo": "no_se_por_donde_empezar",
+              "etiqueta": "No sé por dónde empezar",
+              "descripcion": null,
+              "requiere_carrera": false
+            },
+            {
+              "codigo": "me_gustan_varias",
+              "etiqueta": "Me gustan varias y no me decido",
+              "descripcion": null,
+              "requiere_carrera": false
+            },
+            {
+              "codigo": "familia_otra_cosa",
+              "etiqueta": "Mi familia quiere otra cosa",
+              "descripcion": null,
+              "requiere_carrera": false
+            },
+            {
+              "codigo": "dinero",
+              "etiqueta": "No sé si me alcanza el dinero",
+              "descripcion": null,
+              "requiere_carrera": false
+            },
+            {
+              "codigo": "miedo_equivocarme",
+              "etiqueta": "Me da miedo equivocarme",
+              "descripcion": null,
+              "requiere_carrera": false
+            },
+            {
+              "codigo": "ya_tengo_idea",
+              "etiqueta": "Ya tengo una idea",
+              "descripcion": null,
+              "requiere_carrera": false
+            },
+            {
+              "codigo": "ahora_no",
+              "etiqueta": "Ahora no quiero pensar en esto",
+              "descripcion": null,
+              "requiere_carrera": false
+            }
+          ],
+          "min_selecciones": 1,
+          "max_selecciones": 2,
+          "permite_saltar": true,
+          "permite_texto": false
+        },
+        "quick_replies": [
+          "No sé qué me gusta",
+          "No conozco bien las carreras",
+          "No sé por dónde empezar",
+          "Me gustan varias y no me decido",
+          "Mi familia quiere otra cosa",
+          "No sé si me alcanza el dinero",
+          "Me da miedo equivocarme",
+          "Ya tengo una idea",
+          "Ahora no quiero pensar en esto"
+        ],
+        "recommendations": [],
+        "family_comparison_note": null,
+        "aviso": null,
+        "codigo_retorno": null
+      }
     }
   }
 }

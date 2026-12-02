@@ -12,6 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from adapters.inbound.http import mapeo
 from application.errores import ErrorDeAplicacion
 from domain.flujo import PreguntaDesfasada, RespuestaInvalida
 
@@ -42,12 +43,21 @@ def instalar(app: FastAPI) -> None:
         return error(exc.http, exc.codigo, exc.mensaje, exc.detalle)
 
     @app.exception_handler(PreguntaDesfasada)
-    async def _desfasada(_: Request, exc: PreguntaDesfasada) -> JSONResponse:
+    async def _desfasada(request: Request, exc: PreguntaDesfasada) -> JSONResponse:
+        detalle: dict[str, object] = {"pregunta_pendiente": exc.pendiente}
+        if exc.session_id is not None:
+            # El turno vigente completo, para que el frontend se resincronice.
+            deps = request.app.state.deps
+            vigente = await deps.servicio.vigente(exc.session_id)
+            if vigente is not None:
+                detalle["turno"] = mapeo.turno(vigente, deps.ctx).model_dump(
+                    mode="json"
+                )
         return error(
             409,
             "pregunta_desfasada",
             "Esa pregunta ya no es la pendiente. Sigamos con la actual.",
-            {"pregunta_pendiente": exc.pendiente},
+            detalle,
         )
 
     @app.exception_handler(RespuestaInvalida)

@@ -19,7 +19,11 @@ from adapters.outbound import ia_openrouter
 from adapters.outbound.catalogo_csv import cargar_riesgo
 from adapters.outbound.ia_gemini import IAGemini
 from adapters.outbound.ia_openrouter import IAOpenRouter
-from adapters.outbound.ia_reglas import AgenteConRespaldo, IAReglas
+from adapters.outbound.ia_reglas import (
+    AgenteConRespaldo,
+    IAReglas,
+    reformulacion_valida,
+)
 from config import BACKEND_DIR
 from main import create_app
 
@@ -177,3 +181,81 @@ def test_sin_red_el_turno_sigue(settings, monkeypatch):
         datos = turno(cliente, message="quiero estudiar Ingeniería Civil")
         assert datos["pregunta"]["id"] == "S0_aviso"
         assert datos["agent_message"]  # texto base, sin reformular
+
+
+@pytest.mark.parametrize(
+    ("base", "nuevo", "valida"),
+    [
+        # Guarda 2: pierde todas las tildes.
+        (BASE, "Ingenieria Civil dura 5 anos. ¿Te sigue gustando?", False),
+        # Guarda 3: agrega un término de estudios que no estaba.
+        (
+            "Hoy, ¿qué tan claro tienes qué estudiar?",
+            "¿Qué tan seguro estás de qué estudiar en la universidad?",
+            False,
+        ),
+        (
+            "Hoy, ¿qué tan claro tienes qué estudiar?",
+            "¿Qué tan seguro estás de qué carrera técnica estudiar?",
+            False,
+        ),
+        # Si el término ya estaba en el texto base, se puede explicar.
+        (
+            "Pide examen de admisión. ¿Sigue siendo tu favorita?",
+            "Pide examen de admisión, la prueba para entrar. ¿Todavía es tu favorita?",
+            True,
+        ),
+        (
+            "Hoy, ¿qué tan claro tienes qué estudiar?",
+            "¿Qué tan claro tienes hoy qué estudiar?",
+            True,
+        ),
+    ],
+)
+def test_guardas_extra_de_la_reformulacion(base, nuevo, valida):
+    assert reformulacion_valida(base, nuevo) is valida
+
+
+class IAQueCambiaTodo:
+    """Reformula todo a un texto fijo, para ver qué preguntas se protegen."""
+
+    async def extraer(self, texto):
+        from domain.modelos import Extraccion
+
+        return Extraccion()
+
+    async def reformular(self, texto_base):
+        return "Texto cambiado por la IA."
+
+
+def test_s0_y_texto_libre_no_se_reformulan(ctx, catalogo, listas, tmp_path):
+    from adapters.outbound.eventos_jsonl import EventosJSONL
+    from adapters.outbound.sesiones_memoria import SesionesMemoria
+    from application.servicio_orientacion import ServicioOrientacion
+    from domain.modelos import Respuesta
+
+    servicio = ServicioOrientacion(
+        ctx=ctx,
+        perfiles_demo=catalogo.perfiles_demo(),
+        sesiones=SesionesMemoria(120, 7),
+        eventos=EventosJSONL(tmp_path / "e.jsonl"),
+        ia=IAQueCambiaTodo(),
+        listas_riesgo=listas,
+        codigo_dias=7,
+    )
+
+    async def recorrido():
+        r = await servicio.turno(modo="solo")
+        textos = {r.pregunta.id: r.pregunta.texto}
+        r = await servicio.turno(
+            r.sesion.id, respuesta=Respuesta("S0_aviso", ("entendido",))
+        )
+        textos[r.pregunta.id] = r.pregunta.texto
+        r = await servicio.turno(r.sesion.id, respuesta=Respuesta("S1_descripcion"))
+        textos[r.pregunta.id] = r.pregunta.texto
+        return textos
+
+    textos = asyncio.run(recorrido())
+    assert textos["S0_aviso"] == ctx.pregunta("S0_aviso").texto
+    assert textos["S1_descripcion"].endswith("No pongas tu nombre.")
+    assert textos["S1_certeza"] == "Texto cambiado por la IA."  # las demás sí

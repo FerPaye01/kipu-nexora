@@ -50,7 +50,13 @@ def test_respuesta_a_pregunta_vieja_da_409(client):
         esperado=409,
     )
     assert error["error"]["codigo"] == "pregunta_desfasada"
-    assert error["error"]["detalle"] == {"pregunta_pendiente": "S0_aviso"}
+    detalle = error["error"]["detalle"]
+    assert detalle["pregunta_pendiente"] == "S0_aviso"
+    # El 409 trae el turno vigente completo para resincronizar la interfaz.
+    vigente = esquemas.TurnoRespuesta.model_validate(detalle["turno"])
+    assert vigente.session_id == uuid.UUID(datos["session_id"])
+    assert vigente.pregunta.id == "S0_aviso"
+    assert vigente.agent_message == vigente.pregunta.texto
 
 
 def test_campo_desconocido_da_422(client):
@@ -227,3 +233,15 @@ def test_requiere_carrera_solo_en_feedback(client, perfiles_api):
 def perfiles_api(client):
     perfil = client.get("/api/v1/profiles").json()[0]
     return {k: v for k, v in perfil.items() if k not in ("id", "ciudad")}
+
+
+def test_reintento_de_un_turno_ya_aplicado_no_lo_procesa_dos_veces(client):
+    """Si se pierde la respuesta HTTP y el frontend reintenta, llega 409 con el turno."""
+    datos = turno(client)
+    cuerpo = {
+        "session_id": datos["session_id"],
+        "respuesta": {"pregunta_id": "S0_aviso", "codigos": ["entendido"]},
+    }
+    primero = post(client, TURNO, cuerpo)
+    reintento = post(client, TURNO, cuerpo, esperado=409)
+    assert reintento["error"]["detalle"]["turno"]["pregunta"] == primero["pregunta"]

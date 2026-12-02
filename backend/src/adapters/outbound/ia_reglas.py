@@ -20,6 +20,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from domain.catalogo import normalizar
 from domain.gustos import extraer_por_reglas
 from domain.modelos import Carrera, Extraccion
 from domain.riesgo import ListasRiesgo, detectar, mayor
@@ -62,13 +63,37 @@ def _numeros(texto: str) -> set[str]:
     return {re.sub(r"[.,]", "", n) for n in re.findall(r"\d[\d.,]*\d|\d", texto)}
 
 
+# Guardas extra aprobadas el 02-12 (opción B; ver docs/propuestas-implementadas.md).
+TILDES = re.compile(r"[áéíóúüñÁÉÍÓÚÜÑ]")
+# Términos de estudios que la IA no puede agregar si el texto base no los tenía
+# (evita ideas nuevas y el empuje hacia la universidad). En texto normalizado.
+TERMINOS_DE_ESTUDIOS = (
+    "universidad",
+    "instituto",
+    "tecnic",
+    "examen",
+    "admision",
+    "pension",
+    "beca",
+)
+
+
 def reformulacion_valida(base: str, nuevo: str) -> bool:
-    """Se descarta si supera 300 caracteres, trae llaves o agrega un número."""
-    return (
+    """Se descarta si (plan §6.6) supera 300 caracteres, trae llaves o agrega un
+    número; y además (02-12) si pierde todas las tildes o agrega un término de
+    estudios que el texto base no tenía."""
+    if not (
         0 < len(nuevo) <= MAX_REFORMULACION
         and "{" not in nuevo
         and "}" not in nuevo
         and _numeros(nuevo) <= _numeros(base)
+    ):
+        return False
+    if TILDES.search(base) and not TILDES.search(nuevo):
+        return False
+    base_plana, nuevo_plano = normalizar(base), normalizar(nuevo)
+    return not any(
+        t in nuevo_plano and t not in base_plana for t in TERMINOS_DE_ESTUDIOS
     )
 
 
