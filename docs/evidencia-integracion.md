@@ -46,7 +46,7 @@ Rama `prueba-integracion`: une `feat/agent-core` (backend) y `feat/fullstack-int
 
 ## Casos límite en la interfaz (02-12-2026, tarde)
 
-Rama `prueba-integracion` actualizada con `feat/agent-core` (`f8cddc2`) y `feat/fullstack-integration` (`b9f3ae4`). Entrada por la puerta pública (portada → onboarding → `#/orientacion`), con Gemini y `IA_REFORMULAR=false`. Grabación: `nexora_casos_limite_ui.gif`. Antes se corrieron 20 casos límite por la API (20/20 correctos).
+Rama `prueba-integracion` actualizada con `feat/agent-core` (`f8cddc2`) y `feat/fullstack-integration` (`9340072`, la versión cerrada de Miguel: incluye `c677af9` puerta pública y la integración de retos). Entrada por la puerta pública (portada → onboarding → `#/orientacion`), con Gemini y `IA_REFORMULAR=false`. Grabación: `nexora_casos_limite_ui.gif`. Antes se corrieron 20 casos límite por la API (20/20 correctos).
 
 | Caso | Resultado |
 |---|---|
