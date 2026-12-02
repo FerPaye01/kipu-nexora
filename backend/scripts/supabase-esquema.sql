@@ -31,3 +31,12 @@ alter table sesiones enable row level security;
 alter table eventos enable row level security;
 -- Sin políticas: la clave pública no puede leer ni escribir.
 -- Solo el backend, con la clave secreta guardada en .env, accede.
+
+-- Permisos para el backend (rol service_role, el de SUPABASE_SECRET_KEY).
+-- Los proyectos nuevos de Supabase no los dan solos a las tablas creadas por SQL:
+-- sin esto la API responde 403 "permission denied for table ...".
+-- No se da ningún permiso a anon ni a authenticated.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.sesiones to service_role;
+grant select, insert on public.eventos to service_role;
+grant usage, select on sequence public.eventos_id_seq to service_role;
