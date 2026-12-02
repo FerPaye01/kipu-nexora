@@ -14,6 +14,13 @@ export type ErrorOrientacion =
    * haberlo procesado. No se reintenta ni se reenvía; la recuperación corresponde a 04.4.6.
    */
   | { tipo: 'incierto'; mensaje?: string }
+  /** `resume` 404 `codigo_no_encontrado`: el backend no distingue «inexistente» de «vencido». */
+  | { tipo: 'codigo_no_encontrado'; mensaje?: string }
+  /**
+   * `resume` sin confirmación (red, tiempo agotado, 409 por conflicto de versión, 5xx o respuesta ilegible).
+   * Reanudar no es de solo lectura, pero no duplica respuestas: se admite un reintento MANUAL con el mismo código.
+   */
+  | { tipo: 'reanudacion_incierta'; mensaje?: string }
 
 export class GatewayError extends Error {
   readonly detalle: ErrorOrientacion

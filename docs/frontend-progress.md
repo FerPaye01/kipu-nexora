@@ -638,6 +638,41 @@ Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en 
 
 - El laboratorio `#/dev/orientacion-real` y el cliente HTTP no aparecen en `dist`, comprobado buscando sus textos y rutas: no forman parte del recorrido productivo. El **recorrido público sigue deshabilitado**: `gatewayProduccion()` devuelve `null` y el laboratorio solo existe en desarrollo.
 
+## Reanudación y restauración 04.4.6.1–04.4.6.2 · 02/12/2026
+- **Subdivisión de 04.4.6:** .1 reanudación con código y .2 restauración del estado (implementadas); .3 recuperación ante 409 y envíos inciertos y .4 idempotencia, historial y texto adicional (pendientes de coordinación contractual). Detalle en `orientation.md` §18.
+- **Archivos nuevos:** `ui/CodigoRetornoPanel.tsx`, `ui/RetomarForm.tsx`, `model/retorno.ts` y `Reanudacion.test.tsx`.
+- **Archivos modificados:**
+  - `gateway/httpGateway.ts`: opción `inicioRetomar`, el patrón del código, traducción de los errores de `resume` y `codigoRetorno` en el turno.
+  - `gateway/OrientationGateway.ts`: añade `codigo_no_encontrado` y `reanudacion_incierta`.
+  - `model/vista.ts`: añade `codigoRetorno`.
+  - `ui/EstadoPaneles.tsx`: validación en fase de error, «Volver» y textos.
+  - `OrientationPage.tsx`: panel del código y `onSalir` en el panel de error.
+  - `dev/DevOrientacionRealPage.tsx`: sección «Retomar con código».
+  - `orientation.md` §18 y `plan-frontend.md`.
+- **Contrato confirmado:** el código sigue `^[A-HJ-NP-Z2-9]{6}$`; la solicitud es `{ codigo_retorno }` y la respuesta, un `TurnoRespuesta`. El 404 no distingue inexistente de vencido. Reanudar **no es de solo lectura** (prepara el retorno, puede pasar a dilemas de familia y guarda una versión nueva; un conflicto devuelve 409). No hay contradicciones que bloqueen.
+- **Pruebas:** `Reanudacion.test.tsx` con 27 pruebas: validación del código, formulario (etiqueta, error, Enter, envío único), serialización, restauración de sesión, pregunta, perfil, resultados y código, continuidad con el `session_id` reanudado, formato inválido sin envío, 404 sin exponer el código, 4 casos inciertos con un único intento, 429, ninguna conversación ni declaración inventada, copia correcta y fallida, prioridad del aviso, 404 con «Volver», reintento manual y cancelación al desmontar.
+- **Lotes afectados:** `shared/api` 53/53, `orientation` 177/177 y `perfil` 30/30. `api:check`, typecheck, lint, build, `npm ls --all` y `git diff --check` correctos. La suite acumulada estimada es de 372 pruebas (345 + 27), sin ejecución integral en este bloque.
+- **Bundle:** `index` pasa de 495,82 a 495,83 kB y `OrientationPage` de 32,87 a 35,31 kB (incluye el panel del código, que forma parte de la experiencia real). El laboratorio, el formulario y la llamada a `resume` no aparecen en `dist`.
+- **Integración controlada con FastAPI** (9 solicitudes, prueba temporal eliminada): el perfil demo P01 llega a `S7_compartir`, donde «después» genera un código real. Al retomar con él se conserva el **mismo `session_id`**, `ready` S7, 3 recomendaciones, presupuesto 800 y el mismo código, y se continúa con `S7_familia_gusto_vs_facilidad` (dilemas de familia, 04.4.7). Un código inexistente devuelve `codigo_no_encontrado`.
+- **Verificación de reanudación repetida** (9 solicitudes en vivo y lectura del backend): las respuestas fueron idénticas, pero es comportamiento **observado**, no idempotencia contractual. Cada `resume` extiende el vencimiento, sube la versión, reinicia la hora de envío de la pregunta y consume el límite por IP. **Riesgo:** tras un avance familiar parcial, reanudar repite dilemas ya respondidos, así que hay que preservar el progreso familiar desde el backend (04.4.6.4 y 04.4.7). Debe resolverse **antes de activar públicamente** la reanudación familiar. El reintento sigue siendo solo manual y solo en el laboratorio. Detalle en `orientation.md` §18.
+- **Pendiente de validación manual.** Sin commit, push ni merge; producción desactivada.
+
+## Perfil real y Modo Familia MVP 04.4.7 / 07 · 02/12/2026
+- **Código de retorno:** el backend lo emite (comprobado en vivo), pero el panel quedaba **debajo** de las tarjetas y del bloque de retos. Ahora va arriba, en cuanto llega. Solo se emite con «después» en `S7_compartir`, «guardar código» en S8, una pausa por riesgo o el modo `familia_diferida`.
+- **Perfil real:** fluye por `updated_profile` → adaptador → `TurnoVista.perfil` → «Tu perfil», sin cambios adicionales.
+- **Modo Familia (MVP):**
+  - Tercera pestaña «Para tu familia» (`FamiliaPanel`) con `family_comparison_note` y, por alternativa, duración, inversión estimada, estado económico, requisitos, salidas laborales y consejo recibidos. No se redacta ni se calcula nada.
+  - `TurnoVista.notaFamilia` la llena el gateway.
+  - Transición «Turno de la familia» mientras llega un dilema `S7_familia_*`, que el backend decide.
+  - Cierre «¡Terminaste tu orientación!» cuando el backend termina sin pregunta.
+- No se corrige desde React el reinicio del progreso familiar parcial: sigue pendiente del backend (04.4.6.4 y 04.4.7).
+- **Pruebas:** `Familia.test.tsx` (7). Los archivos de orientación pasan uno por uno: Familia 7, PerfilEnOrientacion 10, RetosEnResultados 10, Reanudacion 27, OrientationController 19 y HttpGateway 20. En la ejecución conjunta, el equipo tenía unos 0,9 GB libres y hubo timeouts del entorno.
+  - Se dio a las pruebas de integración del Modo Familia 20 s de margen y 5 s a una espera diferida.
+  - Typecheck, lint, build y `git diff --check` correctos.
+- **Bundle:** `index` 495,84 kB. `OrientationPage` pasa de 35,31 a 56,67 kB, porque el panel familiar incluye las cabeceras de carrera; candidato a carga diferida. El laboratorio no aparece en `dist`.
+- **Código de retorno (corrección validada con E2E en Edge):** prueba real en Edge sin interfaz mediante DevTools Protocol, contra Vite y FastAPI. Se emite al elegir «Sí, después (te doy un código)» en `S7_compartir`: FastAPI lo devuelve y el adaptador, el controlador y el panel lo conservan. **Causa:** el panel quedaba fuera de la vista (y = 1.320 px en una página de 6.778 px) porque el foco iba a la pregunta siguiente. **Corrección:** al llegar un código nuevo, el panel se desplaza al centro y recibe el foco. En el E2E queda dentro de la vista y con el foco, sin errores de consola. Es una validación automatizada en navegador real, **no una validación manual del usuario**.
+- El recorrido público sigue desactivado.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - OpenAPI disponible en el backend según confirmación del usuario; queda revisar y exportar el contrato para 04.4, acordar el generador y conectar el adaptador tipado. No generar tipos manualmente.

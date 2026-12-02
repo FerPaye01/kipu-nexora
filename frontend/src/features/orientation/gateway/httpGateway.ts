@@ -24,6 +24,12 @@ export const MARGEN_CLIENTE_MS = 5_000
 
 /** Inicio alternativo autorizado por el contrato para la demo: `current_profile` (sin `id` ni `ciudad`). */
 export type InicioDemo = { perfil: Contrato['PerfilDemo'] }
+/**
+ * Inicio por reanudación (04.4.6.1): `POST /orientation/resume`. NO es de solo lectura (el backend prepara el
+ * retorno y guarda la sesión). El código no se registra en URLs, logs ni mensajes de error.
+ */
+export type InicioRetomar = { codigo: Contrato['RetomarSolicitud']['codigo_retorno'] }
+export const PATRON_CODIGO_RETORNO = /^[A-HJ-NP-Z2-9]{6}$/
 
 export const perfilDesdeDemo = (p: Contrato['PerfilDemo']): Contrato['Perfil'] => ({
   edad: p.edad, grado: p.grado === '4.° de secundaria' || p.grado === '5.° de secundaria' ? p.grado : null,
@@ -45,14 +51,16 @@ export class HttpGateway implements OrientationGateway {
   private meta: MetadatosSesion = { notaFamilia: null, codigoRetorno: null, preguntaPendienteId: null, envioIncierto: null }
   private readonly api: ClienteApi
   private readonly inicioDemo: InicioDemo | null
+  private readonly inicioRetomar: InicioRetomar | null
 
-  constructor(api: ClienteApi, opciones: { inicioDemo?: InicioDemo } = {}) {
+  constructor(api: ClienteApi, opciones: { inicioDemo?: InicioDemo; inicioRetomar?: InicioRetomar } = {}) {
     this.api = api
     this.inicioDemo = opciones.inicioDemo ?? null
+    this.inicioRetomar = opciones.inicioRetomar ?? null
   }
 
   /** Crea el gateway desde un origen ya normalizado (`config.ts`), coordinando el timeout con el controlador. */
-  static desdeOrigen(origen: string, opciones: { inicioDemo?: InicioDemo; fetch?: typeof fetch } = {}) {
+  static desdeOrigen(origen: string, opciones: { inicioDemo?: InicioDemo; inicioRetomar?: InicioRetomar; fetch?: typeof fetch } = {}) {
     return new HttpGateway(crearClienteApi({ origen, fetch: opciones.fetch, tiempoLimiteMs: TIEMPOS.limiteMs + MARGEN_CLIENTE_MS }), opciones)
   }
 
@@ -62,6 +70,15 @@ export class HttpGateway implements OrientationGateway {
     this.pregunta = null
     this.desincronizada = false
     this.meta = { notaFamilia: null, codigoRetorno: null, preguntaPendienteId: null, envioIncierto: null }
+    if (this.inicioRetomar) {
+      // Sin reintento automático; un código fuera del patrón no se envía.
+      if (!PATRON_CODIGO_RETORNO.test(this.inicioRetomar.codigo)) throw new GatewayError({ tipo: 'validacion', mensaje: 'El código de retorno no tiene un formato válido.' })
+      try {
+        return this.aceptar(await this.api.retomar({ codigo_retorno: this.inicioRetomar.codigo }, { signal }))
+      } catch (e) {
+        throw new GatewayError(this.traducirRetomar(e))
+      }
+    }
     const solicitud: Contrato['TurnoSolicitud'] = this.inicioDemo
       ? { session_id: null, current_profile: perfilDesdeDemo(this.inicioDemo.perfil) }
       : { session_id: null, modo }
@@ -100,7 +117,19 @@ export class HttpGateway implements OrientationGateway {
     const { sessionId, turno, notaFamilia, codigoRetorno } = turnoDesdeTransporte(respuesta)
     this.pregunta = turno.pregunta
     this.meta = { ...this.meta, notaFamilia, codigoRetorno, envioIncierto: null }
-    return { sessionId, turno }
+    // El código de retorno solo se presenta si el backend lo entrega (04.4.6.1).
+    return { sessionId, turno: { ...turno, codigoRetorno, notaFamilia } }
+  }
+
+  /** Errores de `resume`: 404 no distingue inexistente de vencido; el resto no confirma si se reanudó. */
+  private traducirRetomar(e: unknown): ErrorOrientacion {
+    if (e instanceof ApiError && e.datos.tipo === 'http') {
+      const { status, codigo, mensaje } = e.datos
+      if (status === 404 && codigo === 'codigo_no_encontrado') return { tipo: 'codigo_no_encontrado' }
+      if (status === 429) return { tipo: 'demasiadas_solicitudes', mensaje }
+      if (status === 422 || status === 400) return { tipo: 'validacion', mensaje: 'El código de retorno no tiene un formato válido.' }
+    }
+    return { tipo: 'reanudacion_incierta' }
   }
 
   private traducir(e: unknown, operacion: 'iniciar' | 'responder'): ErrorOrientacion {

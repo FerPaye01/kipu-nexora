@@ -66,6 +66,10 @@ export type TurnoVista = {
   aviso?: AvisoVista | null
   /** Perfil vocacional (fase 05): lo llenará el adaptador de 04.4 desde `updated_profile`. */
   perfil?: PerfilVista | null
+  /** `codigo_retorno` tal como lo entrega el backend (04.4.6.1); nunca se genera en el cliente. */
+  codigoRetorno?: string | null
+  /** `family_comparison_note` tal como lo entrega el backend (04.4.7); nunca se redacta en el cliente. */
+  notaFamilia?: string | null
   /** Marca obligatoria de los datos de ejemplo. */
   __fixture?: true
 }
