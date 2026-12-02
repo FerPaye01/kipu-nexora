@@ -16,7 +16,7 @@ from domain.modelos import Respuesta
 VERSION_CONTRATO = "0.2"
 ERRORES = {
     404: {"model": esquemas.ErrorRespuesta},
-    409: {"model": esquemas.ErrorRespuesta},
+    409: {"model": esquemas.ErrorDesfasada},
     422: {"model": esquemas.ErrorRespuesta},
     429: {"model": esquemas.ErrorRespuesta},
 }

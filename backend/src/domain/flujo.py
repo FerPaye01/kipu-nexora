@@ -258,12 +258,16 @@ def marcar_riesgo(sesion: Sesion, nivel: NivelRiesgo, ctx: Contexto) -> Resultad
 
 
 def preparar_retorno(sesion: Sesion, ctx: Contexto) -> None:
-    """Al retomar con código: si la familia todavía no respondió, siguen sus dilemas."""
+    """Al retomar con código: si la familia todavía no respondió, siguen sus dilemas.
+
+    Solo los que faltan: si la familia ya respondió alguno, no se repite (sus
+    puntos se sumarían dos veces). Bug reportado por el frontend el 02-12.
+    """
     rutas = ctx.banco.rutas
     familia_pendiente = sesion.modo == "familia_diferida" or sesion.familia == "despues"
-    respondio = all(q in sesion.respondidas for q in rutas.dilemas_familia)
-    if familia_pendiente and not respondio and sesion.recomendaciones:
-        sesion.cola = list(rutas.dilemas_familia)
+    faltan = [q for q in rutas.dilemas_familia if q not in sesion.respondidas]
+    if familia_pendiente and faltan and sesion.recomendaciones:
+        sesion.cola = faltan
         _actualizar_estado(sesion, ctx)
 
 

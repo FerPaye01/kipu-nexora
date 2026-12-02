@@ -461,3 +461,23 @@ def test_reto_solo_decidir_no_cambia_gustos(ctx):
     antes = set(sesion.perfil.etiquetas)
     flujo.responder(sesion, Respuesta("S3_reto", ("decidir",)), ctx)
     assert sesion.perfil.etiquetas == antes
+
+
+def test_retomar_familia_a_medias_no_repite_dilemas(ctx):
+    """Bug reportado por el frontend (02-12): retomar reiniciaba los dilemas de familia."""
+    sesion = flujo.nueva_sesion(ctx, modo="familia_diferida")
+    recorrer(ctx, sesion, {"S2_dificultad": ("ya_tengo_idea",), **DILEMAS_ESTUDIANTE})
+    familia = list(ctx.banco.rutas.dilemas_familia)
+
+    flujo.preparar_retorno(sesion, ctx)
+    flujo.responder(
+        sesion, Respuesta(familia[0], ("b",)), ctx
+    )  # la familia responde 1 de 3
+    puntos = dict(sesion.puntos_familia)
+
+    flujo.preparar_retorno(sesion, ctx)  # vuelve a entrar con el código
+    assert sesion.cola == familia[1:]  # sigue donde se quedó
+    assert sesion.puntos_familia == puntos  # no se suma dos veces
+
+    recorrer(ctx, sesion, DILEMAS_FAMILIA)
+    assert sesion.nota_familia == NOTA_ESPERADA

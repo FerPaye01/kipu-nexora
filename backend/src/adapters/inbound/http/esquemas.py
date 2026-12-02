@@ -192,3 +192,23 @@ class ErrorDetalle(BaseModel):
 
 class ErrorRespuesta(BaseModel):
     error: ErrorDetalle
+
+
+class DetalleDesfasada(BaseModel):
+    pregunta_pendiente: str | None
+    turno: TurnoRespuesta | None = Field(
+        default=None,
+        description="El turno vigente completo, para resincronizar la interfaz",
+    )
+
+
+class ErrorDesfasadaDetalle(BaseModel):
+    codigo: Literal["pregunta_desfasada"]
+    mensaje: str
+    detalle: DetalleDesfasada
+
+
+class ErrorDesfasada(BaseModel):
+    """409: se respondió una pregunta que no es la pendiente."""
+
+    error: ErrorDesfasadaDetalle

@@ -46,7 +46,9 @@ class Settings(BaseSettings):
     gemini_model: str | None = None
     openrouter_model: str | None = None
     ia_timeout_segundos: PositiveFloat = 6
-    ia_reformular: bool = True
+    ia_reformular: bool = (
+        False  # acordado el 02-12: Gemini solo interpreta el texto libre
+    )
 
     # ---------- Datos (relativos a backend/) ----------
     catalog_path: Path = Path("data/manantial-carreras.csv")

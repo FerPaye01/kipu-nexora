@@ -167,3 +167,13 @@ Si entran varias carreras a la vez, se dice "Entran {a} y {b}." sin la razón co
 | R.4 | No cambia el contrato ni `/openapi.json`: usa tipos y campos existentes. El banco pasa de 30 a 31 preguntas | Verificado (02-12) | — |
 | R.5 | **`decidir` no suma etiquetas** (pedido de Miguel: decidir no es lo mismo que liderar). El catálogo no tiene "estrategia" ni "toma de decisiones"; el código se acepta y queda en el registro anónimo, para conectarlo si un día existe esa etiqueta | Aprobada (02-12) | `backend/data/banco-preguntas.yaml` |
 | R.6 | **Sin peso artificial:** los gustos del perfil son un conjunto, así que una etiqueta que llega por varios códigos cuenta una sola vez en G | Verificado (02-12) | `domain/flujo.py`, `tests/test_recorridos.py` |
+
+## Cierre: ajustes pedidos por el frontend (02-12)
+
+| # | Qué | Marca | Dónde |
+|---|---|---|---|
+| F.1 | **Bug corregido:** al retomar una sesión familiar a medias se repetían los 3 dilemas de la familia (y sus puntos se sumaban dos veces). Ahora siguen solo los que faltan. Reportado por Miguel | Verificado (02-12) | `domain/flujo.py` (`preparar_retorno`), `tests/test_recorridos.py` |
+| F.2 | **El 409 declara `detalle.turno` en el OpenAPI:** esquema propio `ErrorDesfasada` (con `pregunta_pendiente` y `turno: TurnoRespuesta`) | Aprobada (02-12) | `adapters/inbound/http/esquemas.py`, `rutas.py` |
+| F.3 | **`IA_REFORMULAR=false` por defecto** (acordado por el equipo para la demo): Gemini sigue interpretando el texto libre; las preguntas se muestran tal como están en el banco, sin la espera de la reformulación | Aprobada (02-12) | `config.py`, `.env.example` |
+
+**Supabase real: sin validar todavía.** Falta ejecutar `backend/scripts/supabase-esquema.sql` en el proyecto y configurar `SESIONES_BACKEND=supabase`, `SUPABASE_URL` y `SUPABASE_SECRET_KEY`. Con el backend en Render es necesario: el plan gratuito reinicia el servidor y las sesiones en memoria se pierden.
