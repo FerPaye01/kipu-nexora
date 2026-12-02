@@ -722,7 +722,19 @@ Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en 
   - En el backend, `flujo.py` suma `efectos.etiquetas` a `perfil.etiquetas` y `motor.puntuar` las usa vía `afinidad`.
   - **Limitación del backend:** `updated_profile.intereses` se trunca a 10 etiquetas ordenadas, así que con perfiles ricos las nuevas pueden no verse aunque sí puntúen.
 
-## Bloqueos y pendientes
+## NEXI Challenges inmersivo (QA-02) · 02/12/2026
+
+- **Experiencia:** `RetosInmersivos` (`frontend/src/features/juegos/ui/`) es un diálogo HeroUI a pantalla completa (`size="full"`). No usa ruta propia ni la API Fullscreen. Reutiliza `ChallengesHub` y los tres retos, y lo abren la etapa `S3_reto` y «Vuelve a jugar» bajo los resultados.
+- **En el chat:** queda una invitación compacta con un botón destacado. «Lo que compartiremos», la revisión, «Enviar» y «Saltar» siguen dentro de la orientación.
+- **Cerrar:** con «Volver a…» o con Escape. Cerrar no envía respuestas, no omite la pregunta y no avanza el flujo.
+- **Resultados:** viven en `RetosPregunta`, así que cerrar y reabrir conserva las reflexiones y los retos probados («Ya probaste N»). Un reto a medio jugar se reinicia al reabrir.
+- **Accesibilidad:** React Aria gestiona el foco inicial (el título del selector), el foco contenido, el bloqueo del scroll de fondo y el retorno del foco al botón que abrió el diálogo.
+- **Escape en «Diseña tu espacio»:** con un mueble elegido, Escape solo cancela la selección (`stopPropagation`). Es el único cambio dentro de un reto.
+- **Tarjetas por fila:** 1 en móvil, 2 en tablet (`sm`) y 3 en escritorio (`lg`), sin desbordamiento horizontal. Se usan los temas y tokens existentes.
+- **Validación:**
+  - Manual QA-02: 11/11.
+  - E2E con FastAPI real a 1280, 820 y 390 px, en claro y oscuro: 0 peticiones al cerrar y un solo envío de `S3_reto`.
+
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - OpenAPI disponible en el backend según confirmación del usuario; queda revisar y exportar el contrato para 04.4, acordar el generador y conectar el adaptador tipado. No generar tipos manualmente.
 - FODA, juegos y becas sujetos a datos y soporte confirmado del backend.

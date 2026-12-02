@@ -42,7 +42,7 @@ describe('Selector bajo resultados válidos', () => {
     expect(ultimaTarjeta.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(within(screen.getByRole('list', { name: 'Retos disponibles' })).getAllByRole('listitem').map(li => li.textContent?.trim()))
       .toEqual(['Conecta la solución', 'Diseña tu espacio', 'Tu primer emprendimiento'])
-    expect(boton.getAttribute('aria-expanded')).toBe('false')
+    expect(boton.getAttribute('aria-haspopup')).toBe('dialog')
   })
 
   it('jugar conserva recomendaciones, historial y feedback pendiente, sin peticiones ni persistencia; al cerrar restaura el foco', async () => {
@@ -68,7 +68,9 @@ describe('Selector bajo resultados válidos', () => {
     await user.click(await screen.findByRole('button', { name: /Salir del reto/ }))
     expect(screen.getByRole('heading', { level: 2, name: 'Saliste del reto' })).toBeTruthy()
 
-    await user.click(screen.getByRole('button', { name: /Cerrar retos/ }))
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /Volver a mis opciones/ }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /Ver retos/ })))
     expect(screen.getAllByRole('heading', { level: 4, name: /^Estructura test-/ })).toHaveLength(3)
     expect((screen.getByRole('radio', { name: /Listo, sigamos/ }) as HTMLInputElement).checked).toBe(true)
@@ -87,7 +89,8 @@ describe('Selector bajo resultados válidos', () => {
     const { g, user } = await montar(ready)
     await user.click(await verRetos())
     await screen.findByRole('heading', { level: 2, name: 'Elige un minireto' })
-    await user.click(screen.getByRole('button', { name: /Cerrar retos/ }))
+    await user.click(screen.getByRole('button', { name: /Volver a mis opciones/ }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await user.click(screen.getByRole('radio', { name: /Listo, sigamos/ }))
     await user.click(screen.getByRole('button', { name: /^Enviar/ }))
     await waitFor(() => expect(g.responder).toHaveBeenCalledTimes(1))

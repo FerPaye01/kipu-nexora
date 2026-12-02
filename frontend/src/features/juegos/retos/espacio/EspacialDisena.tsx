@@ -96,7 +96,8 @@ export default function EspacialDisena({ onPaso, onFinish }: RetoProps) {
     } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmar() }
     else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); girar() }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); quitar() }
-    else if (e.key === 'Escape') { e.preventDefault(); setSel(null); avisar('Selección cancelada.') }
+    // Con un mueble elegido, Escape solo cancela la selección: no debe cerrar el diálogo de NEXI Challenges.
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setSel(null); avisar('Selección cancelada.') }
   }
 
   // Arrastre (ratón y táctil): se libera la captura implícita para que las celdas reciban el puntero.

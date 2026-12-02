@@ -51,14 +51,24 @@ async function montar(g: OrientationGateway) {
   return user
 }
 /** Juega «Tu primer emprendimiento» y responde la reflexión cerrada. */
-async function jugarEmprende(user: ReturnType<typeof userEvent.setup>, reflexion: { disfrute?: string; gustos?: string[]; omitir?: boolean }) {
-  await user.click(screen.getByRole('button', { name: /Empezar un reto|Ver retos/ }))
+async function jugarEmprende(user: ReturnType<typeof userEvent.setup>, reflexion: { disfrute?: string; gustos?: string[]; omitir?: boolean }, cerrar = true) {
+  if (!screen.queryByRole('dialog')) await user.click(screen.getByRole('button', { name: /Empezar un reto|Ver retos/ }))
+  else await user.click(screen.getByRole('button', { name: /Ver otros retos/ }))
   await user.click(await screen.findByRole('button', { name: /Elegir.*Tu primer emprendimiento/ }, { timeout: 8000 }))
   await user.click(screen.getByRole('button', { name: /Empezar/ }))
   await user.type(await screen.findByRole('textbox', { name: 'Cantidad de Galletas' }, { timeout: 8000 }), '5')
   await user.click(screen.getByRole('button', { name: /Abrir la tienda/ }))
   await user.click(screen.getByRole('button', { name: /Terminar aquí/ }))
-  if (reflexion.omitir) { await user.click(screen.getByRole('button', { name: 'Omitir' })); return }
+  if (reflexion.omitir) await user.click(screen.getByRole('button', { name: 'Omitir' }))
+  else await reflexionar(user, reflexion)
+  if (cerrar) await volver(user)
+}
+/** Cierra la experiencia a pantalla completa y vuelve a la orientación. */
+async function volver(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: /Volver a la orientación/ }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+}
+async function reflexionar(user: ReturnType<typeof userEvent.setup>, reflexion: { disfrute?: string; gustos?: string[] }) {
   if (reflexion.disfrute) await user.click(within(enReflexion()).getByRole('radio', { name: reflexion.disfrute }))
   for (const g of reflexion.gustos ?? []) await user.click(within(enReflexion()).getByRole('checkbox', { name: g }))
   await user.click(screen.getByRole('button', { name: /Guardar reflexión/ }))
@@ -144,20 +154,37 @@ describe('Etapa S3_reto en la orientación', { timeout: 60_000 }, () => {
     expect((g.responder as ReturnType<typeof vi.fn>).mock.calls[0]![1]).toMatchObject({ preguntaId: 'S3_reto', codigos: ['emprende_primer', 'decidir'], omitida: false })
   })
 
+  it('pantalla completa: cerrar (botón o Escape) no envía ni avanza; reabrir conserva lo declarado; foco vuelve al CTA', async () => {
+    const g = gateway(vista(turnoRetos()))
+    const user = await montar(g)
+    const cta = screen.getByRole('button', { name: /Empezar un reto/ })
+    expect(cta.getAttribute('aria-haspopup')).toBe('dialog')
+    await user.click(cta)
+    const dialogo = await screen.findByRole('dialog')
+    expect(within(dialogo).getByRole('heading', { name: 'NEXI Challenges' })).toBeTruthy()
+    await within(dialogo).findByRole('heading', { level: 2, name: 'Elige un minireto' }, { timeout: 8000 })
+    await waitFor(() => expect(dialogo.contains(document.activeElement)).toBe(true))
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /Empezar un reto/ })))
+    await jugarEmprende(user, { disfrute: 'Mucho', gustos: ['Crear'] })
+    expect(g.responder).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { level: 2, name: '¿Te animas a probar un minireto?' })).toBeTruthy()
+    expect(within(compartir()).getAllByRole('checkbox').map(c => (c as HTMLInputElement).value)).toEqual(['emprende_primer', 'crear'])
+    // Reabrir y cerrar de nuevo: lo declarado se conserva y sigue sin enviarse nada.
+    await user.click(screen.getByRole('button', { name: /Ver retos/ }))
+    expect(await screen.findByText(/Ya probaste 1/)).toBeTruthy()
+    await volver(user)
+    expect(within(compartir()).getAllByRole('checkbox')).toHaveLength(2)
+    expect(screen.getByText(/Retos probados: 1/)).toBeTruthy()
+    expect(g.responder).not.toHaveBeenCalled()
+  })
+
   it('varios retos: acumula lo declarado sin duplicar códigos', async () => {
     const g = gateway(vista(turnoRetos()))
     const user = await montar(g)
-    await jugarEmprende(user, { disfrute: 'Bastante', gustos: ['Decidir'] })
-    await user.click(screen.getByRole('button', { name: /Ver otros retos/ }))
-    await user.click(screen.getByRole('button', { name: /Elegir.*Tu primer emprendimiento/ }))
-    await user.click(screen.getByRole('button', { name: /Empezar/ }))
-    await user.type(await screen.findByRole('textbox', { name: 'Cantidad de Galletas' }), '3')
-    await user.click(screen.getByRole('button', { name: /Abrir la tienda/ }))
-    await user.click(screen.getByRole('button', { name: /Terminar aquí/ }))
-    await user.click(within(enReflexion()).getByRole('radio', { name: 'Mucho' }))
-    await user.click(within(enReflexion()).getByRole('checkbox', { name: 'Decidir' }))
-    await user.click(within(enReflexion()).getByRole('checkbox', { name: 'Crear' }))
-    await user.click(screen.getByRole('button', { name: /Guardar reflexión/ }))
+    await jugarEmprende(user, { disfrute: 'Bastante', gustos: ['Decidir'] }, false)
+    await jugarEmprende(user, { disfrute: 'Mucho', gustos: ['Decidir', 'Crear'] })
     expect(within(compartir()).getAllByRole('checkbox').map(c => (c as HTMLInputElement).value)).toEqual(['emprende_primer', 'crear', 'decidir'])
     await user.click(enviar())
     await waitFor(() => expect(g.responder).toHaveBeenCalledTimes(1))
