@@ -111,6 +111,11 @@ def ejemplos() -> dict[str, dict]:
         es = lambda pid: lambda d: d["pregunta"] and d["pregunta"]["id"] == pid
 
         pregunta = r.hasta(r.turno(modo="solo"), es("S2_dificultad"))
+        reto = r.hasta(
+            r.turno(modo="solo"),
+            es("S3_reto"),
+            {"S2_dificultad": ["no_conozco_carreras"]},
+        )
 
         perfil = cliente.get("/api/v1/profiles").json()[0]
         perfil = {k: v for k, v in perfil.items() if k not in ("id", "ciudad")}
@@ -148,6 +153,7 @@ def ejemplos() -> dict[str, dict]:
         )
         return {
             "turno-pregunta.json": pregunta,
+            "turno-reto.json": reto,
             "turno-recomendaciones.json": recomendaciones,
             "turno-aviso-riesgo.json": aviso,
             "turno-codigo-retorno.json": codigo,

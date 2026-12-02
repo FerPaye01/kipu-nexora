@@ -159,6 +159,7 @@ Los NEXI Challenges forman parte de la exploración **antes** de recomendar. No 
 - Cuando llega `pregunta.id == "S3_reto"`, el frontend muestra los retos y, con la reflexión del estudiante, responde `respuesta: { pregunta_id: "S3_reto", codigos: [...] }`. Si no jugó, la salta con `codigos: []`.
 - Códigos: el id de cada reto que **le gustó** (`logica_conecta`, `espacial_disena`, `emprende_primer`) y sus respuestas a "¿Qué te gustó más?" (`resolver`, `crear`, `decidir`, `planificar`). El frontend decide cuándo un reto cuenta como "le gustó" (por ejemplo, disfrute ≥ 4 o "lo repetiría: sí"). `nada_especial` no se envía.
 - En el motor, cada código **solo suma gustos** (G), nunca capacidad: no hay puntajes ni penalizaciones.
+- Los gustos se suman **sin repetir**: si dos códigos traen la misma etiqueta (por ejemplo `logica_conecta` y `resolver`), cuenta una sola vez.
 
 | Código | Suma estas etiquetas |
 |---|---|
@@ -167,7 +168,7 @@ Los NEXI Challenges forman parte de la exploración **antes** de recomendar. No 
 | `emprende_primer` | `emprender`, `negocios` |
 | `resolver` | `resolver_problemas` |
 | `crear` | `creatividad` |
-| `decidir` | `liderar` |
+| `decidir` | ninguna: el catálogo no tiene "estrategia" ni "toma de decisiones" (se acepta y queda en el registro anónimo) |
 | `planificar` | `organizar` |
 
 #### `Recomendacion`

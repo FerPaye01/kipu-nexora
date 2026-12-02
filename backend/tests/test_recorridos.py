@@ -419,3 +419,45 @@ def test_reto_se_puede_saltar_y_no_aparece_en_la_ruta_corta(ctx):
     corta = flujo.nueva_sesion(ctx)
     vistas = recorrer(ctx, corta, {"S2_dificultad": ("ahora_no",)})
     assert "S3_reto" not in ids(vistas)
+
+
+def test_reto_acepta_los_siete_codigos_y_no_duplica_gustos(ctx):
+    codigos = (
+        "logica_conecta",
+        "espacial_disena",
+        "emprende_primer",
+        "resolver",
+        "crear",
+        "decidir",
+        "planificar",
+    )
+    assert {o.codigo for o in ctx.pregunta("S3_reto").opciones} == set(codigos)
+
+    sesion = flujo.nueva_sesion(ctx)
+    recorrer(ctx, sesion, {"S2_dificultad": ("no_conozco_carreras",)}, hasta="S3_reto")
+    antes = set(sesion.perfil.etiquetas)
+    flujo.responder(sesion, Respuesta("S3_reto", codigos), ctx)
+    nuevas = sesion.perfil.etiquetas - antes
+
+    # resolver_problemas llega por logica_conecta y por resolver: cuenta una sola vez
+    # (el perfil es un conjunto). decidir no suma nada.
+    assert nuevas <= {
+        "resolver_problemas",
+        "analizar",
+        "diseno",
+        "construccion",
+        "emprender",
+        "negocios",
+        "creatividad",
+        "organizar",
+    }
+    assert "liderar" not in sesion.perfil.etiquetas - antes
+    assert isinstance(sesion.perfil.etiquetas, set)
+
+
+def test_reto_solo_decidir_no_cambia_gustos(ctx):
+    sesion = flujo.nueva_sesion(ctx)
+    recorrer(ctx, sesion, {"S2_dificultad": ("no_conozco_carreras",)}, hasta="S3_reto")
+    antes = set(sesion.perfil.etiquetas)
+    flujo.responder(sesion, Respuesta("S3_reto", ("decidir",)), ctx)
+    assert sesion.perfil.etiquetas == antes

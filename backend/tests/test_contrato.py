@@ -191,6 +191,7 @@ def test_ruta_inexistente_con_formato_unico(client, ruta):
 EJEMPLOS = BACKEND_DIR.parent / "docs" / "ejemplos"
 ESPERADOS = {
     "turno-pregunta.json",
+    "turno-reto.json",
     "turno-recomendaciones.json",
     "turno-aviso-riesgo.json",
     "turno-codigo-retorno.json",

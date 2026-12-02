@@ -381,7 +381,9 @@ preguntas:
       - {codigo: "emprende_primer", etiqueta: "Tu primer emprendimiento", efectos: {etiquetas: [emprender, negocios]}}
       - {codigo: "resolver", etiqueta: "Resolver", efectos: {etiquetas: [resolver_problemas]}}
       - {codigo: "crear", etiqueta: "Crear", efectos: {etiquetas: [creatividad]}}
-      - {codigo: "decidir", etiqueta: "Decidir", efectos: {etiquetas: [liderar]}}
+      # Sin etiquetas: el catálogo no tiene "estrategia" ni "toma de decisiones" y
+      # decidir no es lo mismo que liderar (pedido de Miguel, 02-12). Queda en el registro.
+      - {codigo: "decidir", etiqueta: "Decidir"}
       - {codigo: "planificar", etiqueta: "Planificar", efectos: {etiquetas: [organizar]}}
 
   # ------------------------------------------------------------------
