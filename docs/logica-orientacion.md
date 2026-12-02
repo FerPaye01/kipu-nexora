@@ -174,7 +174,7 @@ Cuestionarios largos degradan la calidad de las respuestas (fatiga, respuestas a
 ### 5.1 Banco de preguntas curado
 La IA **no inventa las preguntas de fondo**: una pregunta floja o sosa arruina el flujo. Existe un **banco curado** de preguntas, alimentado con estudios de psicología vocacional, y el LLM solo las reformula (capa 2). Cada pregunta tiene un identificador, el campo del perfil que alimenta y su tipo.
 
-El banco v1 está en [`backend/data/banco-preguntas.yaml`](../backend/data/banco-preguntas.yaml): 30 preguntas con códigos, efectos y planes de ruta. El backend lo valida contra el catálogo al arrancar.
+El banco v1 está en [`backend/data/banco-preguntas.yaml`](../backend/data/banco-preguntas.yaml): 31 preguntas con códigos, efectos y planes de ruta (incluida `S3_reto`, de los NEXI Challenges). El backend lo valida contra el catálogo al arrancar.
 
 Clasificación simple (v1; se refina en la etapa 2):
 | Tipo | Para qué sirve |

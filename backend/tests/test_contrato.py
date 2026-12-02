@@ -191,6 +191,7 @@ def test_ruta_inexistente_con_formato_unico(client, ruta):
 EJEMPLOS = BACKEND_DIR.parent / "docs" / "ejemplos"
 ESPERADOS = {
     "turno-pregunta.json",
+    "turno-reto.json",
     "turno-recomendaciones.json",
     "turno-aviso-riesgo.json",
     "turno-codigo-retorno.json",
@@ -205,11 +206,12 @@ def test_ejemplos_compartidos_validan_contra_el_contrato():
     assert {ruta.name for ruta in EJEMPLOS.glob("*.json")} == ESPERADOS
     for ruta in EJEMPLOS.glob("*.json"):
         datos = json.loads(ruta.read_text(encoding="utf-8"))
-        modelo = (
-            esquemas.ErrorRespuesta
-            if ruta.name.startswith("error")
-            else esquemas.TurnoRespuesta
-        )
+        if ruta.name == "error-409.json":
+            modelo = esquemas.ErrorDesfasada
+        elif ruta.name.startswith("error"):
+            modelo = esquemas.ErrorRespuesta
+        else:
+            modelo = esquemas.TurnoRespuesta
         validado = modelo.model_validate(datos)
         # Estricto: ni campos de más ni de menos frente al esquema actual.
         assert validado.model_dump(mode="json") == datos, ruta.name

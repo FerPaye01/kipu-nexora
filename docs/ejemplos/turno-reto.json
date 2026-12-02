@@ -1,0 +1,95 @@
+{
+  "session_id": "8ac75d37-f977-45c8-af22-36594455f691",
+  "status": "questioning",
+  "estado": "S3",
+  "profile_completeness": 83,
+  "updated_profile": {
+    "edad": null,
+    "grado": null,
+    "intereses": [
+      "creatividad",
+      "diseño"
+    ],
+    "fortalezas": [],
+    "notas": {
+      "Matemática": "A",
+      "Comunicación": "A",
+      "Ciencia y Tecnología": "B",
+      "Ciencias Sociales": "A",
+      "Inglés": "B",
+      "Arte y Cultura": "AD",
+      "Educación para el Trabajo": "B"
+    },
+    "presupuesto_mensual_soles": 0,
+    "preferencia": "Empezar a trabajar pronto (unos 3 años de estudio)",
+    "preocupacion": "Demorar mucho en empezar a trabajar"
+  },
+  "agent_message": "¿Qué retos de NEXI disfrutaste y qué te gustó más de ellos?",
+  "pregunta": {
+    "id": "S3_reto",
+    "tipo": "opcion_multiple",
+    "texto": "¿Qué retos de NEXI disfrutaste y qué te gustó más de ellos?",
+    "ayuda": "Marca lo que aplique. Si no jugaste, puedes saltarla.",
+    "opciones": [
+      {
+        "codigo": "logica_conecta",
+        "etiqueta": "Conecta la solución",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "espacial_disena",
+        "etiqueta": "Diseña tu espacio",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "emprende_primer",
+        "etiqueta": "Tu primer emprendimiento",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "resolver",
+        "etiqueta": "Resolver",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "crear",
+        "etiqueta": "Crear",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "decidir",
+        "etiqueta": "Decidir",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "planificar",
+        "etiqueta": "Planificar",
+        "descripcion": null,
+        "requiere_carrera": false
+      }
+    ],
+    "min_selecciones": 1,
+    "max_selecciones": 7,
+    "permite_saltar": true,
+    "permite_texto": false
+  },
+  "quick_replies": [
+    "Conecta la solución",
+    "Diseña tu espacio",
+    "Tu primer emprendimiento",
+    "Resolver",
+    "Crear",
+    "Decidir",
+    "Planificar"
+  ],
+  "recommendations": [],
+  "family_comparison_note": null,
+  "aviso": null,
+  "codigo_retorno": null
+}

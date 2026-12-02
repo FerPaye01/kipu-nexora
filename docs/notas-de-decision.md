@@ -74,7 +74,7 @@ Objetivo: saber qué preguntas ayudan y cuáles hacen abandonar.
 - Dinero: si el mínimo es mayor que 0 y entra en el presupuesto, es "privada alcanzable, desde S/ mínimo".
 - Presupuesto: se usa el límite bajo de cada rango; "No sé" cuenta como 0.
 - Pesos fijos en v1. **Pesos dinámicos = etapa 2**: los gustos de un adolescente todavía cambian y muchos los descubren estudiando.
-- Banco de preguntas v1: `backend/data/banco-preguntas.yaml` (30 preguntas).
+- Banco de preguntas v1: `backend/data/banco-preguntas.yaml` (31 preguntas, incluida `S3_reto` de los NEXI Challenges).
 - Plan para construir el backend con Claude Code: `docs/plan-backend.md`.
 
 ## 11. Descartado

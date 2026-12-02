@@ -95,7 +95,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorRespuesta"
+                  "$ref": "#/components/schemas/ErrorDesfasada"
                 }
               }
             }
@@ -166,7 +166,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorRespuesta"
+                  "$ref": "#/components/schemas/ErrorDesfasada"
                 }
               }
             }
@@ -223,6 +223,73 @@
           "lineas"
         ],
         "title": "Aviso"
+      },
+      "DetalleDesfasada": {
+        "properties": {
+          "pregunta_pendiente": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pregunta Pendiente"
+          },
+          "turno": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TurnoRespuesta"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "El turno vigente completo, para resincronizar la interfaz"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pregunta_pendiente"
+        ],
+        "title": "DetalleDesfasada"
+      },
+      "ErrorDesfasada": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDesfasadaDetalle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorDesfasada",
+        "description": "409: se respondió una pregunta que no es la pendiente."
+      },
+      "ErrorDesfasadaDetalle": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "const": "pregunta_desfasada",
+            "title": "Codigo"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "detalle": {
+            "$ref": "#/components/schemas/DetalleDesfasada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalle"
+        ],
+        "title": "ErrorDesfasadaDetalle"
       },
       "ErrorDetalle": {
         "properties": {

@@ -1,5 +1,5 @@
 {
-  "session_id": "d66fd73b-8c0f-4eba-bd3c-5fddb1b3e594",
+  "session_id": "5e0f92fc-acd3-4e69-b9ab-53eef158452f",
   "status": "ready",
   "estado": "S7",
   "profile_completeness": 100,
@@ -7,8 +7,10 @@
     "edad": null,
     "grado": null,
     "intereses": [
+      "analizar",
       "creatividad",
-      "diseño"
+      "diseño",
+      "resolver problemas"
     ],
     "fortalezas": [],
     "notas": {
@@ -24,7 +26,7 @@
     "preferencia": "Empezar a trabajar pronto (unos 3 años de estudio)",
     "preocupacion": "Demorar mucho en empezar a trabajar"
   },
-  "agent_message": "Y ahora, ¿qué tan claro tienes qué estudiar? Guarda este código para volver o para que tu familia responda después: EZFNXV. Vence en 7 días.",
+  "agent_message": "Y ahora, ¿qué tan claro tienes qué estudiar? Guarda este código para volver o para que tu familia responda después: YZL7MT. Vence en 7 días.",
   "pregunta": {
     "id": "S7_certeza_post",
     "tipo": "escala_5",
@@ -75,6 +77,33 @@
     "Muy claro"
   ],
   "recommendations": [
+    {
+      "career_id": "C38",
+      "nombre": "Logística y Operaciones",
+      "tipo": "Programa técnico",
+      "area": "Negocios",
+      "duracion_anios": 3,
+      "pension_min_soles": 0,
+      "pension_max_soles": 900,
+      "origen_dato": "oficial_manantial",
+      "estado_economico": "publica_o_beca",
+      "viabilidad_economica": "Hay opción pública o con beca (S/ 0, con examen de admisión); la privada llega a S/ 900 al mes, por encima de tu presupuesto estimado.",
+      "afinidades_detectadas": [
+        "resolver problemas",
+        "Matemática (A)"
+      ],
+      "por_que_encaja_estudiante": "Coincide con lo que te gusta: resolver problemas. Tus notas en Matemática (A) te ayudan. Dura 3 años, como prefieres.",
+      "resumen_familia": {
+        "inversion_estimada": "S/ 0 (público/beca) hasta S/ 900/mes referencial",
+        "requisitos": "Secundaria completa",
+        "salidas_laborales": [
+          "Almacén",
+          "Despacho",
+          "Compras"
+        ],
+        "alerta_o_consejo": "La opción pública depende del examen de admisión."
+      }
+    },
     {
       "career_id": "C35",
       "nombre": "Gastronomía",
@@ -128,36 +157,9 @@
         ],
         "alerta_o_consejo": "La opción pública depende del examen de admisión."
       }
-    },
-    {
-      "career_id": "C25",
-      "nombre": "Arquitectura",
-      "tipo": "Carrera universitaria",
-      "area": "Arte y diseño",
-      "duracion_anios": 5,
-      "pension_min_soles": 0,
-      "pension_max_soles": 2700,
-      "origen_dato": "oficial_manantial",
-      "estado_economico": "publica_o_beca",
-      "viabilidad_economica": "Hay opción pública o con beca (S/ 0, con examen de admisión); la privada llega a S/ 2,700 al mes, por encima de tu presupuesto estimado.",
-      "afinidades_detectadas": [
-        "diseño",
-        "Arte y Cultura (AD)"
-      ],
-      "por_que_encaja_estudiante": "Coincide con lo que te gusta: diseño. Tus notas en Arte y Cultura (AD) te ayudan.",
-      "resumen_familia": {
-        "inversion_estimada": "S/ 0 (público/beca) hasta S/ 2,700/mes referencial",
-        "requisitos": "Secundaria completa; examen de admisión y de aptitud",
-        "salidas_laborales": [
-          "Diseño arquitectónico",
-          "Urbanismo",
-          "Supervisión"
-        ],
-        "alerta_o_consejo": "La opción pública depende del examen de admisión."
-      }
     }
   ],
   "family_comparison_note": null,
   "aviso": null,
-  "codigo_retorno": "EZFNXV"
+  "codigo_retorno": "YZL7MT"
 }
