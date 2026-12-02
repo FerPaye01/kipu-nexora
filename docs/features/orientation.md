@@ -124,7 +124,7 @@ Reducer `estado.ts`:
 | `notas_cursos` | `GradesTable` | Siete filas (cursos oficiales) con radios AD, A, B, C y «No sé»; tabla accesible en escritorio y tarjetas por curso en móvil | `valor: {codigo_curso: nota}` |
 | `dilema` | `Dilemma` | Dos tarjetas grandes (A y B) y el botón «Me da igual» si llega la opción `igual`; teclado y lector de pantalla | `codigos: ["a" \| "b" \| "igual"]` |
 | `texto_corto` | `ShortText` | Campo opcional de 1 a 500 caracteres, con contador y aviso fijo: «No escribas nombres, DNI, teléfono, correo ni colegio». No se guarda | `message` |
-| `feedback` | `FeedbackCards` | Elegir una recomendación y un motivo de `opciones`; «Listo, sigamos» sin `career_id` | `codigos: [motivo]` y `career_id` |
+| `feedback` | `FeedbackCards` | Elegir una recomendación y un motivo de `opciones`; los motivos con `requiere_carrera = false` («Listo, sigamos») van aparte como botón que envía sin `career_id` y con el comentario opcional, igual que «Enviar». Tras un feedback aceptado que incorpora carreras, la tarjeta muestra el `agent_message` real y «Nueva» en esas carreras (`novedadS6`) | `codigos: [motivo]` y `career_id` |
 | `swipe` | `SwipeDeck` (ver §8.1) | De una tarjeta a la vez; puede terminar sin elegir ninguna | `codigos: [me gustaron]` (puede ser `[]`) |
 
 - **Común a todos:** `texto` va como encabezado (`h2`) que recibe el foco al llegar; `ayuda`, como descripción asociada.

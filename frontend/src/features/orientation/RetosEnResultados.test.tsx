@@ -49,7 +49,7 @@ describe('Selector bajo resultados válidos', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     const setItem = vi.spyOn(Storage.prototype, 'setItem')
     const { g, user } = await montar(ready)
-    await user.click(screen.getByRole('radio', { name: /Listo, sigamos/ }))
+    await user.click(screen.getByRole('radio', { name: 'Muy cara' }))
     const mensajes = screen.getByRole('log').childElementCount
 
     await user.click(await verRetos())
@@ -73,7 +73,7 @@ describe('Selector bajo resultados válidos', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /Ver retos/ })))
     expect(screen.getAllByRole('heading', { level: 4, name: /^Estructura test-/ })).toHaveLength(3)
-    expect((screen.getByRole('radio', { name: /Listo, sigamos/ }) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByRole('radio', { name: 'Muy cara' }) as HTMLInputElement).checked).toBe(true)
     expect(screen.getByRole('log').childElementCount).toBe(mensajes)
     expect(g.iniciar).toHaveBeenCalledTimes(1)
     expect(g.responder).not.toHaveBeenCalled()
@@ -91,16 +91,14 @@ describe('Selector bajo resultados válidos', () => {
     await screen.findByRole('heading', { level: 2, name: 'Elige un minireto' })
     await user.click(screen.getByRole('button', { name: /Volver a mis opciones/ }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    await user.click(screen.getByRole('radio', { name: /Listo, sigamos/ }))
-    await user.click(screen.getByRole('button', { name: /^Enviar/ }))
+    await user.click(screen.getByRole('button', { name: /Listo, sigamos/ }))
     await waitFor(() => expect(g.responder).toHaveBeenCalledTimes(1))
     expect((g.responder as ReturnType<typeof vi.fn>).mock.calls[0]![1]).toMatchObject({ preguntaId: 'S6_feedback', codigos: ['continuar'], careerId: null })
   })
 
   it('mientras se espera la respuesta del feedback, no se pueden abrir retos', async () => {
     const { user } = await montar(ready, () => new Promise(() => {}))
-    await user.click(screen.getByRole('radio', { name: /Listo, sigamos/ }))
-    await user.click(screen.getByRole('button', { name: /^Enviar/ }))
+    await user.click(screen.getByRole('button', { name: /Listo, sigamos/ }))
     await waitFor(() => {
       const boton = screen.getByRole('button', { name: /Ver retos/ })
       expect(boton.hasAttribute('disabled') || boton.getAttribute('aria-disabled') === 'true').toBe(true)
