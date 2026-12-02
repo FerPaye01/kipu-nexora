@@ -72,18 +72,18 @@ describe('Pestañas de resultados', () => {
     const g = gateway(ready)
     const user = await montar(g)
     await resultadosListos()
-    await user.click(screen.getByRole('radio', { name: /Listo, sigamos/ }))
+    await user.click(screen.getByRole('radio', { name: 'Muy cara' }))
     const mensajes = screen.getByRole('log').childElementCount
 
     await user.click(pestana('Tu perfil'))
     await screen.findByRole('heading', { level: 2, name: 'Tu perfil' })
-    expect(screen.queryByRole('radio', { name: /Listo, sigamos/ })).toBeNull() // pregunta oculta, no desmontada
+    expect(screen.queryByRole('radio', { name: 'Muy cara' })).toBeNull() // pregunta oculta, no desmontada
     expect(screen.queryByRole('heading', { name: 'Caminos para explorar' })).toBeNull()
     expect(screen.getByText('Te interesa: tecnología, programar y videojuegos.')).toBeTruthy()
 
     await user.click(pestana('Tus opciones'))
     expect(screen.getAllByRole('heading', { level: 4, name: /^Estructura test-/ })).toHaveLength(3)
-    expect((screen.getByRole('radio', { name: /Listo, sigamos/ }) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByRole('radio', { name: 'Muy cara' }) as HTMLInputElement).checked).toBe(true)
     expect(screen.getByRole('log').childElementCount).toBe(mensajes)
     await user.click(pestana('Tu perfil'))
     expect(screen.getByRole('heading', { level: 2, name: 'Tu perfil' })).toBeTruthy() // se conserva montado

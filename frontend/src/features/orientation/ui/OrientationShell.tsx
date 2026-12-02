@@ -4,6 +4,7 @@ import { NexiAvatar } from '@/shared/ui/NexiAvatar'
 import { ThemeSelector } from '@/shared/ui/ThemeSelector'
 import { AndeanPattern } from '@/features/landing/AndeanPattern'
 import type { MensajeVista, RespuestaVista, TurnoVista } from '../model/vista'
+import type { NovedadS6 } from '../model/estado'
 import { QuestionRenderer } from '../questions/QuestionRenderer'
 import { ConversationLog } from './ConversationLog'
 import { StageProgress } from './StageProgress'
@@ -26,10 +27,12 @@ type Props = {
   ocultarPregunta?: boolean
   /** Cambia con cada turno aceptado: reinicia la selección aunque la pregunta repita su ID. */
   claveTurno?: number
+  /** S6: explicación real de NEXI y carreras incorporadas tras el último feedback aceptado. */
+  novedadS6?: NovedadS6 | null
 }
 
 /** Presentación inmersiva: NEXI, progreso, conversación y área interactiva. No conoce gateway ni contrato. */
-export function OrientationShell({ turno, mensajes, onAnswer, disabled, acciones, banner, antesDePregunta, ocultarPregunta = false, claveTurno = 0 }: Props) {
+export function OrientationShell({ turno, mensajes, onAnswer, disabled, acciones, banner, antesDePregunta, ocultarPregunta = false, claveTurno = 0, novedadS6 = null }: Props) {
   const etapa = turno?.etapa ?? 'S0'
   const pregunta = preguntaActiva(turno)
   const nexi = turno?.aviso ? 'acompañamiento' : nexiPara(etapa, pregunta?.id)
@@ -64,7 +67,7 @@ export function OrientationShell({ turno, mensajes, onAnswer, disabled, acciones
           {turno && pregunta && (
             <div hidden={ocultarPregunta} className="rounded-xl border border-border bg-surface/90 p-5 shadow-soft backdrop-blur sm:p-8">
               <QuestionRenderer key={`${pregunta.id}:${claveTurno}`} pregunta={pregunta} onAnswer={onAnswer}
-                disabled={disabled} carrerasFeedback={carrerasDelTurno(turno)} />
+                disabled={disabled} carrerasFeedback={carrerasDelTurno(turno)} novedadS6={novedadS6} />
             </div>
           )}
         </div>

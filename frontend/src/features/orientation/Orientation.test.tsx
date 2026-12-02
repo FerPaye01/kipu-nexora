@@ -116,8 +116,9 @@ describe('Renderizadores', () => {
 
   it('feedback: «Listo, sigamos» envía career_id nulo', async () => {
     const { onAnswer, user } = setup('feedback')
-    await user.click(screen.getByRole('radio', { name: /Listo, sigamos/ }))
-    await user.click(enviar())
+    // Acción aparte de los motivos: envía directamente, sin elegir carrera ni pulsar «Enviar».
+    expect(screen.queryByRole('radio', { name: /Listo, sigamos/ })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /Listo, sigamos/ }))
     expect(answered(onAnswer)).toMatchObject({ codigos: ['continuar'], careerId: null })
   })
 

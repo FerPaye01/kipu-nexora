@@ -3,6 +3,7 @@ import type { MensajeVista, RespuestaVista, TurnoVista } from './vista'
 import type { DeclaracionVista } from '@/features/perfil/model/perfil'
 import { declaracionDe, registrarDeclaracion } from '@/features/perfil/model/mapa'
 import { PREGUNTA_RETOS } from '@/features/juegos/s3Reto'
+import { carrerasDelTurno } from './resultados'
 
 /** Estado de la sesión de orientación. Vive solo en memoria (orientation.md §6). */
 export type Fase = 'inactivo' | 'iniciando' | 'pregunta' | 'enviando' | 'listo' | 'error'
@@ -28,10 +29,14 @@ export type EstadoOrientacion = {
   turnosRecibidos: number
   /** La etapa de retos (`S3_reto`) ya se presentó en esta sesión (para no repetir el selector bajo resultados). */
   etapaRetos: boolean
+  /** S6: `agent_message` real y carreras incorporadas tras el último feedback aceptado que cambió las opciones. */
+  novedadS6: NovedadS6 | null
 }
 
+export type NovedadS6 = { mensaje: string; nuevas: string[] }
+
 export const ESTADO_INICIAL: EstadoOrientacion = {
-  fase: 'inactivo', sessionId: null, turno: null, mensajes: [], pendiente: null, error: null, peticion: 0, lento: false, declaraciones: [], turnosRecibidos: 0, etapaRetos: false,
+  fase: 'inactivo', sessionId: null, turno: null, mensajes: [], pendiente: null, error: null, peticion: 0, lento: false, declaraciones: [], turnosRecibidos: 0, etapaRetos: false, novedadS6: null,
 }
 
 export type Accion =
@@ -45,6 +50,16 @@ export type Accion =
   | { tipo: 'REINICIAR' }
 
 export const ocupado = (fase: Fase) => fase === 'iniciando' || fase === 'enviando'
+
+const enS6 = (turno: TurnoVista | null) => turno?.pregunta?.tipo === 'feedback'
+
+/** Solo un feedback aceptado que sigue en S6 y trae carreras que no estaban antes (no basta reordenar). */
+function novedadTrasFeedback(anterior: TurnoVista | null, nuevo: TurnoVista, pendiente: Pendiente | null): NovedadS6 | null {
+  if (!anterior || pendiente?.tipo !== 'responder' || !enS6(anterior) || !enS6(nuevo)) return null
+  const antes = new Set(carrerasDelTurno(anterior).map(c => c.careerId))
+  const nuevas = carrerasDelTurno(nuevo).map(c => c.careerId).filter(id => !antes.has(id))
+  return nuevas.length > 0 && nuevo.mensajeNexi.trim() ? { mensaje: nuevo.mensajeNexi, nuevas } : null
+}
 
 const sinMensaje = (mensajes: MensajeVista[], pendiente: Pendiente | null) =>
   pendiente?.tipo === 'responder' ? mensajes.filter(m => m.id !== pendiente.mensajeId) : mensajes
@@ -79,6 +94,7 @@ export function reducer(estado: EstadoOrientacion, accion: Accion): EstadoOrient
         declaraciones: registrarDeclaracion(estado.declaraciones, aceptada),
         turnosRecibidos: estado.turnosRecibidos + 1,
         etapaRetos: estado.etapaRetos || turno.pregunta?.id === PREGUNTA_RETOS,
+        novedadS6: novedadTrasFeedback(estado.turno, turno, estado.pendiente),
         fase: turno.status === 'ready' ? 'listo' : 'pregunta',
         mensajes: [...estado.mensajes, { id: `nexi-${accion.peticion}`, emisor: 'nexi', texto: turno.mensajeNexi }],
       }
@@ -94,6 +110,7 @@ export function reducer(estado: EstadoOrientacion, accion: Accion): EstadoOrient
           ...estado, turno, error: null, lento: false, pendiente: null,
           fase: turno.status === 'ready' ? 'listo' : 'pregunta',
           mensajes: sinMensaje(estado.mensajes, estado.pendiente),
+          novedadS6: enS6(turno) ? estado.novedadS6 : null,
           turnosRecibidos: estado.turnosRecibidos + 1,
           etapaRetos: estado.etapaRetos || turno.pregunta?.id === PREGUNTA_RETOS,
         }

@@ -761,6 +761,21 @@ Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en 
   - Retomar con código sigue deshabilitado en el recorrido público.
   - La suite completa en un solo proceso no es viable con la memoria disponible; se ejecuta por archivo.
 
+## Mejora de UX en S6 (feedback) · 02/12/2026
+
+Rama `fix/s6-feedback-ux`, sobre `bee99d6`. Sin cambios de backend, OpenAPI, payloads ni dependencias.
+
+- **Explicación dentro de la tarjeta:** tras un feedback aceptado (`EXITO`) que sigue en S6 e incorpora carreras, el reducer guarda `novedadS6 = { mensaje: agent_message, nuevas }`. `FeedbackCards` muestra ese texto real en un aviso `role="status"` («NEXI actualizó tus opciones»). El mensaje sigue en el historial; no hay desplazamiento al chat y el foco queda en el encabezado de la tarjeta.
+- **Carreras nuevas:** se comparan los `career_id` del turno anterior y del nuevo (`carrerasDelTurno`). Solo las ausentes antes llevan «Nueva» (prop `badge` de `OptionCard`); un reordenamiento no marca nada. Sin etiquetas en la primera carga.
+- **Vigencia:** la novedad se reemplaza en el siguiente `EXITO` (un feedback sin cambios la retira) y se borra al salir de S6. `FALLO` (red, 422, incierto) no la crea ni la modifica. El 409 con turno vigente conserva su recuperación y no genera novedad.
+- **«Listo, sigamos» separado:** las opciones con `requiere_carrera = false` salen del grupo de motivos y se presentan como botón propio («¿Ya te convencen estas opciones?»), que envía el mismo payload de antes (`codigos: ['continuar']`, `career_id: null` y, si se escribió, el comentario opcional en `message`). El botón se dibuja con la prop `pie` de `QuestionFrame`, que reutiliza su envío (comentario incluido y bloqueado si el comentario no es válido). Si la metadata no confirma `requiere_carrera`, la opción sigue como motivo bloqueado, como antes.
+- **Envíos duplicados:** además del guardia del reducer, la tarjeta ignora un segundo envío hasta que vuelve a estar habilitada.
+- **Pruebas:** `FeedbackS6.test.tsx` (16): primera carga, reemplazo con `agent_message` real, «Nueva» solo en la incorporada, reordenamiento sin falsos positivos, feedback sin cambios, errores sin actualización, 409, salida de S6, continuar como acción aparte, doble clic y regresión del payload de «Listo, sigamos» con comentario y sin él. Se adaptaron 4 archivos que usaban «Listo, sigamos» como radio.
+- **Corrección tras revisión:** la primera versión del botón no enviaba el comentario de «¿Quieres agregar algo?»; corregido y cubierto por las dos pruebas de regresión.
+- **Validación final:** suite completa 440/440 en 31 archivos, archivo por archivo con `--maxWorkers=1`; typecheck, lint, `api:check` (sin diferencias), build y `git diff --check` en verde.
+- **QA-04 (validación manual del equipo):** 13/13 aprobadas. Mejora S6 cerrada.
+- **Límites:** la etiqueta «Nueva» se muestra en la tarjeta S6, no en las tarjetas del explorador de recomendaciones. Si el feedback no cambia las carreras, la explicación solo queda en el chat.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
 - OpenAPI disponible en el backend según confirmación del usuario; queda revisar y exportar el contrato para 04.4, acordar el generador y conectar el adaptador tipado. No generar tipos manualmente.

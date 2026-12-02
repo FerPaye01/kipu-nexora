@@ -14,10 +14,12 @@ type Props = {
   disabled?: boolean
   pista?: string
   enviarLabel?: string
+  /** Acciones bajo el envío que mandan su propia respuesta con el mismo comentario opcional (p. ej. «Listo, sigamos» en S6). */
+  pie?: (enviar: (base: RespuestaVista) => void, habilitado: boolean) => ReactNode
 }
 
 /** Encabezado enfocable, ayuda, texto opcional (`permite_texto`), «Saltar» (`permite_saltar`) y «Enviar». */
-export function QuestionFrame({ pregunta, children, construir, onAnswer, disabled = false, pista, enviarLabel = 'Enviar' }: Props) {
+export function QuestionFrame({ pregunta, children, construir, onAnswer, disabled = false, pista, enviarLabel = 'Enviar', pie }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const ayudaId = useId()
   const pistaId = useId()
@@ -27,10 +29,11 @@ export function QuestionFrame({ pregunta, children, construir, onAnswer, disable
   const base = construir()
   const extraValido = extra === '' || mensajeValido(extra)
   const listo = base !== null && extraValido && !disabled
-  const enviar = () => {
-    if (!base || !extraValido) return
-    onAnswer(extra && pregunta.permiteTexto ? { ...base, message: extra } : base)
+  const enviarCon = (r: RespuestaVista) => {
+    if (!extraValido) return
+    onAnswer(extra && pregunta.permiteTexto ? { ...r, message: extra } : r)
   }
+  const enviar = () => { if (base) enviarCon(base) }
 
   return (
     <section aria-labelledby={`${pregunta.id}-titulo`} aria-describedby={pregunta.ayuda ? ayudaId : undefined} className="space-y-5">
@@ -54,6 +57,7 @@ export function QuestionFrame({ pregunta, children, construir, onAnswer, disable
           {!listo && pista && <p id={pistaId} className="text-xs text-muted">{pista}</p>}
         </div>
       </div>
+      {pie?.(enviarCon, extraValido && !disabled)}
     </section>
   )
 }
