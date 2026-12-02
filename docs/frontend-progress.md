@@ -1,8 +1,8 @@
 # Progreso frontend · NEXORA-AI
 
 ## Estado actual
-- Fecha: 30/11/2026, hora de Lima.
-- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Fase 03 (Onboarding) completada en 03.4. Fase 04 en curso: 04.1, 04.2, 04.3 y 04.6 completadas (NEXI Challenges cerrada como implementación local validada); 04.4 sigue abierta y bloqueada; 04.5.1 especificada, 04.5.2 completada como tarjeta aislada y 04.5.3 implementada localmente (avisos y estados especiales, conformidad visual 9/9) 04.5 cerrada localmente (40/40 comprobaciones manuales y 203/203 pruebas). Siguen pendientes 04.4 y la integración real, que dependen del backend. Próxima fase: 05.1, especificación del perfil vocacional.
+- Fecha: 01/12/2026, hora de Lima.
+- Fases 00 y 01 completadas (fase 01: cierre técnico 01.4, con pendientes registrados). Fase 02 (Landing Page) completada en 02.3. Fase 03 (Onboarding) completada en 03.4. Fase 04 en curso: 04.1, 04.2, 04.3 y 04.6 completadas (NEXI Challenges cerrada como implementación local validada); 04.4 sigue abierta y pendiente de integración; 04.5.1 especificada, 04.5.2 completada como tarjeta aislada y 04.5.3 implementada localmente (avisos y estados especiales, conformidad visual 9/9) 04.5 cerrada localmente (40/40 comprobaciones manuales y 203/203 pruebas). Siguen pendientes 04.4 y la integración real; backend disponible y validado independientemente según actualización del 01/12/2026. Fase 05 en curso: 05.1, 05.2 y 05.3 completadas (05.3 validada manualmente, 16/16); 05.4 completada técnicamente y validada manualmente (7/7, sin observaciones); 05.5 pendiente de autorización. Los datos reales dependen de 04.4.
 - Antes de 00.3: rama `feat/fullstack-integration` verificada y directorio limpio. Upstream `origin/main`, un commit por delante ya existente; no se cambió Git.
 - Catálogo temporal del Design System en `frontend/`; sin Landing Page ni solicitudes al backend.
 
@@ -462,9 +462,113 @@ El usuario confirmó 9/9 comprobaciones conformes al solicitar 04.5.3. Evidencia
   - `git diff --check` no reporta errores; solo avisos de fin de línea LF/CRLF.
 - Sin cambios de código funcional, commit, push ni merge.
 
+## Especificación del perfil vocacional 05.1 · 30/11/2026
+- Estado verificado: `feat/fullstack-integration`, `8f80107` publicado y árbol limpio al iniciar.
+- **Auditoría:**
+  - `Perfil` (`updated_profile`) aporta intereses, fortalezas, notas, presupuesto (límite inferior del rango), preferencia y preocupación; **aún no se mapea** porque depende de 04.4.
+  - La completitud, la etapa y las recomendaciones (afinidades, estado económico, viabilidad y pensiones con origen) ya están mapeadas.
+  - Los pesos G/C/V y los puntajes son internos del backend y **están ausentes** del contrato.
+  - P01–P10 son fixtures ficticios oficiales válidos.
+  - NEXI Challenges queda excluido.
+- **Clasificación** (`vocational-profile.md` §3):
+  - Disponibles: intereses, fortalezas, notas, presupuesto, preferencia, preocupación, completitud y restricciones por alternativa.
+  - Derivados justificables: ambición, preocupaciones y prioridades **declaradas** de la sesión (sin pesos), comparación de presupuesto y pensión, y resumen declarativo con plantilla.
+  - Ausentes: pesos, puntajes, resumen redactado y FODA.
+- **Visualizaciones aptas:** notas ordinales autodeclaradas y presupuesto frente a pensión referencial, cada una con su tabla equivalente. No se usan radares, porcentajes ni índices.
+- **Recharts:** 3.11.3 es compatible con React 19, pero **requiere el peer `react-is`** (habrá que añadir `react-is@19.3.1`). Se recomienda 3.10.1, o 3.11.x cuando cumpla dos semanas. Se instala en 05.3, previa autorización y midiendo el bundle. No se instaló nada.
+- **Decisiones:**
+  - Pestañas en la misma página («Tus opciones» y «Tu perfil»), sin ruta nueva para no perder la sesión en memoria.
+  - No se muestran edad, grado ni ciudad.
+  - La FODA no se implementa en el frontend: requiere campos del backend o un panel declarativo sin la etiqueta FODA.
+- **Bloqueos:** 04.4 (`updated_profile` real), la decisión sobre la FODA, la autorización de Recharts y la confirmación con el backend sobre el origen de `preferencia` y `preocupacion`.
+- Subfases 05.1–05.5 registradas en `plan-frontend.md`. Sin código, dependencias, backend, contrato, commit, push ni merge.
+
+## Interfaz del perfil vocacional 05.2 · 30/11/2026
+- **Decisiones del usuario:** la FODA se sustituye por «Mi mapa de autoconocimiento», con cuatro cuadrantes y solo información declarada y trazable. Recharts queda autorizado para 05.3, previa verificación, sin instalar.
+- **`features/perfil`:**
+  - Modelos internos (`PerfilVista` sin edad, grado, ciudad, preferencia ni preocupación).
+  - Lógica pura: declaraciones solo de opciones cerradas aceptadas (S3_ambicion, S4_* y S3_preocupacion), mapa, estado y resumen por plantilla.
+  - `PerfilPanel` diferido (6,71 kB): cabecera NEXI, resumen, mapa y notas con letras, sin números.
+  - Fixtures P01–P10 generados del CSV oficial y verificados por una prueba.
+  - `#/dev/perfil`, solo en desarrollo.
+- **Orientación:**
+  - Pestañas ARIA propias «Tus opciones» y «Tu perfil», con flechas, Inicio y Fin.
+  - Los paneles inactivos se ocultan sin desmontarse. La pregunta pendiente se oculta con el perfil y conserva su selección, igual que las recomendaciones, los retos y el historial.
+  - Solo aparecen con resultados válidos y sin aviso.
+  - `EstadoOrientacion.declaraciones` se registra solo en `EXITO` y se borra al reiniciar.
+  - `TurnoVista.perfil` queda opcional, a la espera del adaptador de 04.4; hasta entonces, en la orientación real se ve el estado ausente.
+- **Privacidad:** `preferencia` y `preocupacion` no se copian (pueden ser texto libre sin confirmar). No hay persistencia, red, puntajes ni datos de Challenges.
+- `vitest run --maxWorkers=1` 223/223 (20 nuevas: sincronía con el CSV y campos omitidos, reglas de declaración, mapa, resumen y estado, panel completo, parcial, ausente y con presupuesto 0, privacidad, axe en ambos temas, pestañas con teclado, conservación sin red ni almacenamiento, perfil ausente, prioridades desde un dilema aceptado, sin pestañas con aviso o resultados insuficientes, declaraciones en el reducer y laboratorio). Lint, typecheck, build, `git diff --check` y los 54 pares de contraste, correctos.
+- **Build:** `index` 495,80 kB. La búsqueda en `dist` no encuentra fixtures de perfil ni el laboratorio.
+- Tras la validación completa solo se simplificó una aserción de privacidad en `Perfil.test.tsx`; se volvieron a ejecutar sus 10 pruebas, lint y `git diff --check`.
+- No se revisó en navegador real. Sin dependencias, backend, contrato, commit, push ni merge.
+
+### Validación manual de 05.2
+- El usuario confirmó la validación manual de 05.2 con 12 de 12 comprobaciones conformes, en la solicitud de 05.3. Es una evidencia manual, independiente de las 223 pruebas automatizadas.
+
+## Visualizaciones con Recharts 05.3 · 30/11/2026
+- **Dependencias** (autorizadas): `recharts@3.10.1` y `react-is@19.3.1`, con versión exacta y sin `--force` ni `--legacy-peer-deps`. Se añadieron 37 paquetes, 0 vulnerabilidades y `npm ls --all` sale limpio.
+- **Archivos nuevos:** `perfil/model/graficos.ts`, `perfil/ui/ChartFrame.tsx`, `perfil/ui/SeccionNotas.tsx`, `perfil/ui/SeccionPresupuesto.tsx`, `perfil/ui/charts/NotasChart.tsx`, `perfil/ui/charts/PresupuestoChart.tsx` y `perfil/Graficos.test.tsx`.
+- **Archivos modificados:** `PerfilPanel` (secciones V1 y V2), `OrientationPage` (pasa las recomendaciones al perfil), `DevPerfilPage` (caso P01 + C27), `Perfil.test.tsx` (adaptada a la tabla), `package.json` y el lockfile, `frontend/README.md` (versiones) y `vocational-profile.md` §15. Se eliminó `NotasDeclaradas.tsx` (05.2), sustituido por `SeccionNotas`.
+- **Decisiones:**
+  - **V1:** puntos ordinales C → AD. Por una limitación de Recharts 3.10.1 con ejes de categorías, la posición se dibuja con el índice de `LETRAS` solo dentro del componente; no se muestra ni forma parte del dominio.
+  - **V2:** solo rangos válidos, en soles mensuales en ambos lados, con origen y «Dato no disponible», sin inferir asequibilidad.
+  - Tabla equivalente con conmutador, y respaldo a la tabla si el chunk falla.
+- **Tamaños antes y después:**
+  - `index` pasa de 495,80 a 495,82 kB (162,11 → 162,12 kB gzip), sin cambio relevante.
+  - `PerfilPanel` pasa de 6,71 a 12,29 kB (4,04 kB gzip).
+  - Nuevos chunks diferidos: `CartesianChart` (Recharts) 353,91 kB / 103,01 kB gzip, `PresupuestoChart` 25,58 kB, `NotasChart` 15,43 kB y un icono compartido de 0,28 kB.
+  - `OrientationPage` pasa de 32,14 a 32,19 kB.
+  - Recharts **no** está en `index` (comprobado en `dist`).
+- **Pruebas:** `vitest run --maxWorkers=1` 234/234 (11 nuevas: datos V1 y V2, renderizado de ejes, puntos, rangos y línea, conmutador, respaldo ante fallo, tablas equivalentes con origen, ausencias, sin asequibilidad y axe en ambos temas). Lint, typecheck, build, `npm ls`, `git diff --check` y los 54 pares de contraste, correctos. No hay fixtures en `dist`.
+- **Limitaciones:**
+  - jsdom no tiene layout, así que el renderizado se probó con un contenedor de tamaño fijo solo en el test.
+  - El aspecto, los tooltips y el teclado de Recharts no se revisaron en navegador real.
+  - V2 con datos reales depende de 04.4; solo se usó la pareja autorizada P01 + C27.
+- Sin backend, contrato, commit, push ni merge.
+
+### Validación manual de 05.3
+- El usuario aprobó la validación manual de 05.3 con 16 de 16 comprobaciones, sin observaciones, y aceptó las 234/234 pruebas automatizadas. Es una evidencia manual, independiente de las pruebas. **05.3 queda completada y validada manualmente.** La integración real sigue condicionada a 04.4.
+
+## Mapa de autoconocimiento 05.4 · 30/11/2026
+- **Cambios:**
+  - `DeclaracionVista` añade `pregunta`, el texto original recibido. `preguntaId` sigue siendo el identificador estable para reemplazar respuestas sin duplicar.
+  - `ItemMapa` añade una `clave` estable y un `contexto` (la pregunta) solo en las elecciones de la sesión.
+  - `MapaAutoconocimiento` muestra la elección en primer plano y la pregunta como contexto secundario. El origen se deriva de los elementos de cada cuadrante y un cuadrante vacío no tiene origen; se quitó el pie genérico.
+  - Fixture de desarrollo `fixtures/declaraciones.fixture.ts`, con preguntas y etiquetas literales del banco oficial construidas con la regla productiva, solo en el caso «P01 + C27 + elecciones de ejemplo del banco oficial» de `#/dev/perfil`. No hay rutas nuevas, no cambia P01–P10 y no se usa en producción.
+- **Pruebas:**
+  - `MapaContexto.test.tsx` (9 pruebas): contexto, reemplazo, claves únicas con etiquetas repetidas, jerarquía visual, origen real por cuadrante, privacidad (sin texto libre), axe en ambos temas y fixture.
+  - Se adaptaron `Perfil.test.tsx` y `PerfilEnOrientacion.test.tsx` a `pregunta`.
+- **Estabilidad de `PerfilEnOrientacion.test.tsx`:** fallaba de forma intermitente por una carrera de la prueba.
+  - Se precargan los chunks diferidos y la prueba espera a que los resultados estén montados y sus efectos de montaje aplicados antes de interactuar.
+  - **Observación, fuera del alcance de 05.4:** cuando llegan resultados con feedback, el foco de llegada (04.5.3) queda en «Caminos para explorar» o en el título de la pregunta, según si el chunk de resultados ya estaba en caché. Se propone unificarlo en 05.5.
+- **Resultados:** 243/243 pruebas (baseline de 234 más 9 nuevas). La suite se ejecutó en tres tandas consecutivas (`juegos`: 60, `orientation`: 101 y el resto: 82), porque en ejecución única el equipo tenía unos 1,3 GB de memoria libre y los workers de Vitest terminaban de forma inesperada. Esos fallos son del entorno; los archivos afectados pasan al ejecutarse por separado.
+- Typecheck, lint, build y `git diff --check` correctos. `PerfilPanel` ocupa 12,79 kB, `index` sigue en 495,82 kB y no hay fixtures en `dist`. Sin dependencias, rutas ni tipos del backend.
+- **05.4 cerrada técnicamente y validada manualmente (7/7)** el 01/12/2026. La integración real sigue condicionada a 04.4.
+
+### Cierre técnico y validación manual de 05.4 · 01/12/2026
+05.4 queda completada técnicamente y validada manualmente: el usuario confirma **7/7 aprobadas, sin observaciones**:
+1. Prioridades con tres elecciones y sus preguntas.
+2. «Me da igual» contextualizado con «¿Y entre estas dos?».
+3. Preocupaciones correctamente representadas.
+4. Origen correcto de cada cuadrante.
+5. Estados vacíos sin etiquetas de origen incorrectas.
+6. Temas claro, oscuro y móvil aprobados.
+7. Lector de pantalla anuncia el contexto de las respuestas.
+
+La conformidad manual es independiente de las **243/243 pruebas** de la última suite, ejecutada en tres lotes consecutivos (60 + 101 + 82), y de lint, typecheck y build registrados en 05.4. En esta intervención documental no se repitieron suites ni validaciones visuales. El cierre es local: los datos reales siguen condicionados a **04.4**; **05.5 no se implementó ni se cerró**. Se mantiene para 05.5 la observación previa sobre el foco de llegada con resultados y feedback.
+
+### Backend disponible: evidencia independiente · 01/12/2026
+Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en `d301f24` está ejecutándose en un worktree independiente en `http://127.0.0.1:8000`, con proveedor de reglas y sesiones en memoria. Python 3.12.10; 199/199 pruebas, Ruff y pip check aprobados; Swagger, OpenAPI y `GET /api/v1/profiles` responden HTTP 200. Es validación independiente del backend, no prueba de integración frontend. No se reconsultó el servicio ni se modificó su worktree en este cierre. Gemini, OpenRouter y Supabase no se declaran verificados.
+
+### Preparación del checkpoint · 01/12/2026
+- Rama y HEAD comprobados: `feat/fullstack-integration`, `8f80107`; 05.1–05.4 siguen sin commit. Alcance local: documentación SDD/README, `features/perfil`, sus pruebas y fixtures, ruta de desarrollo, pestañas y retención de declaraciones en orientación, `package.json` y lockfile (Recharts/react-is).
+- Propuesta, sin staging ni commits: (1) `feat(frontend): add vocational profile, charts and self-knowledge map` con código, pruebas, fixtures, dependencias/lockfile y README; (2) `docs(frontend): close 05.4 and record backend readiness` con los tres documentos SDD. Los cambios de subfases comparten archivos: evitar reconstruir artificialmente checkpoints intermedios.
+- Comprobación de esta intervención: revisión de estado/alcance y `git diff --check`. Solo se editaron los tres documentos solicitados; no se modificó código funcional, dependencias ni backend.
+
 ## Bloqueos y pendientes
 - Contrato v0.2 aceptado por backend; revisión frontend pendiente, especialmente `swipe`.
-- Falta exportar `docs/openapi.json` para generar tipos. No bloquea el esqueleto, sí la integración tipada.
+- OpenAPI disponible en el backend según confirmación del usuario; queda revisar y exportar el contrato para 04.4, acordar el generador y conectar el adaptador tipado. No generar tipos manualmente.
 - FODA, juegos y becas sujetos a datos y soporte confirmado del backend.
 - Coordinar el sistema visual con UI/UX.
 - Pendientes de fase 01 (no bloquean la fase 02):
@@ -477,4 +581,4 @@ El usuario confirmó 9/9 comprobaciones conformes al solicitar 04.5.3. Evidencia
 - Fase 04: aprobar el generador de tipos OpenAPI (dependencia de desarrollo), verificar la ruta de marcado de las Líneas 113 y 100 y llegar a un acuerdo contractual para NEXI Challenges (propuesta).
 
 ## Siguiente tarea
-**05.1 — Especificación del perfil vocacional**, previa autorización. Las 34 ilustraciones se incorporan cuando lleguen, sin bloquear. 04.4 y la integración real siguen pendientes del backend. Sin commit, push ni merge. Coordinar con Oscar ejemplos completos, metadata de feedback y OpenAPI; 04.4 sigue abierta y bloqueada. No habilitar HTTP ni Challenges en resultados sin resolver sus dependencias.
+Preparar los commits de checkpoint propuestos, solo tras autorización explícita. Luego, según autorización, abordar 05.5 (validación integral y foco de llegada) o 04.4 (integración real con el backend disponible). Revisar contrato/OpenAPI, generación de tipos, URL/CORS, metadata de feedback y origen de los campos del perfil. No implementar ninguna de estas fases en el cierre documental. Las 34 ilustraciones siguen como pendiente no bloqueante. Sin commit, push, merge, rebase ni stash.

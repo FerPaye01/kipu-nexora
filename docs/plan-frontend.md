@@ -51,15 +51,27 @@ FODA, juegos y becas sujetos a datos y soporte confirmado del backend. Su carpet
 ## Verificación y pendientes
 Ejecutar pruebas focalizadas por bloque y validación global al cerrar fases. Registrar comandos, resultados reales y limitaciones en el progreso. En documentación: alcance, enlaces locales, `git diff --check` y `git status -sb`. En código futuro: tipado, build y pruebas de comportamiento según lo implementado.
 
-Contrato v0.2 aceptado por backend, pendiente de revisión frontend, especialmente `swipe`. Falta exportar `docs/openapi.json`; no suplirlo con tipos manuales. No alterar arquitectura o contrato unilateralmente ni hacer commit, push o merge sin autorización.
+Contrato v0.2 aceptado por backend, pendiente de revisión frontend, especialmente `swipe`. OpenAPI está disponible en el backend según confirmación del usuario del 01/12/2026; queda su revisión/exportación y generación de tipos para 04.4, sin suplirlo con tipos manuales. No alterar arquitectura o contrato unilateralmente ni hacer commit, push o merge sin autorización.
 
 Fundamentos visuales de fase 01: [Design System](design-system.md), tokens y catálogo temporal implementados en bloque 01.2; revisión manual pendiente.
 
 ## Resultados vocacionales · 04.5
-Hoja de ruta de 04.5: 04.5.1 (especificación), 04.5.2 (tarjeta), 04.5.3 (avisos y estados especiales), **04.5.4 (recursos visuales de carreras**, catálogo en [carrera-assets.md](features/carrera-assets.md)) y **04.5.5 (incorporación de NEXI Challenges)**. **04.5 cerrada localmente el 30/11/2026**, con 40/40 comprobaciones manuales y 203/203 pruebas. Quedan 34 ilustraciones delegadas y no bloqueantes. 04.4, la integración real (incluidos la nota familiar y el código de retorno con datos reales) y el cierre 04.7 dependen del backend. Próxima fase: **05.1, especificación del perfil vocacional**.
+Hoja de ruta de 04.5: 04.5.1 (especificación), 04.5.2 (tarjeta), 04.5.3 (avisos y estados especiales), **04.5.4 (recursos visuales de carreras**, catálogo en [carrera-assets.md](features/carrera-assets.md)) y **04.5.5 (incorporación de NEXI Challenges)**. **04.5 cerrada localmente el 30/11/2026**, con 40/40 comprobaciones manuales y 203/203 pruebas. Quedan 34 ilustraciones delegadas y no bloqueantes. 04.4, la integración real (incluidos la nota familiar y el código de retorno con datos reales) y el cierre 04.7 dependen del backend. 05.1–05.4 completadas localmente; 05.5 pendiente.
+
+## Perfil vocacional · 05
+Especificación en [vocational-profile.md](features/vocational-profile.md) (05.1, 30/11/2026). Subfases:
+- **05.1:** especificación.
+- **05.2 (hecha):** modelos, derivaciones puras, retención de respuestas en memoria, fixtures P01–P10, panel sin gráficos y pestañas en la orientación.
+- **05.3 (completada y validada manualmente, 16/16):** `recharts@3.10.1` y `react-is@19.3.1`, gráficos V1 (notas ordinales) y V2 (presupuesto frente a pensión) con tablas equivalentes, en chunks diferidos.
+- **05.4 (cierre técnico y manual confirmado el 01/12/2026, 7/7 sin observaciones):** «Mi mapa de autoconocimiento», que sustituye a la FODA. Muestra la pregunta original como contexto de cada elección, el origen real por cuadrante y tiene un fixture de laboratorio del banco oficial. Los datos reales dependen de 04.4.
+- **05.5 (pendiente de autorización):** validación integral de las pestañas existentes, unificación del foco de llegada con feedback y cierre local. No implementada en esta intervención.
+
+Cierre 05.4: 243/243 pruebas de la última suite, en tres lotes consecutivos, y 7/7 comprobaciones manuales confirmadas por el usuario. Evidencia previa, no reejecutada en este cierre documental. El checkpoint 05.1–05.4 sigue local y sin commit sobre 8f80107.
+
+Sin puntajes, porcentajes de aptitud ni datos de Challenges. Los datos reales dependen de 04.4.
 
 Especificación [recommendations.md](features/recommendations.md), bloque documental 04.5.1: tarjetas básicas con los campos de v0.2, ausencias explícitas, seguridad, modelos de vista, fixtures trazables y selector opcional de Challenges condicionado al acuerdo existente. El comparador detallado sigue en fase 06.
 
-04.4 continúa abierta y bloqueada: la auditoría 04.4.0 encontró solo health en origin/feat/agent-core (1617a51), sin turnos ni esquemas/exportación OpenAPI de orientación. No se habilita el CTA ni se sustituye el backend por fixtures de producción.
+04.4 continúa abierta: el hallazgo histórico de solo health en 1617a51 no describe el backend actualizado. Según la confirmación del usuario del 01/12/2026, `origin/feat/agent-core` en `d301f24` está ejecutándose en un worktree independiente en `http://127.0.0.1:8000`, con proveedor de reglas y sesiones en memoria. Python 3.12.10; 199/199 pruebas, Ruff y pip check aprobados; Swagger, OpenAPI y `GET /api/v1/profiles` responden HTTP 200. Es validación independiente del backend, no prueba de integración frontend. No se reconsultó el servicio ni se modificó su worktree en este cierre. Gemini, OpenRouter y Supabase no se declaran verificados. La disponibilidad no acredita el adaptador, tipos generados, URL/CORS ni el flujo frontend integrado. No se habilita el CTA ni se sustituye el backend por fixtures de producción.
 
 Puede avanzarse, tras autorización, en presentación aislada con la única carrera de ejemplo del contrato. El fixture ready válido con tres alternativas distintas requiere datos completos aprobados por Oscar; no se inventan ni duplican carreras. Los casos incompletos se prueban como negativos. 04.5.1 no acredita implementación ni cierra 04.5.
