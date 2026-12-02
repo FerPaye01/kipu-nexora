@@ -1,0 +1,980 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NEXORA AI",
+    "description": "Orientador vocacional para estudiantes de 4.º y 5.º de secundaria. Contrato v0.2: docs/api-contract.md.",
+    "version": "0.2"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "sistema"
+        ],
+        "summary": "Estado",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Salud"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles": {
+      "get": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Perfiles ficticios P01–P10",
+        "operationId": "profiles_api_v1_profiles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PerfilDemo"
+                  },
+                  "type": "array",
+                  "title": "Response Profiles Api V1 Profiles Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orientation/turn": {
+      "post": {
+        "tags": [
+          "orientación"
+        ],
+        "summary": "Un turno del flujo",
+        "operationId": "turn_api_v1_orientation_turn_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnoSolicitud"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TurnoRespuesta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orientation/resume": {
+      "post": {
+        "tags": [
+          "orientación"
+        ],
+        "summary": "Retomar con código de retorno",
+        "operationId": "resume_api_v1_orientation_resume_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetomarSolicitud"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TurnoRespuesta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Aviso": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "riesgo",
+            "title": "Tipo",
+            "default": "riesgo"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "lineas": {
+            "items": {
+              "$ref": "#/components/schemas/LineaAyuda"
+            },
+            "type": "array",
+            "title": "Lineas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto",
+          "lineas"
+        ],
+        "title": "Aviso"
+      },
+      "ErrorDetalle": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "detalle": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Detalle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "title": "ErrorDetalle"
+      },
+      "ErrorRespuesta": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetalle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorRespuesta"
+      },
+      "LineaAyuda": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "descripcion"
+        ],
+        "title": "LineaAyuda"
+      },
+      "Opcion": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "etiqueta": {
+            "type": "string",
+            "title": "Etiqueta"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "requiere_carrera": {
+            "type": "boolean",
+            "title": "Requiere Carrera",
+            "description": "true si la opción necesita career_id (solo en feedback, salvo continuar)",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "etiqueta"
+        ],
+        "title": "Opcion"
+      },
+      "Perfil": {
+        "properties": {
+          "edad": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 19.0,
+                "minimum": 13.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edad"
+          },
+          "grado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "4.° de secundaria",
+                  "5.° de secundaria"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grado"
+          },
+          "intereses": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Intereses"
+          },
+          "fortalezas": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Fortalezas"
+          },
+          "notas": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "AD",
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "propertyNames": {
+              "enum": [
+                "Matemática",
+                "Comunicación",
+                "Ciencia y Tecnología",
+                "Ciencias Sociales",
+                "Inglés",
+                "Arte y Cultura",
+                "Educación para el Trabajo"
+              ]
+            },
+            "type": "object",
+            "title": "Notas"
+          },
+          "presupuesto_mensual_soles": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presupuesto Mensual Soles"
+          },
+          "preferencia": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Preferencia",
+            "default": ""
+          },
+          "preocupacion": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Preocupacion",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Perfil"
+      },
+      "PerfilDemo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "edad": {
+            "type": "integer",
+            "title": "Edad"
+          },
+          "grado": {
+            "type": "string",
+            "title": "Grado"
+          },
+          "ciudad": {
+            "type": "string",
+            "title": "Ciudad"
+          },
+          "intereses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Intereses"
+          },
+          "fortalezas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fortalezas"
+          },
+          "notas": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "AD",
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "type": "object",
+            "title": "Notas"
+          },
+          "presupuesto_mensual_soles": {
+            "type": "integer",
+            "title": "Presupuesto Mensual Soles"
+          },
+          "preferencia": {
+            "type": "string",
+            "title": "Preferencia"
+          },
+          "preocupacion": {
+            "type": "string",
+            "title": "Preocupacion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "edad",
+          "grado",
+          "ciudad",
+          "intereses",
+          "fortalezas",
+          "notas",
+          "presupuesto_mensual_soles",
+          "preferencia",
+          "preocupacion"
+        ],
+        "title": "PerfilDemo"
+      },
+      "Pregunta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "opcion_unica",
+              "opcion_multiple",
+              "escala_5",
+              "rango_presupuesto",
+              "notas_cursos",
+              "dilema",
+              "texto_corto",
+              "feedback",
+              "swipe"
+            ],
+            "title": "Tipo"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "ayuda": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ayuda"
+          },
+          "opciones": {
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            },
+            "type": "array",
+            "title": "Opciones"
+          },
+          "min_selecciones": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Min Selecciones"
+          },
+          "max_selecciones": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Max Selecciones"
+          },
+          "permite_saltar": {
+            "type": "boolean",
+            "title": "Permite Saltar"
+          },
+          "permite_texto": {
+            "type": "boolean",
+            "title": "Permite Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "texto",
+          "opciones",
+          "min_selecciones",
+          "max_selecciones",
+          "permite_saltar",
+          "permite_texto"
+        ],
+        "title": "Pregunta"
+      },
+      "Recomendacion": {
+        "properties": {
+          "career_id": {
+            "type": "string",
+            "title": "Career Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "duracion_anios": {
+            "type": "integer",
+            "title": "Duracion Anios"
+          },
+          "pension_min_soles": {
+            "type": "integer",
+            "title": "Pension Min Soles"
+          },
+          "pension_max_soles": {
+            "type": "integer",
+            "title": "Pension Max Soles"
+          },
+          "origen_dato": {
+            "type": "string",
+            "enum": [
+              "oficial_manantial",
+              "ampliado_kipu"
+            ],
+            "title": "Origen Dato"
+          },
+          "estado_economico": {
+            "type": "string",
+            "enum": [
+              "privada_alcanzable",
+              "publica_o_beca",
+              "sin_ruta_publica"
+            ],
+            "title": "Estado Economico"
+          },
+          "viabilidad_economica": {
+            "type": "string",
+            "title": "Viabilidad Economica"
+          },
+          "afinidades_detectadas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Afinidades Detectadas"
+          },
+          "por_que_encaja_estudiante": {
+            "type": "string",
+            "title": "Por Que Encaja Estudiante"
+          },
+          "resumen_familia": {
+            "$ref": "#/components/schemas/ResumenFamilia"
+          }
+        },
+        "type": "object",
+        "required": [
+          "career_id",
+          "nombre",
+          "tipo",
+          "area",
+          "duracion_anios",
+          "pension_min_soles",
+          "pension_max_soles",
+          "origen_dato",
+          "estado_economico",
+          "viabilidad_economica",
+          "afinidades_detectadas",
+          "por_que_encaja_estudiante",
+          "resumen_familia"
+        ],
+        "title": "Recomendacion"
+      },
+      "Respuesta": {
+        "properties": {
+          "pregunta_id": {
+            "type": "string",
+            "pattern": "^(S[0-8]|R)_[a-z0-9_]{1,40}$",
+            "title": "Pregunta Id"
+          },
+          "codigos": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{1,40}$"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Codigos"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "patternProperties": {
+                  "^[a-z0-9_]{1,40}$": {
+                    "type": "string",
+                    "enum": [
+                      "AD",
+                      "A",
+                      "B",
+                      "C",
+                      "no_se"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor",
+            "description": "Solo para notas_cursos: código de curso → nota"
+          },
+          "career_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{1,10}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Career Id",
+            "description": "Solo para feedback"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pregunta_id"
+        ],
+        "title": "Respuesta"
+      },
+      "ResumenFamilia": {
+        "properties": {
+          "inversion_estimada": {
+            "type": "string",
+            "title": "Inversion Estimada"
+          },
+          "requisitos": {
+            "type": "string",
+            "title": "Requisitos"
+          },
+          "salidas_laborales": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Salidas Laborales"
+          },
+          "alerta_o_consejo": {
+            "type": "string",
+            "title": "Alerta O Consejo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inversion_estimada",
+          "requisitos",
+          "salidas_laborales",
+          "alerta_o_consejo"
+        ],
+        "title": "ResumenFamilia"
+      },
+      "RetomarSolicitud": {
+        "properties": {
+          "codigo_retorno": {
+            "type": "string",
+            "pattern": "^[A-HJ-NP-Z2-9]{6}$",
+            "title": "Codigo Retorno"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "codigo_retorno"
+        ],
+        "title": "RetomarSolicitud"
+      },
+      "Salud": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "const": "ok",
+            "title": "Estado"
+          },
+          "contrato": {
+            "type": "string",
+            "title": "Contrato"
+          },
+          "carreras": {
+            "type": "integer",
+            "title": "Carreras"
+          },
+          "banco": {
+            "type": "string",
+            "title": "Banco"
+          },
+          "proveedor_ia": {
+            "type": "string",
+            "title": "Proveedor Ia"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "contrato",
+          "carreras",
+          "banco",
+          "proveedor_ia"
+        ],
+        "title": "Salud"
+      },
+      "TurnoRespuesta": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Session Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "questioning",
+              "ready"
+            ],
+            "title": "Status"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "S0",
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "S5",
+              "S6",
+              "S7",
+              "S8"
+            ],
+            "title": "Estado"
+          },
+          "profile_completeness": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Profile Completeness"
+          },
+          "updated_profile": {
+            "$ref": "#/components/schemas/Perfil"
+          },
+          "agent_message": {
+            "type": "string",
+            "title": "Agent Message"
+          },
+          "pregunta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pregunta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quick_replies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Quick Replies"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/Recomendacion"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "family_comparison_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Comparison Note"
+          },
+          "aviso": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Aviso"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "codigo_retorno": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Retorno"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "status",
+          "estado",
+          "profile_completeness",
+          "updated_profile",
+          "agent_message",
+          "pregunta",
+          "quick_replies",
+          "recommendations",
+          "family_comparison_note",
+          "aviso",
+          "codigo_retorno"
+        ],
+        "title": "TurnoRespuesta"
+      },
+      "TurnoSolicitud": {
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid4"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "modo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "solo",
+                  "familia_vivo",
+                  "familia_diferida"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modo",
+            "description": "Solo se lee en el primer turno"
+          },
+          "respuesta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Respuesta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "No se guarda"
+          },
+          "current_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Perfil"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Solo para la demo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TurnoSolicitud"
+      }
+    }
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "session_id": "f9f3a7e1-83cf-494f-955e-93f26985062c",
+  "status": "ready",
+  "estado": "S5",
+  "profile_completeness": 67,
+  "updated_profile": {
+    "edad": 16,
+    "grado": "5.° de secundaria",
+    "intereses": [
+      "crear aplicaciones",
+      "programar",
+      "tecnología"
+    ],
+    "fortalezas": [],
+    "notas": {
+      "Matemática": "AD",
+      "Inglés": "A",
+      "Ciencia y Tecnología": "A",
+      "Comunicación": "A",
+      "Ciencias Sociales": "B",
+      "Arte y Cultura": "B",
+      "Educación para el Trabajo": "B"
+    },
+    "presupuesto_mensual_soles": 800,
+    "preferencia": "Empezar a trabajar pronto (unos 3 años de estudio)",
+    "preocupacion": ""
+  },
+  "agent_message": "Con lo que me contaste, estas 3 opciones del catálogo oficial encajan contigo:",
+  "pregunta": {
+    "id": "S6_feedback",
+    "tipo": "feedback",
+    "texto": "¿Qué te parecen estas opciones? Toca una tarjeta y dime qué piensas, o sigue cuando quieras.",
+    "ayuda": null,
+    "opciones": [
+      {
+        "codigo": "me_interesa",
+        "etiqueta": "Me interesa",
+        "descripcion": null,
+        "requiere_carrera": true
+      },
+      {
+        "codigo": "muy_cara",
+        "etiqueta": "Muy cara",
+        "descripcion": null,
+        "requiere_carrera": true
+      },
+      {
+        "codigo": "muy_larga",
+        "etiqueta": "Muy larga",
+        "descripcion": null,
+        "requiere_carrera": true
+      },
+      {
+        "codigo": "muy_dificil",
+        "etiqueta": "Se ve muy difícil",
+        "descripcion": null,
+        "requiere_carrera": true
+      },
+      {
+        "codigo": "no_me_veo",
+        "etiqueta": "No me veo ahí",
+        "descripcion": null,
+        "requiere_carrera": true
+      },
+      {
+        "codigo": "mis_papas_no",
+        "etiqueta": "Mi familia no la aceptaría",
+        "descripcion": null,
+        "requiere_carrera": true
+      },
+      {
+        "codigo": "quiero_mas_info",
+        "etiqueta": "Quiero saber más",
+        "descripcion": null,
+        "requiere_carrera": true
+      },
+      {
+        "codigo": "continuar",
+        "etiqueta": "Listo, sigamos",
+        "descripcion": null,
+        "requiere_carrera": false
+      }
+    ],
+    "min_selecciones": 1,
+    "max_selecciones": 1,
+    "permite_saltar": false,
+    "permite_texto": false
+  },
+  "quick_replies": [
+    "Me interesa",
+    "Muy cara",
+    "Muy larga",
+    "Se ve muy difícil",
+    "No me veo ahí",
+    "Mi familia no la aceptaría",
+    "Quiero saber más",
+    "Listo, sigamos"
+  ],
+  "recommendations": [
+    {
+      "career_id": "C27",
+      "nombre": "Desarrollo de Software",
+      "tipo": "Programa técnico",
+      "area": "Tecnología",
+      "duracion_anios": 3,
+      "pension_min_soles": 0,
+      "pension_max_soles": 900,
+      "origen_dato": "oficial_manantial",
+      "estado_economico": "publica_o_beca",
+      "viabilidad_economica": "Hay opción pública o con beca (S/ 0, con examen de admisión); la privada llega a S/ 900 al mes, por encima de tu presupuesto estimado.",
+      "afinidades_detectadas": [
+        "programar",
+        "crear aplicaciones",
+        "Matemática (AD)"
+      ],
+      "por_que_encaja_estudiante": "Coincide con lo que te gusta: programar y crear aplicaciones. Tus notas en Matemática (AD) te ayudan. Dura 3 años, como prefieres.",
+      "resumen_familia": {
+        "inversion_estimada": "S/ 0 (público/beca) hasta S/ 900/mes referencial",
+        "requisitos": "Secundaria completa; evaluación de ingreso",
+        "salidas_laborales": [
+          "Programación",
+          "Soporte de aplicaciones",
+          "Pruebas de software"
+        ],
+        "alerta_o_consejo": "La opción pública depende del examen de admisión."
+      }
+    },
+    {
+      "career_id": "C30",
+      "nombre": "Diseño y Desarrollo Web",
+      "tipo": "Programa técnico",
+      "area": "Tecnología",
+      "duracion_anios": 3,
+      "pension_min_soles": 350,
+      "pension_max_soles": 900,
+      "origen_dato": "oficial_manantial",
+      "estado_economico": "privada_alcanzable",
+      "viabilidad_economica": "Hay opciones privadas desde S/ 350 al mes, dentro de tu presupuesto estimado. No tiene opción pública.",
+      "afinidades_detectadas": [
+        "programar",
+        "Inglés (A)"
+      ],
+      "por_que_encaja_estudiante": "Coincide con lo que te gusta: programar. Tus notas en Inglés (A) te ayudan. Dura 3 años, como prefieres.",
+      "resumen_familia": {
+        "inversion_estimada": "Desde S/ 350 hasta S/ 900/mes referencial",
+        "requisitos": "Secundaria completa",
+        "salidas_laborales": [
+          "Desarrollo web",
+          "Maquetación",
+          "Diseño de interfaces"
+        ],
+        "alerta_o_consejo": ""
+      }
+    },
+    {
+      "career_id": "C01",
+      "nombre": "Ingeniería de Sistemas",
+      "tipo": "Carrera universitaria",
+      "area": "Tecnología",
+      "duracion_anios": 5,
+      "pension_min_soles": 0,
+      "pension_max_soles": 2200,
+      "origen_dato": "oficial_manantial",
+      "estado_economico": "publica_o_beca",
+      "viabilidad_economica": "Hay opción pública o con beca (S/ 0, con examen de admisión); la privada llega a S/ 2,200 al mes, por encima de tu presupuesto estimado.",
+      "afinidades_detectadas": [
+        "tecnología",
+        "Matemática (AD)"
+      ],
+      "por_que_encaja_estudiante": "Coincide con lo que te gusta: tecnología. Tus notas en Matemática (AD) te ayudan.",
+      "resumen_familia": {
+        "inversion_estimada": "S/ 0 (público/beca) hasta S/ 2,200/mes referencial",
+        "requisitos": "Secundaria completa; examen de admisión",
+        "salidas_laborales": [
+          "Desarrollo de software",
+          "Análisis de sistemas",
+          "Gestión de proyectos TI"
+        ],
+        "alerta_o_consejo": "La opción pública depende del examen de admisión."
+      }
+    }
+  ],
+  "family_comparison_note": null,
+  "aviso": null,
+  "codigo_retorno": null
+}

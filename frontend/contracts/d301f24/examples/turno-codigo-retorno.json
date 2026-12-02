@@ -1,0 +1,163 @@
+{
+  "session_id": "d66fd73b-8c0f-4eba-bd3c-5fddb1b3e594",
+  "status": "ready",
+  "estado": "S7",
+  "profile_completeness": 100,
+  "updated_profile": {
+    "edad": null,
+    "grado": null,
+    "intereses": [
+      "creatividad",
+      "diseño"
+    ],
+    "fortalezas": [],
+    "notas": {
+      "Matemática": "A",
+      "Comunicación": "A",
+      "Ciencia y Tecnología": "B",
+      "Ciencias Sociales": "A",
+      "Inglés": "B",
+      "Arte y Cultura": "AD",
+      "Educación para el Trabajo": "B"
+    },
+    "presupuesto_mensual_soles": 0,
+    "preferencia": "Empezar a trabajar pronto (unos 3 años de estudio)",
+    "preocupacion": "Demorar mucho en empezar a trabajar"
+  },
+  "agent_message": "Y ahora, ¿qué tan claro tienes qué estudiar? Guarda este código para volver o para que tu familia responda después: EZFNXV. Vence en 7 días.",
+  "pregunta": {
+    "id": "S7_certeza_post",
+    "tipo": "escala_5",
+    "texto": "Y ahora, ¿qué tan claro tienes qué estudiar?",
+    "ayuda": null,
+    "opciones": [
+      {
+        "codigo": "1",
+        "etiqueta": "Nada claro",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "2",
+        "etiqueta": "Poco claro",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "3",
+        "etiqueta": "Más o menos",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "4",
+        "etiqueta": "Bastante claro",
+        "descripcion": null,
+        "requiere_carrera": false
+      },
+      {
+        "codigo": "5",
+        "etiqueta": "Muy claro",
+        "descripcion": null,
+        "requiere_carrera": false
+      }
+    ],
+    "min_selecciones": 1,
+    "max_selecciones": 1,
+    "permite_saltar": false,
+    "permite_texto": false
+  },
+  "quick_replies": [
+    "Nada claro",
+    "Poco claro",
+    "Más o menos",
+    "Bastante claro",
+    "Muy claro"
+  ],
+  "recommendations": [
+    {
+      "career_id": "C35",
+      "nombre": "Gastronomía",
+      "tipo": "Programa técnico",
+      "area": "Servicios",
+      "duracion_anios": 3,
+      "pension_min_soles": 0,
+      "pension_max_soles": 1500,
+      "origen_dato": "oficial_manantial",
+      "estado_economico": "publica_o_beca",
+      "viabilidad_economica": "Hay opción pública o con beca (S/ 0, con examen de admisión); la privada llega a S/ 1,500 al mes, por encima de tu presupuesto estimado.",
+      "afinidades_detectadas": [
+        "creatividad",
+        "Arte y Cultura (AD)"
+      ],
+      "por_que_encaja_estudiante": "Coincide con lo que te gusta: creatividad. Tus notas en Arte y Cultura (AD) te ayudan. Dura 3 años, como prefieres.",
+      "resumen_familia": {
+        "inversion_estimada": "S/ 0 (público/beca) hasta S/ 1,500/mes referencial",
+        "requisitos": "Secundaria completa; costo de insumos y uniforme",
+        "salidas_laborales": [
+          "Cocina",
+          "Pastelería",
+          "Negocio propio"
+        ],
+        "alerta_o_consejo": "La opción pública depende del examen de admisión."
+      }
+    },
+    {
+      "career_id": "C22",
+      "nombre": "Ciencias de la Comunicación",
+      "tipo": "Carrera universitaria",
+      "area": "Sociales y comunicación",
+      "duracion_anios": 5,
+      "pension_min_soles": 0,
+      "pension_max_soles": 2200,
+      "origen_dato": "oficial_manantial",
+      "estado_economico": "publica_o_beca",
+      "viabilidad_economica": "Hay opción pública o con beca (S/ 0, con examen de admisión); la privada llega a S/ 2,200 al mes, por encima de tu presupuesto estimado.",
+      "afinidades_detectadas": [
+        "creatividad",
+        "Arte y Cultura (AD)"
+      ],
+      "por_que_encaja_estudiante": "Coincide con lo que te gusta: creatividad. Tus notas en Arte y Cultura (AD) te ayudan.",
+      "resumen_familia": {
+        "inversion_estimada": "S/ 0 (público/beca) hasta S/ 2,200/mes referencial",
+        "requisitos": "Secundaria completa; examen de admisión",
+        "salidas_laborales": [
+          "Periodismo",
+          "Comunicación corporativa",
+          "Producción audiovisual"
+        ],
+        "alerta_o_consejo": "La opción pública depende del examen de admisión."
+      }
+    },
+    {
+      "career_id": "C25",
+      "nombre": "Arquitectura",
+      "tipo": "Carrera universitaria",
+      "area": "Arte y diseño",
+      "duracion_anios": 5,
+      "pension_min_soles": 0,
+      "pension_max_soles": 2700,
+      "origen_dato": "oficial_manantial",
+      "estado_economico": "publica_o_beca",
+      "viabilidad_economica": "Hay opción pública o con beca (S/ 0, con examen de admisión); la privada llega a S/ 2,700 al mes, por encima de tu presupuesto estimado.",
+      "afinidades_detectadas": [
+        "diseño",
+        "Arte y Cultura (AD)"
+      ],
+      "por_que_encaja_estudiante": "Coincide con lo que te gusta: diseño. Tus notas en Arte y Cultura (AD) te ayudan.",
+      "resumen_familia": {
+        "inversion_estimada": "S/ 0 (público/beca) hasta S/ 2,700/mes referencial",
+        "requisitos": "Secundaria completa; examen de admisión y de aptitud",
+        "salidas_laborales": [
+          "Diseño arquitectónico",
+          "Urbanismo",
+          "Supervisión"
+        ],
+        "alerta_o_consejo": "La opción pública depende del examen de admisión."
+      }
+    }
+  ],
+  "family_comparison_note": null,
+  "aviso": null,
+  "codigo_retorno": "EZFNXV"
+}
